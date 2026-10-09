@@ -1,5 +1,4 @@
-"""The mock data tools, as plain Python functions.
-
+"""
 Every tool follows the same pattern:
     1. validate inputs (raise BadInputError)
     2. resolve the company id (raise UnknownIdError)
