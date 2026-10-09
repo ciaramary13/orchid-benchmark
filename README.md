@@ -41,8 +41,3 @@ notebooks and checks their files match.
   (`ANNUAL_PUBLICATION_LAG_DAYS`), until `comp.fundq` report dates (`rdq`) are pulled.
 - Raw Compustat item names (`sale`, `cogs`, `revt`) so tools and gold scripts match.
 
-## Known gaps
-
-1. Company names are current names. Fix: search `issuernm` history by date.
-2. Only three fundamentals items until the full funda/fundq pull.
-3. Restated vs. first-reported figures not distinguished.
