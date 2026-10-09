@@ -1,0 +1,18 @@
+# Secrets: never commit
+.env
+.pgpass
+
+# WRDS data: licensed, not redistributable. Each person keeps their own copy.
+# Only the manifest, pull log and schema notes are committed.
+snapshot_raw/*
+!snapshot_raw/MANIFEST.csv
+!snapshot_raw/PULL_LOG.txt
+!snapshot_raw/crsp_v2_schemas.txt
+
+# Python / Jupyter / Mac clutter
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+__MACOSX/

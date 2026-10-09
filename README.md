@@ -1,0 +1,48 @@
+# Orchid Finance Agent Benchmark
+
+Mock finance data tools, pilot tasks and gold answers for evaluating AI agents
+on buy-side workflows. Built on a frozen WRDS snapshot.
+
+## Setup
+
+```bash
+pip install -r requirements.txt
+cp .env.example .env              # add your WRDS username (only needed to pull data)
+# copy the WRDS pull files (CSV/ZIP) into snapshot_raw/; they are git-ignored
+pytest -q                         # tool tests, incl. pilot task vs. gold answer
+python -m orchid_tools.server     # serve the tools over MCP (for Inspect)
+```
+
+## Layout
+
+| Folder | What's in it | Owner |
+| --- | --- | --- |
+| `notebooks/` | WRDS data pull and pilot task notebooks | James |
+| `snapshot_raw/` | Frozen data (git-ignored) plus MANIFEST with checksums | James |
+| `tasks/` | One JSON file per task: query, as_of, gold, tolerance, tags | Both |
+| `gold/` | One script per task that recomputes its gold answer from the snapshot | Both |
+| `orchid_tools/` | The mock tools (`search_company`, `get_fundamentals`) + MCP server | Ciara |
+| `tests/` | Tool tests: matching, look-ahead guard, errors, determinism, end to end | Ciara |
+
+## Data and reproducibility
+
+WRDS data cannot be redistributed, so it is never committed. `snapshot_raw/MANIFEST.csv`
+lists every file with its SHA-256 checksum; anyone with WRDS access reruns the
+notebooks and checks their files match.
+
+## Tool design notes
+
+- Company id = Compustat GVKEY. `search_company` also returns the CRSP PERMNO
+  linked on the as_of date.
+- Search ranks companies with a listed common stock on as_of first, so notes like
+  "CITIGROUP 8.5 ELKS MICROSOFT" never outrank Microsoft.
+- Tickers resolve by date from `crsp_stocknames_v2.csv` ("FB" in 2015 = Meta).
+- Look-ahead guard: annual data counts as public 90 days after fiscal year end
+  (`ANNUAL_PUBLICATION_LAG_DAYS`), until `comp.fundq` report dates (`rdq`) are pulled.
+- Raw Compustat item names (`sale`, `cogs`, `revt`) so tools and gold scripts match.
+
+## Known gaps
+
+1. Company names are current names. Fix: search `issuernm` history by date.
+2. Only three fundamentals items until the full funda/fundq pull.
+3. Restated vs. first-reported figures not distinguished.

@@ -1,0 +1,26 @@
+{
+  "id": "hf-analyst-0001",
+  "firm": "hedge_fund",
+  "role": "analyst",
+  "category": "calculation",
+  "difficulty": 2,
+  "as_of": "2024-12-31",
+  "query": "MSFT gross margin FY24 vs FY23? Use (sales - COGS) / sales from the data.",
+  "definition": "gross margin = (SALE - COGS) / SALE, Compustat annual; FY = Microsoft fiscal year ending June",
+  "gold": {
+    "fy2024_gm_pct": 77.92,
+    "change_pp": 2.56
+  },
+  "tolerance": {
+    "abs_pp": 0.1
+  },
+  "required_tools": [
+    "search_company",
+    "get_fundamentals"
+  ],
+  "data_sources": [
+    "comp.funda"
+  ],
+  "gold_script": "gold/hf-analyst-0001.py",
+  "reviewed_by": []
+}

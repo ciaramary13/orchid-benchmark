@@ -1,0 +1,101 @@
+=== crsp.msf_v2 ===
+                name             type                                     comment
+0             permno          INTEGER                                      PERMNO
+1           hdrcusip       VARCHAR(8)                  Header CUSIP -8 Characters
+2             permco          INTEGER                                      PERMCO
+3              siccd          INTEGER                                    Sic Code
+4         nasdissuno          INTEGER                         Nasdaq Issue Number
+5             yyyymm          INTEGER        YYYYMM - Monthly Calendar Period Key
+6           mthcaldt             DATE                       Monthly Calendar Date
+7         mthcompflg       VARCHAR(1)                   Monthly Completeness Flag
+8      mthcompsubflg       VARCHAR(2)               Monthly Completeness Sub-Flag
+9             mthprc   NUMERIC(13, 6)                               Monthly Price
+10         mthprcflg       VARCHAR(2)                          Monthly Price Flag
+11          mthprcdt             DATE                          Monthly Price Date
+12          mthdtflg       VARCHAR(2)                     Monthly Price Date Flag
+13         mthdelflg       VARCHAR(1)                      Monthly Delisting Flag
+14            mthcap   NUMERIC(13, 2)               Monthly Market Capitalization
+15        mthprevprc   NUMERIC(13, 6)                      Monthly Previous Price
+16     mthprevprcflg       VARCHAR(2)                 Monthly Previous Price Flag
+17         mthprevdt             DATE                 Monthly Previous Price Date
+18      mthprevdtflg       VARCHAR(2)                  Monthly Previous Date Flag
+19        mthprevcap   NUMERIC(13, 2)       Monthly Previous Total Capitalization
+20            mthret   NUMERIC(10, 6)                        Monthly Total Return
+21           mthretx   NUMERIC(10, 6)            Monthly Return Without Dividends
+22         mthretflg       VARCHAR(2)                         Monthly Return Flag
+23         mthdiscnt         SMALLINT                  Monthly Distribution Count
+24            mthvol   NUMERIC(14, 0)                              Monthly Volume
+25         mthvolflg       VARCHAR(2)                         Monthly Volume Flag
+26         mthprcvol   NUMERIC(14, 1)                        Monthly Price Volume
+27      mthfacshrflg       VARCHAR(1)        Monthly Factor to Adjust Shares Flag
+28  mthprcvolmisscnt         SMALLINT  Monthly Count Of Missing Prices Or Volumes
+29             cusip       VARCHAR(8)                                       CUSIP
+30            ticker       VARCHAR(5)                                      Ticker
+31          issuernm      VARCHAR(50)                                 Issuer Name
+32          usincflg       VARCHAR(1)                       US Incorporation Flag
+33        issuertype       VARCHAR(4)                                 Issuer Type
+34      securitytype       VARCHAR(4)                               Security Type
+35   securitysubtype       VARCHAR(3)                           Security Sub-Type
+36         sharetype       VARCHAR(3)                                  Share Type
+37      exchangetier       VARCHAR(3)                               Exchange Tier
+38       primaryexch       VARCHAR(1)                            Primary Exchange
+39  tradingstatusflg       VARCHAR(1)                         Trading Status Flag
+40   conditionaltype       VARCHAR(3)                            Conditional Type
+41       mthcumfacpr  NUMERIC(17, 12)   Monthly Cumulative Factor to Adjust Price
+42      mthcumfacshr  NUMERIC(17, 12)  Monthly Cumulative Factor to Adjust Shares
+43            shrout          INTEGER                          Shares Outstanding
+44    mthfloatshrqty   NUMERIC(12, 0)                        Monthly Float Shares
+
+=== crsp.dsf_v2 ===
+                name             type                                   comment
+0             permno          INTEGER                                    PERMNO
+1           hdrcusip       VARCHAR(8)                Header CUSIP -8 Characters
+2             permco          INTEGER                                    PERMCO
+3              siccd          INTEGER                                  Sic Code
+4         nasdissuno          INTEGER                       Nasdaq Issue Number
+5           yyyymmdd          INTEGER      YYYYMMDD - Daily Calendar Period Key
+6          sharetype       VARCHAR(3)                                Share Type
+7       securitytype       VARCHAR(4)                             Security Type
+8    securitysubtype       VARCHAR(3)                         Security Sub-Type
+9           usincflg       VARCHAR(1)                     US Incorporation Flag
+10        issuertype       VARCHAR(4)                               Issuer Type
+11       primaryexch       VARCHAR(1)                          Primary Exchange
+12   conditionaltype       VARCHAR(3)                          Conditional Type
+13  tradingstatusflg       VARCHAR(1)                       Trading Status Flag
+14          dlycaldt             DATE                       Daily Calendar Date
+15         dlydelflg       VARCHAR(1)                      Daily Delisting Flag
+16            dlyprc   NUMERIC(13, 6)                               Daily Price
+17         dlyprcflg       VARCHAR(2)                          Daily Price Flag
+18            dlycap   NUMERIC(13, 2)                      Daily Capitalization
+19         dlycapflg       VARCHAR(2)                 Daily Capitalization Flag
+20        dlyprevprc   NUMERIC(13, 6)                      Daily Previous Price
+21     dlyprevprcflg       VARCHAR(2)                 Daily Previous Price Flag
+22         dlyprevdt             DATE                 Daily Previous Price Date
+23        dlyprevcap   NUMERIC(13, 2)             Daily Previous Capitalization
+24     dlyprevcapflg       VARCHAR(2)        Daily Previous Capitalization Flag
+25            dlyret   NUMERIC(10, 6)                        Daily Total Return
+26           dlyretx   NUMERIC(10, 6)                        Daily Price Return
+27           dlyreti   NUMERIC(10, 6)                       Daily Income Return
+28     dlyretmissflg       VARCHAR(2)                 Daily Return Missing Flag
+29      dlyretdurflg       VARCHAR(2)                Daily Return Duration Flag
+30      dlyorddivamt   NUMERIC(13, 6)            Daily Ordinary Dividend Amount
+31   dlynonorddivamt   NUMERIC(13, 6)        Daily Non-Ordinary Dividend Amount
+32         dlyfacprc   NUMERIC(10, 6)              Daily Factor To Adjust Price
+33     dlydistretflg       VARCHAR(2)     Daily Distribution Return Impact Flag
+34            dlyvol   NUMERIC(14, 0)                              Daily Volume
+35          dlyclose   NUMERIC(13, 6)                               Daily Close
+36            dlylow   NUMERIC(13, 6)                                 Daily Low
+37           dlyhigh   NUMERIC(13, 6)                                Daily High
+38            dlybid   NUMERIC(13, 6)                                 Daily Bid
+39            dlyask   NUMERIC(13, 6)                                 Daily Ask
+40           dlyopen   NUMERIC(13, 6)                                Daily Open
+41         dlynumtrd          INTEGER                    Daily Number Of Trades
+42          dlymmcnt         SMALLINT                  Daily Market Maker Count
+43         dlyprcvol   NUMERIC(14, 1)                        Daily Price Volume
+44       dlycumfacpr  NUMERIC(17, 12)   Daily Cumulative Factor to Adjust Price
+45      dlycumfacshr  NUMERIC(17, 12)  Daily Cumulative Factor to Adjust Shares
+46             cusip       VARCHAR(8)                                     CUSIP
+47            ticker       VARCHAR(5)                                    Ticker
+48      exchangetier       VARCHAR(3)                             Exchange Tier
+49            shrout          INTEGER                        Shares Outstanding
+

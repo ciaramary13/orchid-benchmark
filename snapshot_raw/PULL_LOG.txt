@@ -1,0 +1,30 @@
+Pulled on: 2026-10-08
+ccm_link: 123388 rows, 8 columns -> snapshot_raw/ccm_link.csv  | query: select * from crsp.ccmxpf_lnkhist
+sp500_members: 2084 rows, 6 columns -> snapshot_raw/sp500_members.csv  | query: select * from crsp.dsp500list_v2
+comp_company: 58590 rows, 40 columns -> snapshot_raw/comp_company.csv  | query: select * from comp.company
+ff3_monthly: status 200, 13065 bytes -> snapshot_raw/ff3_monthly.zip  | source: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_CSV.zip
+ff3_daily: status 200, 178184 bytes -> snapshot_raw/ff3_daily.zip  | source: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip
+momentum_monthly: status 200, 5600 bytes -> snapshot_raw/momentum_monthly.zip  | source: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Momentum_Factor_CSV.zip
+fred_TB3MS: 1113 rows, first 1934-01-01, last 2026-09-01 -> snapshot_raw/fred_TB3MS.csv
+fred_DGS3MO: 11767 rows, first 1981-09-01, last 2026-10-07 -> snapshot_raw/fred_DGS3MO.csv
+
+=== Run started 2026-10-08 23:16:55 ===
+python 3.12.7 | pandas 2.2.2 | wrds unknown
+--- WRDS reference tables (pull date 2026-10-08) ---
+ccm_link: 123388 rows, 8 columns -> snapshot_raw/ccm_link.csv  | query: select * from crsp.ccmxpf_lnkhist
+sp500_members: 2084 rows, 6 columns -> snapshot_raw/sp500_members.csv  | query: select * from crsp.dsp500list_v2
+comp_company: 58590 rows, 40 columns -> snapshot_raw/comp_company.csv  | query: select * from comp.company
+--- Fama-French factors (pull date 2026-10-08) ---
+ff3_monthly: 13065 bytes, contains ['F-F_Research_Data_Factors.csv'] -> snapshot_raw/ff3_monthly.zip  | source: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_CSV.zip
+ff3_daily: 178184 bytes, contains ['F-F_Research_Data_Factors_daily.csv'] -> snapshot_raw/ff3_daily.zip  | source: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip
+momentum_monthly: 5600 bytes, contains ['F-F_Momentum_Factor.csv'] -> snapshot_raw/momentum_monthly.zip  | source: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Momentum_Factor_CSV.zip
+--- FRED (pull date 2026-10-08) ---
+fred_TB3MS: 1113 rows (0 marked missing), first 1934-01-01, last 2026-09-01 -> snapshot_raw/fred_TB3MS.csv  | source: FRED API series TB3MS
+fred_DGS3MO: 11767 rows (492 marked missing), first 1981-09-01, last 2026-10-07 -> snapshot_raw/fred_DGS3MO.csv  | source: FRED API series DGS3MO
+Manifest written: 8 files
+=== Run finished 2026-10-08 23:17:21 ===
+--- Pilot task inputs (pull date 2026-10-08) ---
+pilot_funda_msft: 3 rows -> snapshot_raw/pilot_funda_msft.csv  | query: select gvkey, conm, tic, datadate, fyear, fyr, sale, revt, cogs from comp.funda where gvkey = '012141' and indfmt = 'INDL' and datafmt = 'STD' and popsrc = 'D' and consol = 'C' and fyear between 2022 and 2024 order by fyear
+--- CRSP name/ticker history (pull date 2026-10-08) ---
+crsp_stocknames: 83280 rows, 16 columns -> snapshot_raw/crsp_stocknames.csv  | query: select * from crsp.stocknames
+crsp_stocknames_v2: 87839 rows, 22 columns -> snapshot_raw/crsp_stocknames_v2.csv  | query: select * from crsp.stocknames_v2
