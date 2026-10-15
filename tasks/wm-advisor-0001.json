@@ -1,0 +1,24 @@
+{
+  "id": "wm-advisor-0001",
+  "firm": "wealth_management",
+  "role": "advisor",
+  "category": "lookup",
+  "difficulty": 1,
+  "as_of": "2023-04-03",
+  "query": "What was the 10-year US Treasury yield on 31 Mar 2023? Give it in percent.",
+  "definition": "FRED DGS10, 10-year Treasury constant-maturity yield, in percent, for 2023-03-31",
+  "gold": {
+    "yield_10y_pct": 3.48
+  },
+  "tolerance": {
+    "abs_pct": 0.005
+  },
+  "required_tools": [
+    "get_yield_curve"
+  ],
+  "data_sources": [
+    "fred.DGS10"
+  ],
+  "gold_script": "gold/wm-advisor-0001.py",
+  "reviewed_by": []
+}

@@ -1,0 +1,24 @@
+{
+  "id": "hf-pm-0002",
+  "firm": "hedge_fund",
+  "role": "pm",
+  "category": "lookup",
+  "difficulty": 1,
+  "as_of": "2023-01-03",
+  "query": "What was the EUR/USD spot rate on 30 Dec 2022, in US dollars per euro?",
+  "definition": "EUR/USD = 1 / (EUR per USD), Datastream spot mid rate (series Y10011) for 2022-12-30",
+  "gold": {
+    "eurusd": 1.0704
+  },
+  "tolerance": {
+    "abs": 0.0005
+  },
+  "required_tools": [
+    "get_fx_rate"
+  ],
+  "data_sources": [
+    "datastream.fx_spot"
+  ],
+  "gold_script": "gold/hf-pm-0002.py",
+  "reviewed_by": []
+}

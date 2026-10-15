@@ -1,0 +1,24 @@
+{
+  "id": "hf-quant-0001",
+  "firm": "hedge_fund",
+  "role": "quant",
+  "category": "lookup",
+  "difficulty": 1,
+  "as_of": "2020-04-21",
+  "query": "What did the NYMEX WTI crude oil May 2020 futures contract settle at on 20 Apr 2020, in US dollars per barrel?",
+  "definition": "Daily settlement of the NYMEX CL May 2020 contract (Datastream NCL0520) on 2020-04-20; not the next contract",
+  "gold": {
+    "settlement_usd_per_bbl": -37.63
+  },
+  "tolerance": {
+    "abs": 0.01
+  },
+  "required_tools": [
+    "get_futures_prices"
+  ],
+  "data_sources": [
+    "datastream.futures"
+  ],
+  "gold_script": "gold/hf-quant-0001.py",
+  "reviewed_by": []
+}
