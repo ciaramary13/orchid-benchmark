@@ -33,16 +33,67 @@ def snapshot_dir() -> Path:
 # 10-K within 60 days. Replace with rdq as soon as fundq is in the snapshot.
 ANNUAL_PUBLICATION_LAG_DAYS = 90
 
-# Standard CRSP/Compustat links (the usual research filter).
-STANDARD_LINK_TYPES = {"LU", "LC"}
-STANDARD_LINK_PRIM = {"P", "C"}
+# CRSP/Compustat links we accept. LU/LC are the usual research links; LS covers
+# a few S&P members (e.g. Eaton, Dayforce). Link priority P (primary) and C are
+# standard; J marks a company's second share class (e.g. GOOG vs GOOGL).
+LINK_TYPES = {"LU", "LC", "LS"}
+LINK_PRIM = {"P", "C", "J"}
+_PRIM_ORDER = {"P": 0, "C": 1, "J": 2}   # when a company has several, prefer P
 
-# Fundamentals items the tool will serve, with plain-English labels.
-# Raw Compustat names are kept so gold scripts and tools speak the same language.
+# The full annual fundamentals file from James's S&P 500 pull.
+FUNDA_FILE = "comp_funda_sp500.csv"
+
+# Fundamentals items the tool serves: raw Compustat name -> (label, unit).
+# Raw names are kept so gold scripts and tools speak the same language.
+# Units follow Compustat: money in USD millions unless stated otherwise.
+_M = "USD millions"
 FUNDA_ITEMS = {
-    "sale": "Net sales (USD millions)",
-    "revt": "Total revenue (USD millions)",
-    "cogs": "Cost of goods sold, excluding D&A (USD millions)",
+    # Income statement
+    "sale": ("Net sales", _M),
+    "revt": ("Total revenue", _M),
+    "cogs": ("Cost of goods sold (excludes D&A)", _M),
+    "xsga": ("Selling, general and administrative expense", _M),
+    "xrd": ("Research and development expense", _M),
+    "dp": ("Depreciation and amortization", _M),
+    "ebitda": ("EBITDA", _M),
+    "oibdp": ("Operating income before D&A", _M),
+    "ebit": ("EBIT", _M),
+    "oiadp": ("Operating income after D&A", _M),
+    "xint": ("Interest expense", _M),
+    "pi": ("Pretax income", _M),
+    "txt": ("Income taxes", _M),
+    "ib": ("Income before extraordinary items", _M),
+    "ni": ("Net income", _M),
+    "epspx": ("EPS, basic, excluding extraordinary items", "USD per share"),
+    "epsfx": ("EPS, diluted, excluding extraordinary items", "USD per share"),
+    # Balance sheet
+    "at": ("Total assets", _M),
+    "act": ("Current assets", _M),
+    "lct": ("Current liabilities", _M),
+    "che": ("Cash and short-term investments", _M),
+    "rect": ("Receivables", _M),
+    "invt": ("Inventories", _M),
+    "ppent": ("Net property, plant and equipment", _M),
+    "gdwl": ("Goodwill", _M),
+    "intan": ("Intangible assets", _M),
+    "lt": ("Total liabilities", _M),
+    "dltt": ("Long-term debt", _M),
+    "dlc": ("Debt in current liabilities", _M),
+    "ceq": ("Common equity", _M),
+    "seq": ("Stockholders' equity", _M),
+    "pstk": ("Preferred stock", _M),
+    # Cash flow
+    "oancf": ("Operating cash flow", _M),
+    "capx": ("Capital expenditures", _M),
+    "ivncf": ("Investing cash flow", _M),
+    "fincf": ("Financing cash flow", _M),
+    "dvt": ("Dividends, total", _M),
+    "prstkc": ("Purchase of common and preferred stock", _M),
+    "sstk": ("Sale of common and preferred stock", _M),
+    # Shares, price, people
+    "csho": ("Common shares outstanding", "millions of shares"),
+    "prcc_f": ("Share price at fiscal year end", "USD per share"),
+    "emp": ("Employees", "thousands of people"),
 }
 
 
@@ -59,57 +110,59 @@ def companies() -> pd.DataFrame:
 
 @lru_cache(maxsize=1)
 def links() -> pd.DataFrame:
-    """crsp.ccmxpf_lnkhist filtered to standard links, with clean types.
+    """crsp.ccmxpf_lnkhist filtered to accepted links, with clean types.
 
     Note: lpermno arrives as a float ("25881.0"); we convert to int here so
-    joins never fail silently.
+    joins never fail silently. Rows are ordered P before C before J, so the
+    first live link for a company is its primary share class.
     """
     df = pd.read_csv(snapshot_dir() / "ccm_link.csv", dtype={"gvkey": str})
-    df = df[df["linktype"].isin(STANDARD_LINK_TYPES) & df["linkprim"].isin(STANDARD_LINK_PRIM)]
+    df = df[df["linktype"].isin(LINK_TYPES) & df["linkprim"].isin(LINK_PRIM)]
     df = df.dropna(subset=["lpermno"]).copy()
     df["lpermno"] = df["lpermno"].astype(int)
     df["linkdt"] = pd.to_datetime(df["linkdt"])
     # A missing end date means the link is still live.
     df["linkenddt"] = pd.to_datetime(df["linkenddt"], errors="coerce").fillna(pd.Timestamp("2099-12-31"))
-    return df.sort_values(["gvkey", "linkdt"]).reset_index(drop=True)
+    df["_prim"] = df["linkprim"].map(_PRIM_ORDER)
+    return df.sort_values(["gvkey", "_prim", "linkdt"]).drop(columns="_prim").reset_index(drop=True)
 
 
 @lru_cache(maxsize=1)
 def funda() -> pd.DataFrame:
-    """Annual fundamentals (comp.funda), plus a computed published_date.
+    """Annual fundamentals (comp.funda, S&P 500 pull), plus a computed published_date.
 
-    Reads every funda*.csv in the snapshot folder, so the pilot file
-    (pilot_funda_msft.csv) and the full pull both work without code changes.
+    Reads only FUNDA_FILE, so the small pilot file can't override the full one.
+    Rows with no fiscal year (pre-spinoff placeholders, e.g. Carrier before 2020)
+    are dropped. If a company has two rows for one fiscal year (a fiscal
+    year-end change), the later period end is kept.
     """
-    files = sorted(snapshot_dir().glob("*funda*.csv"))
-    if not files:
-        raise RuntimeError("No funda CSV found in the snapshot folder.")
-    df = pd.concat([pd.read_csv(f, dtype={"gvkey": str}) for f in files], ignore_index=True)
+    df = pd.read_csv(snapshot_dir() / FUNDA_FILE, dtype={"gvkey": str})
+    df = df.dropna(subset=["fyear"]).copy()
     df["gvkey"] = df["gvkey"].str.zfill(6)
     df["datadate"] = pd.to_datetime(df["datadate"])
     df["fyear"] = df["fyear"].astype(int)
     df["published_date"] = df["datadate"] + pd.Timedelta(days=ANNUAL_PUBLICATION_LAG_DAYS)
-    df = df.drop_duplicates(subset=["gvkey", "fyear"], keep="last")
-    return df.sort_values(["gvkey", "fyear"]).reset_index(drop=True)
+    df = df.sort_values(["gvkey", "fyear", "datadate"]).drop_duplicates(["gvkey", "fyear"], keep="last")
+    return df.reset_index(drop=True)
 
 
 @lru_cache(maxsize=1)
-def tickers() -> pd.DataFrame:
-    """Dated ticker history from crsp_stocknames_v2.csv (CRSP v2 format).
+def names_history() -> pd.DataFrame:
+    """Dated ticker AND name history from crsp_stocknames_v2.csv (CRSP v2).
 
-    One row per (permno, ticker, namedt, nameenddt), restricted to ordinary US
-    common stock. In v2 there is no shrcd; common stock is identified by
-    sharetype NS + securitytype EQTY + securitysubtype COM + usincflg Y.
+    One row per (permno, ticker, issuernm, namedt, nameenddt) for ordinary
+    common stock: sharetype NS + securitytype EQTY + securitysubtype COM.
+    usincflg is deliberately NOT filtered: S&P members incorporated abroad
+    (Accenture, Eaton, Medtronic) have usincflg = N.
     Tools map permno -> gvkey through links() on the as_of date.
     """
     cols = ["permno", "ticker", "issuernm", "namedt", "nameenddt",
-            "sharetype", "securitytype", "securitysubtype", "usincflg"]
+            "sharetype", "securitytype", "securitysubtype"]
     df = pd.read_csv(snapshot_dir() / "crsp_stocknames_v2.csv", usecols=cols, dtype=str)
     df = df[(df["sharetype"] == "NS") & (df["securitytype"] == "EQTY")
-            & (df["securitysubtype"] == "COM") & (df["usincflg"] == "Y")]
-    df = df.dropna(subset=["ticker"]).copy()
+            & (df["securitysubtype"] == "COM")].copy()
     df["permno"] = df["permno"].astype(int)
-    df["ticker"] = df["ticker"].str.upper()
+    df["ticker"] = df["ticker"].str.upper()   # may be missing for some name spells
     df["namedt"] = pd.to_datetime(df["namedt"])
     df["nameenddt"] = pd.to_datetime(df["nameenddt"])
     return df[["permno", "ticker", "issuernm", "namedt", "nameenddt"]].reset_index(drop=True)
@@ -117,5 +170,5 @@ def tickers() -> pd.DataFrame:
 
 def clear_cache() -> None:
     """Forget loaded files (used by tests, or after swapping in a new snapshot)."""
-    for fn in (companies, links, funda, tickers):
+    for fn in (companies, links, funda, names_history):
         fn.cache_clear()

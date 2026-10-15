@@ -22,6 +22,7 @@ python -m orchid_tools.server     # serve the tools over MCP (for Inspect)
 | `tasks/` | One JSON file per task: query, as_of, gold, tolerance, tags | Both |
 | `gold/` | One script per task that recomputes its gold answer from the snapshot | Both |
 | `orchid_tools/` | The mock tools (`search_company`, `get_fundamentals`) + MCP server | Ciara |
+| `notebooks/sp500_pull`, `multiasset_pull` | Full S&P 500 and multi-asset snapshot pulls (data notes at the end) | James |
 | `tests/` | Tool tests: matching, look-ahead guard, errors, determinism, end to end | Ciara |
 
 ## Data and reproducibility
@@ -36,8 +37,21 @@ notebooks and checks their files match.
   linked on the as_of date.
 - Search ranks companies with a listed common stock on as_of first, so notes like
   "CITIGROUP 8.5 ELKS MICROSOFT" never outrank Microsoft.
-- Tickers resolve by date from `crsp_stocknames_v2.csv` ("FB" in 2015 = Meta).
+- Tickers and names resolve by date from `crsp_stocknames_v2.csv`: "FB" in 2015 = Meta,
+  "SVB" before 2023 = S V B Financial (now "MNSN HOLDINGS" in Compustat). Results show
+  the name a company had on as_of, so later renames don't leak.
+- Links accept LU, LC and LS types and P, C and J priority (J = second share class,
+  so GOOG and GOOGL both resolve to Alphabet). Foreign-incorporated S&P members
+  (Accenture, Eaton, Medtronic) are included.
+- `get_fundamentals` serves 42 Compustat items from `comp_funda_sp500.csv`, each with
+  its own unit (USD millions, USD per share, millions of shares, thousands of people).
 - Look-ahead guard: annual data counts as public 90 days after fiscal year end
   (`ANNUAL_PUBLICATION_LAG_DAYS`), until `comp.fundq` report dates (`rdq`) are pulled.
 - Raw Compustat item names (`sale`, `cogs`, `revt`) so tools and gold scripts match.
 
+## Known gaps
+
+1. Report dates: annual data counts as public 90 days after fiscal year end until
+   report dates arrive with the I/B/E/S pull.
+2. Restated vs. first-reported figures not distinguished.
+3. Companies with no CRSP stock (e.g. private, or notes) only match on current Compustat names.

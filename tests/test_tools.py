@@ -62,9 +62,9 @@ def test_unknown_company_and_bad_input():
 
 # --- get_fundamentals --------------------------------------------------------
 
-def test_returns_compustat_values_in_millions():
+def test_returns_compustat_values_with_units():
     out = get_fundamentals(MSFT, ["sale", "cogs"], [2023, 2024], as_of="2024-12-31")
-    assert out["units"] == "USD millions"
+    assert out["items"]["sale"]["unit"] == "USD millions"
     fy24 = out["data"][1]
     assert fy24 == {"fiscal_year": 2024, "period_end": "2024-06-30",
                     "sale": 245122.0, "cogs": 54114.0}
@@ -121,3 +121,46 @@ def test_tickers_resolve_by_date():
     fb_2024 = search_company("FB", as_of="2024-06-30")["matches"]
     assert all(m["match"] != "ticker" for m in fb_2024)
     assert search_company("META", as_of="2024-06-30")["matches"][0]["match"] == "ticker"
+
+
+# --- Fixes from James's review (Oct 13) ---------------------------------------
+
+def test_full_funda_file_is_used_not_the_pilot_file():
+    # The pilot file only had 2022-2024; the full pull has FY2025 and more items.
+    out = get_fundamentals(MSFT, ["ni", "epsfx"], [2025], as_of="2025-12-31")
+    assert out["data"][0]["ni"] is not None
+
+
+def test_each_item_carries_its_own_unit():
+    items = get_fundamentals(MSFT, ["sale", "epsfx", "csho", "emp"], [2024], "2024-12-31")["items"]
+    assert items["sale"]["unit"] == "USD millions"
+    assert items["epsfx"]["unit"] == "USD per share"
+    assert items["csho"]["unit"] == "millions of shares"
+    assert items["emp"]["unit"] == "thousands of people"
+
+
+def test_companies_incorporated_abroad_are_found_by_ticker():
+    for ticker in ["ACN", "ETN", "MDT"]:      # Ireland-incorporated S&P members
+        top = search_company(ticker, as_of="2020-06-30")["matches"][0]
+        assert top["match"] == "ticker", ticker
+
+
+def test_ls_and_second_share_class_links():
+    # Eaton uses an LS link; GOOG (class C) is a J link to Alphabet.
+    assert search_company("ETN", as_of="2024-06-30")["matches"][0]["listed_on_as_of"]
+    goog = search_company("GOOG", as_of="2024-06-30")["matches"][0]
+    googl = search_company("GOOGL", as_of="2024-06-30")["matches"][0]
+    assert goog["id"] == googl["id"] == "160329"
+
+
+def test_spaced_and_renamed_names_are_found():
+    # CRSP spells it "S V B FINANCIAL GROUP"; Compustat now calls it MNSN HOLDINGS.
+    top = search_company("SVB Financial", as_of="2020-06-30")["matches"][0]
+    assert top["id"] == "017120"
+    assert top["name"] == "S V B FINANCIAL GROUP"     # the name it had then
+
+
+def test_old_names_work_and_later_names_do_not_leak():
+    top = search_company("Facebook", as_of="2015-06-30")["matches"][0]
+    assert top["id"] == "170617"
+    assert "META" not in top["name"]                  # renamed only in 2021

@@ -36,9 +36,10 @@ def search_company(query: str, as_of: str, limit: int = 5) -> dict:
 
 @mcp.tool()
 def get_fundamentals(id: str, items: list[str], fiscal_years: list[int], as_of: str) -> dict:
-    """Annual financial statement data for one company, in USD millions.
+    """Annual financial statement data for one company, with each item's unit.
 
-    id: from search_company. items: any of 'sale', 'revt', 'cogs'.
+    id: from search_company. items: raw Compustat names, e.g. 'sale', 'cogs',
+    'ni', 'ebitda', 'at', 'dltt', 'che', 'epsfx', 'csho' (each item's unit is returned).
     fiscal_years: the company's own fiscal years, e.g. [2023, 2024].
     as_of: 'YYYY-MM-DD'; years not yet published on that date are refused.
     """

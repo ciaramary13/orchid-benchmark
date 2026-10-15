@@ -28,3 +28,66 @@ pilot_funda_msft: 3 rows -> snapshot_raw/pilot_funda_msft.csv  | query: select g
 --- CRSP name/ticker history (pull date 2026-10-08) ---
 crsp_stocknames: 83280 rows, 16 columns -> snapshot_raw/crsp_stocknames.csv  | query: select * from crsp.stocknames
 crsp_stocknames_v2: 87839 rows, 22 columns -> snapshot_raw/crsp_stocknames_v2.csv  | query: select * from crsp.stocknames_v2
+--- Universe: historical S&P 500, 2010-01-01 to 2025-12-31 (derived 2026-10-13; agreed with Orchid 2026-10-12) ---
+Rule 1: membership spells from sp500_members.csv overlapping the window; spells with start = end dropped (one-day spin-off additions)
+Rule 2: CCM links with linktype in (LC, LU, LS) and linkprim in (P, C, J), valid during the in-window part of each spell
+universe_sp500_spells: 828 spells, 818 securities -> snapshot_raw/universe_sp500_spells.csv
+universe_sp500_links: 834 rows, 804 gvkeys -> snapshot_raw/universe_sp500_links.csv
+--- Compustat annual fundamentals (pull date 2026-10-13) ---
+comp_funda_sp500: 12368 rows, 50 columns, 804 gvkeys -> snapshot_raw/comp_funda_sp500.csv  | query: select gvkey, datadate, fyear, fyr, tic, conm, cik, curcd, sale, revt, cogs, xsga, xrd, dp, ebitda, oibdp, ebit, oiadp, xint, pi, txt, ib, ni, epspx, epsfx, at, act, lct, che, rect, invt, ppent, gdwl, intan, lt, dltt, dlc, ceq, seq, pstk, oancf, capx, ivncf, fincf, dvt, prstkc, sstk, csho, prcc_f, emp from comp.funda where gvkey in (<804 universe gvkeys>) and indfmt = 'INDL' and datafmt = 'STD' and popsrc = 'D' and consol = 'C' and datadate between '2008-01-01' and '2025-12-31' order by gvkey, datadate
+--- CRSP monthly stock file, CIZ (pull date 2026-10-13) ---
+crsp_msf_v2_sp500: 143764 rows, 45 columns, 818 permnos -> snapshot_raw/crsp_msf_v2_sp500.csv  | query: select * from crsp.msf_v2 where permno in (<818 universe permnos>) and mthcaldt between '2008-01-01' and '2025-12-31' order by permno, mthcaldt
+--- CRSP daily stock file, CIZ (pull date 2026-10-13) ---
+crsp_dsf_v2_sp500: 3011596 rows, 18 columns, 818 permnos -> snapshot_raw/crsp_dsf_v2_sp500.parquet  | query (run once per year 2008-2025): select permno, dlycaldt, dlyprc, dlyprcflg, dlyret, dlyretx, dlyretmissflg, dlycap, shrout, dlyvol, dlyopen, dlyhigh, dlylow, dlyorddivamt, dlycumfacpr, dlycumfacshr, dlydelflg, tradingstatusflg from crsp.dsf_v2 where permno in (<818 universe permnos>) and dlycaldt between '<year>-01-01' and '<year>-12-31'
+Manifest rewritten: 17 files (pull dates are in this log, not the manifest)
+
+=== multiasset_pull run started 2026-10-13 22:13:54 ===
+--- Datastream FX spot and forwards (pull date 2026-10-13) ---
+ds_fx_daily: 460181 rows, 98 series -> snapshot_raw/ds_fx_daily.parquet  | query: SELECT c.exratecode, r.exratedate, r.midrate, r.bidrate, r.offerrate FROM tr_ds_equities.ds2fxcode c JOIN tr_ds_equities.ds2fxrate r ON c.exrateintcode = r.exrateintcode WHERE c.exratecode IN (<98 series codes>) AND r.exratedate BETWEEN '2008-01-01' AND '2025-12-31' | ccy_per_usd = midrate, inverted where fromcurr = USD
+--- Datastream commodity and bond futures (pull date 2026-10-13) ---
+ds_futures_daily: 4616874 rows, 34 series, 6084 contracts -> snapshot_raw/ds_futures_daily.parquet  | query (once per series per year): SELECT i.contrcode, i.contrname, i.exchtickersymb, i.ldb, i.futcode, i.dsmnem, i.contrdate, i.isocurrcode, i.unitdesc, i.startdate, i.lasttrddate, i.sttlmntdate, i.expirationdate, i.firstnoticedate, i.lastnoticedate, i.firstdelvrydate, v.date_, v.settlement, v.volume, v.openinterest FROM tr_ds_fut.wrds_contract_info i JOIN tr_ds_fut.dsfutcontrval v ON i.futcode = v.futcode WHERE i.contrcode = <code> AND v.date_ BETWEEN '<year>-01-01' AND '<year>-12-31' AND v.settlement IS NOT NULL | series codes: [42, 301, 834, 1398, 1441, 1502, 1559, 1575, 1614, 1753, 1980, 1986, 1992, 2020, 2026, 2029, 2036, 2038, 2060, 2065, 2074, 2091, 2104, 2108, 2675, 2676, 2682, 2694, 3247, 3250, 3256, 3269, 3272, 3376]
+ds_index_futures_daily: 1159798 rows, 42 countries, 5393 contracts -> snapshot_raw/ds_index_futures_daily.parquet  | same query as ds_futures_daily | series codes: [4, 92, 168, 191, 258, 298, 630, 647, 775, 827, 1309, 1381, 1421, 1422, 1691, 1790, 1926, 2173, 2177, 2197, 2248, 2290, 2308, 2363, 2446, 2557, 2872, 3016, 3153, 3156, 3171, 4154, 4157, 4408, 4680, 4681, 4688, 4703, 4704, 4706, 4715, 4716, 4844]
+ds_futures_terms: 11477 contracts -> snapshot_raw/ds_futures_terms.csv  | built from ds_futures_daily + ds_index_futures_daily, exchange names from tr_ds_fut.dsfutcontr/dsfutcode, MICs from tr_ds_fut.dsfutdesc (type 7, 5 manual fixes), contract sizes from exchange specifications (manual)
+--- FRED US Treasury constant-maturity yields (pull date 2026-10-13) ---
+fred_treasury_curve: 4697 days x 11 maturities -> snapshot_raw/fred_treasury_curve.csv  | source: FRED API series DGS1MO, DGS3MO, DGS6MO, DGS1, DGS2, DGS3, DGS5, DGS7, DGS10, DGS20, DGS30, observation_start 2008-01-01, observation_end 2025-12-31
+Manifest rewritten: 22 files (pull dates are in this log, not the manifest)
+=== multiasset_pull run finished 2026-10-13 22:19:59 ===
+
+=== multiasset_pull run started 2026-10-13 22:24:08 ===
+--- Datastream FX spot and forwards (pull date 2026-10-13) ---
+ds_fx_daily: 460181 rows, 98 series -> snapshot_raw/ds_fx_daily.parquet  | query: SELECT c.exratecode, r.exratedate, r.midrate, r.bidrate, r.offerrate FROM tr_ds_equities.ds2fxcode c JOIN tr_ds_equities.ds2fxrate r ON c.exrateintcode = r.exrateintcode WHERE c.exratecode IN (<98 series codes>) AND r.exratedate BETWEEN '2008-01-01' AND '2025-12-31' | ccy_per_usd = midrate, inverted where fromcurr = USD
+--- Datastream commodity and bond futures (pull date 2026-10-13) ---
+ds_futures_daily: 4616874 rows, 34 series, 6084 contracts -> snapshot_raw/ds_futures_daily.parquet  | query (once per series per year): SELECT i.contrcode, i.contrname, i.exchtickersymb, i.ldb, i.futcode, i.dsmnem, i.contrdate, i.isocurrcode, i.unitdesc, i.startdate, i.lasttrddate, i.sttlmntdate, i.expirationdate, i.firstnoticedate, i.lastnoticedate, i.firstdelvrydate, v.date_, v.settlement, v.volume, v.openinterest FROM tr_ds_fut.wrds_contract_info i JOIN tr_ds_fut.dsfutcontrval v ON i.futcode = v.futcode WHERE i.contrcode = <code> AND v.date_ BETWEEN '<year>-01-01' AND '<year>-12-31' AND v.settlement IS NOT NULL | series codes: [42, 301, 834, 1398, 1441, 1502, 1559, 1575, 1614, 1753, 1980, 1986, 1992, 2020, 2026, 2029, 2036, 2038, 2060, 2065, 2074, 2091, 2104, 2108, 2675, 2676, 2682, 2694, 3247, 3250, 3256, 3269, 3272, 3376]
+ds_index_futures_daily: 1159798 rows, 42 countries, 5393 contracts -> snapshot_raw/ds_index_futures_daily.parquet  | same query as ds_futures_daily | series codes: [4, 92, 168, 191, 258, 298, 630, 647, 775, 827, 1309, 1381, 1421, 1422, 1691, 1790, 1926, 2173, 2177, 2197, 2248, 2290, 2308, 2363, 2446, 2557, 2872, 3016, 3153, 3156, 3171, 4154, 4157, 4408, 4680, 4681, 4688, 4703, 4704, 4706, 4715, 4716, 4844]
+ds_futures_terms: 11477 contracts -> snapshot_raw/ds_futures_terms.csv  | built from ds_futures_daily + ds_index_futures_daily, exchange names from tr_ds_fut.dsfutcontr/dsfutcode, MICs from tr_ds_fut.dsfutdesc (type 7, 5 manual fixes), contract sizes from exchange specifications (manual)
+--- FRED US Treasury constant-maturity yields (pull date 2026-10-13) ---
+fred_treasury_curve: 4697 days x 11 maturities -> snapshot_raw/fred_treasury_curve.csv  | source: FRED API series DGS1MO, DGS3MO, DGS6MO, DGS1, DGS2, DGS3, DGS5, DGS7, DGS10, DGS20, DGS30, observation_start 2008-01-01, observation_end 2025-12-31
+Manifest rewritten: 22 files (pull dates are in this log, not the manifest)
+=== multiasset_pull run finished 2026-10-13 22:28:55 ===
+
+=== multiasset_pull run started 2026-10-13 22:32:21 ===
+
+=== sp500_pull run started 2026-10-13 22:32:25 ===
+--- Universe: historical S&P 500, 2010-01-01 to 2025-12-31 (derived 2026-10-13; agreed with Orchid 2026-10-12) ---
+Rule 1: membership spells from sp500_members.csv overlapping the window; spells with start = end dropped (one-day spin-off additions)
+Rule 2: CCM links with linktype in (LC, LU, LS) and linkprim in (P, C, J), valid during the in-window part of each spell
+universe_sp500_spells: 828 spells, 818 securities -> snapshot_raw/universe_sp500_spells.csv
+universe_sp500_links: 834 rows, 804 gvkeys -> snapshot_raw/universe_sp500_links.csv
+--- Datastream FX spot and forwards (pull date 2026-10-13) ---
+ds_fx_daily: 460181 rows, 98 series -> snapshot_raw/ds_fx_daily.parquet  | query: SELECT c.exratecode, r.exratedate, r.midrate, r.bidrate, r.offerrate FROM tr_ds_equities.ds2fxcode c JOIN tr_ds_equities.ds2fxrate r ON c.exrateintcode = r.exrateintcode WHERE c.exratecode IN (<98 series codes>) AND r.exratedate BETWEEN '2008-01-01' AND '2025-12-31' | ccy_per_usd = midrate, inverted where fromcurr = USD
+--- Compustat annual fundamentals (pull date 2026-10-13) ---
+comp_funda_sp500: 12368 rows, 50 columns, 804 gvkeys -> snapshot_raw/comp_funda_sp500.csv  | query: select gvkey, datadate, fyear, fyr, tic, conm, cik, curcd, sale, revt, cogs, xsga, xrd, dp, ebitda, oibdp, ebit, oiadp, xint, pi, txt, ib, ni, epspx, epsfx, at, act, lct, che, rect, invt, ppent, gdwl, intan, lt, dltt, dlc, ceq, seq, pstk, oancf, capx, ivncf, fincf, dvt, prstkc, sstk, csho, prcc_f, emp from comp.funda where gvkey in (<universe gvkeys>) and indfmt = 'INDL' and datafmt = 'STD' and popsrc = 'D' and consol = 'C' and datadate between '2008-01-01' and '2025-12-31' order by gvkey, datadate
+--- CRSP monthly stock file, CIZ (pull date 2026-10-13) ---
+crsp_msf_v2_sp500: 143764 rows, 45 columns, 818 permnos -> snapshot_raw/crsp_msf_v2_sp500.csv  | query: select * from crsp.msf_v2 where permno in (<universe permnos>) and mthcaldt between '2008-01-01' and '2025-12-31' order by permno, mthcaldt
+--- CRSP daily stock file, CIZ (pull date 2026-10-13) ---
+crsp_dsf_v2_sp500: 3011596 rows, 18 columns, 818 permnos -> snapshot_raw/crsp_dsf_v2_sp500.parquet  | query (run once per year): select permno, dlycaldt, dlyprc, dlyprcflg, dlyret, dlyretx, dlyretmissflg, dlycap, shrout, dlyvol, dlyopen, dlyhigh, dlylow, dlyorddivamt, dlycumfacpr, dlycumfacshr, dlydelflg, tradingstatusflg from crsp.dsf_v2 where permno in (<universe permnos>) and dlycaldt between '<year>-01-01' and '<year>-12-31'
+Manifest rewritten: 22 files (pull dates are in this log, not the manifest)
+=== sp500_pull run finished 2026-10-13 22:35:31 ===
+--- Datastream commodity and bond futures (pull date 2026-10-13) ---
+ds_futures_daily: 4616874 rows, 34 series, 6084 contracts -> snapshot_raw/ds_futures_daily.parquet  | query (once per series per year): SELECT i.contrcode, i.contrname, i.exchtickersymb, i.ldb, i.futcode, i.dsmnem, i.contrdate, i.isocurrcode, i.unitdesc, i.startdate, i.lasttrddate, i.sttlmntdate, i.expirationdate, i.firstnoticedate, i.lastnoticedate, i.firstdelvrydate, v.date_, v.settlement, v.volume, v.openinterest FROM tr_ds_fut.wrds_contract_info i JOIN tr_ds_fut.dsfutcontrval v ON i.futcode = v.futcode WHERE i.contrcode = <code> AND v.date_ BETWEEN '<year>-01-01' AND '<year>-12-31' AND v.settlement IS NOT NULL | series codes: [42, 301, 834, 1398, 1441, 1502, 1559, 1575, 1614, 1753, 1980, 1986, 1992, 2020, 2026, 2029, 2036, 2038, 2060, 2065, 2074, 2091, 2104, 2108, 2675, 2676, 2682, 2694, 3247, 3250, 3256, 3269, 3272, 3376]
+ds_index_futures_daily: 1159798 rows, 42 countries, 5393 contracts -> snapshot_raw/ds_index_futures_daily.parquet  | same query as ds_futures_daily | series codes: [4, 92, 168, 191, 258, 298, 630, 647, 775, 827, 1309, 1381, 1421, 1422, 1691, 1790, 1926, 2173, 2177, 2197, 2248, 2290, 2308, 2363, 2446, 2557, 2872, 3016, 3153, 3156, 3171, 4154, 4157, 4408, 4680, 4681, 4688, 4703, 4704, 4706, 4715, 4716, 4844]
+ds_futures_terms: 11477 contracts -> snapshot_raw/ds_futures_terms.csv  | built from ds_futures_daily + ds_index_futures_daily, exchange names from tr_ds_fut.dsfutcontr/dsfutcode, MICs from tr_ds_fut.dsfutdesc (type 7, 5 manual fixes), contract sizes from exchange specifications (manual)
+--- FRED US Treasury constant-maturity yields (pull date 2026-10-13) ---
+fred_treasury_curve: 4697 days x 11 maturities -> snapshot_raw/fred_treasury_curve.csv  | source: FRED API series DGS1MO, DGS3MO, DGS6MO, DGS1, DGS2, DGS3, DGS5, DGS7, DGS10, DGS20, DGS30, observation_start 2008-01-01, observation_end 2025-12-31
+Manifest rewritten: 22 files (pull dates are in this log, not the manifest)
+=== multiasset_pull run finished 2026-10-13 22:38:19 ===

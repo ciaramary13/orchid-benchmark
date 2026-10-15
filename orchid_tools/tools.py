@@ -37,14 +37,50 @@ def _parse_as_of(as_of: str) -> pd.Timestamp:
 
 
 def _normalize(name: str) -> str:
-    """Upper-case, '&' -> AND, strip punctuation and legal suffixes."""
+    """Upper-case, '&' -> AND, strip punctuation and legal suffixes, and join runs
+    of single letters, so CRSP's "S V B FINANCIAL GROUP" reads "SVB FINANCIAL GROUP"."""
     words = re.sub(r"[^A-Z0-9 ]", " ", str(name).upper().replace("&", " AND ")).split()
-    return " ".join(w for w in words if w not in _SUFFIXES)
+    out: list[str] = []
+    in_run = False                      # inside a run of single letters?
+    for w in words:
+        if w in _SUFFIXES:
+            continue
+        single = len(w) == 1 and w.isalpha()
+        if single and in_run:
+            out[-1] += w
+        else:
+            out.append(w)
+        in_run = single or (in_run and single)
+    return " ".join(out)
 
 
 @lru_cache(maxsize=1)
 def _company_names() -> pd.Series:
+    """Current Compustat names, normalized, indexed by gvkey."""
     return data.companies()["conm"].fillna("").map(_normalize)
+
+
+@lru_cache(maxsize=1)
+def _crsp_names() -> pd.DataFrame:
+    """CRSP name history with a normalized name column."""
+    df = data.names_history().copy()
+    df["norm"] = df["issuernm"].fillna("").map(_normalize)
+    return df
+
+
+def _gvkeys_for_permnos(permnos, as_of: pd.Timestamp) -> list[str]:
+    lk = data.links()
+    live = lk[lk["lpermno"].isin(permnos) & (lk["linkdt"] <= as_of) & (lk["linkenddt"] >= as_of)]
+    return list(dict.fromkeys(live["gvkey"]))
+
+
+def _name_as_of(permno: int | None, as_of: pd.Timestamp) -> str | None:
+    """The company's CRSP name on as_of (avoids leaking later renames)."""
+    if permno is None:
+        return None
+    nh = data.names_history()
+    hit = nh[(nh["permno"] == permno) & (nh["namedt"] <= as_of) & (nh["nameenddt"] >= as_of)]
+    return hit["issuernm"].iloc[0] if len(hit) else None
 
 
 def _company(gvkey: str) -> pd.Series:
@@ -70,7 +106,10 @@ def _status_as_of(row: pd.Series, as_of: pd.Timestamp) -> str:
 
 
 def _clean(value):
-    return None if pd.isna(value) else value
+    """Missing -> None; numpy numbers -> plain Python numbers (JSON-safe)."""
+    if pd.isna(value):
+        return None
+    return value.item() if hasattr(value, "item") else value
 
 
 # --- Tool 1: search_company --------------------------------------------------
@@ -100,27 +139,33 @@ def search_company(query: str, as_of: str, limit: int = 5) -> dict:
 
     # Exact identifiers. Tickers are matched only if valid ON as_of, so a
     # reused ticker resolves to whichever company held it on that date.
-    tk = data.tickers()
-    held = tk[(tk["ticker"] == raw) & (tk["namedt"] <= as_of_ts) & (tk["nameenddt"] >= as_of_ts)]
+    nh = data.names_history()
+    held = nh[(nh["ticker"] == raw) & (nh["namedt"] <= as_of_ts) & (nh["nameenddt"] >= as_of_ts)]
     if len(held):
-        lk = data.links()
-        live = lk[lk["lpermno"].isin(held["permno"])
-                  & (lk["linkdt"] <= as_of_ts) & (lk["linkenddt"] >= as_of_ts)]
-        add(live["gvkey"], 100, "ticker")
+        add(_gvkeys_for_permnos(held["permno"], as_of_ts), 100, "ticker")
     if raw.isdigit():
         add(comp.index[comp["cik"].fillna("").str.lstrip("0") == raw.lstrip("0")], 100, "cik")
         if raw.zfill(6) in comp.index:
             add([raw.zfill(6)], 100, "id")
 
-    # Names
+    # Names: current Compustat names, plus CRSP names valid ON as_of
+    # (so "Facebook" works in 2015 and "SVB" works before its rename).
     q = _normalize(raw)
     if q:
+        q_words = set(q.split())
         names = _company_names()
         add(names.index[names == q], 90, "exact name")
         add(names.index[names.str.startswith(q + " ")], 70, "name starts with query")
-        q_words = set(q.split())
-        contains_all = names.map(lambda n: q_words.issubset(n.split()))
-        add(names.index[contains_all], 50, "name contains query")
+        add(names.index[names.map(lambda n: q_words.issubset(n.split()))], 50, "name contains query")
+
+        cn = _crsp_names()
+        cn = cn[(cn["namedt"] <= as_of_ts) & (cn["nameenddt"] >= as_of_ts)]
+        for mask, score, how in [
+            (cn["norm"] == q, 90, "exact name (as of date)"),
+            (cn["norm"].str.startswith(q + " "), 70, "name starts with query (as of date)"),
+            (cn["norm"].map(lambda n: q_words.issubset(n.split())), 50, "name contains query (as of date)"),
+        ]:
+            add(_gvkeys_for_permnos(cn.loc[mask, "permno"], as_of_ts), score, how)
 
     if not scores:
         raise NoDataError(f"No company matches {query!r}. Try the full legal name or a ticker.")
@@ -129,11 +174,12 @@ def search_company(query: str, as_of: str, limit: int = 5) -> dict:
     for gvkey, (score, how) in scores.items():
         row = comp.loc[gvkey]
         permno = _permno_as_of(gvkey, as_of_ts)
+        name_then = _name_as_of(permno, as_of_ts)
         results.append({
             "_rank": score + (20 if permno is not None else 0),
             "id": gvkey,
-            "name": row["conm"],
-            "legal_name": _clean(row["conml"]),
+            "name": name_then or row["conm"],
+            "name_source": "CRSP name on as_of" if name_then else "Compustat current name",
             "cik": _clean(row["cik"]),
             "permno": permno,
             "listed_on_as_of": permno is not None,
@@ -151,7 +197,7 @@ def search_company(query: str, as_of: str, limit: int = 5) -> dict:
     return {
         "query": query,
         "as_of": str(as_of_ts.date()),
-        "note": "Names are current Compustat names; tickers are matched as of the as_of date.",
+        "note": "Tickers and names are matched as of the as_of date where history exists.",
         "matches": results[:limit],
         "total_matches": len(results),
     }
@@ -162,7 +208,8 @@ def search_company(query: str, as_of: str, limit: int = 5) -> dict:
 def get_fundamentals(id: str, items: list[str], fiscal_years: list[int], as_of: str) -> dict:
     """Annual Compustat fundamentals for one company, as published by as_of.
 
-    Values are in USD millions, exactly as Compustat stores them. Fiscal years
+    Values are exactly as Compustat stores them; each item's unit is listed in
+    the output (most are USD millions, EPS is USD per share). Fiscal years
     follow the company's own calendar (Microsoft's FY2024 ends June 2024).
     A fiscal year that was not yet public on as_of is refused, never returned.
     """
@@ -205,9 +252,8 @@ def get_fundamentals(id: str, items: list[str], fiscal_years: list[int], as_of: 
 
     return {
         "id": gvkey,
-        "name": company["conm"],
+        "name": _name_as_of(_permno_as_of(gvkey, as_of_ts), as_of_ts) or company["conm"],
         "as_of": str(as_of_ts.date()),
-        "units": "USD millions",
-        "items": {i: data.FUNDA_ITEMS[i] for i in items},
+        "items": {i: {"label": data.FUNDA_ITEMS[i][0], "unit": data.FUNDA_ITEMS[i][1]} for i in items},
         "data": records,
     }
