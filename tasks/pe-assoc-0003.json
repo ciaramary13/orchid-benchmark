@@ -1,0 +1,70 @@
+{
+  "id": "pe-assoc-0003",
+  "firm": "private_equity",
+  "role": "associate",
+  "category": "screen",
+  "difficulty": 3,
+  "as_of": "2023-12-31",
+  "query": "10 most levered S&P 500 non-financials at FY22 by net debt / EBITDA? Members on 31 Dec 2022; exclude SIC 6000-6999; net debt = total debt - cash; Compustat EBITDA; skip negative EBITDA.",
+  "definition": "universe = companies with a stock in the S&P 500 on 2022-12-31, excluding CRSP SIC 6000-6999 on that date; net debt = DLTT + DLC - CHE; EBITDA = OIBDP; Compustat fiscal year 2022; companies missing an item or with EBITDA <= 0 excluded; top 10 by ratio",
+  "gold": {
+    "top10_tickers": [
+      "RCL",
+      "LVS",
+      "WYNN",
+      "KMX",
+      "MGM",
+      "D",
+      "DAY",
+      "SBAC",
+      "AAL",
+      "CZR"
+    ],
+    "top10_gvkeys": [
+      "028191",
+      "161844",
+      "149318",
+      "064410",
+      "014418",
+      "004029",
+      "023546",
+      "121382",
+      "001045",
+      "021808"
+    ],
+    "net_debt_to_ebitda": [
+      33.68,
+      26.02,
+      21.8,
+      18.19,
+      15.67,
+      10.08,
+      9.26,
+      8.8,
+      8.22,
+      8.14
+    ],
+    "n_ranked": 395,
+    "n_non_financial_companies": 398
+  },
+  "tolerance": {
+    "set_overlap_min": 8
+  },
+  "pass_rule": [
+    "at least 8 of the 10 names match the gold set",
+    "no bank, insurer or REIT in the list",
+    "ratios shown, within 5% for the matching names"
+  ],
+  "required_tools": [
+    "get_index_members",
+    "search_company",
+    "get_fundamentals"
+  ],
+  "data_sources": [
+    "crsp.dsp500list_v2",
+    "crsp.stocknames_v2",
+    "comp.funda"
+  ],
+  "gold_script": "gold/pe-assoc-0003.py",
+  "reviewed_by": []
+}

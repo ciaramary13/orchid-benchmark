@@ -14,6 +14,10 @@
   "tolerance": {
     "abs_pp": 0.1
   },
+  "pass_rule": [
+    "FY2024 gross margin and the change from FY2023 within 0.1 pp",
+    "the answer says fiscal year (ending June), not calendar year"
+  ],
   "required_tools": [
     "search_company",
     "get_fundamentals"

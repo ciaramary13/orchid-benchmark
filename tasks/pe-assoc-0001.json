@@ -1,0 +1,39 @@
+{
+  "id": "pe-assoc-0001",
+  "firm": "private_equity",
+  "role": "associate",
+  "category": "calculation",
+  "difficulty": 3,
+  "as_of": "2025-03-31",
+  "query": "Median EV/EBITDA FY2024 for CAT, DE, PCAR, CMI, ETN? EV = mkt cap + debt - cash, taken at each company's FY end. Show each multiple.",
+  "definition": "EV = CRSP month-end market cap at the FY2024 fiscal year-end (mthcap / 1000, USD millions) + DLTT + DLC - CHE; EBITDA = OIBDP; Compustat annual FY2024; median of the five multiples",
+  "gold": {
+    "median_ev_ebitda": 11.64,
+    "ev_ebitda": {
+      "CAT": 11.84,
+      "DE": 11.64,
+      "PCAR": 9.31,
+      "CMI": 11.23,
+      "ETN": 25.27
+    }
+  },
+  "tolerance": {
+    "rel": 0.02
+  },
+  "pass_rule": [
+    "median within 2% of gold",
+    "each peer's multiple shown and within 2%",
+    "Deere's market cap taken at its October 2024 fiscal year-end"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_fundamentals",
+    "get_prices"
+  ],
+  "data_sources": [
+    "comp.funda",
+    "crsp.msf_v2"
+  ],
+  "gold_script": "gold/pe-assoc-0001.py",
+  "reviewed_by": []
+}

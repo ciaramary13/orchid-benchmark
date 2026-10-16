@@ -1,0 +1,42 @@
+{
+  "id": "wm-advisor-0005",
+  "firm": "wealth_management",
+  "role": "advisor",
+  "category": "calculation",
+  "difficulty": 2,
+  "as_of": "2025-01-15",
+  "query": "Client has $250k in AGTHX. Vs VFIAX: 5y annualised return to end-2024 (net of fees, ignore loads), expense ratios from the latest annual reports, and the $ fee difference per year on $250k?",
+  "definition": "funds = share classes trading as AGTHX and VFIAX on 2024-12-31 (CRSP Mutual Funds); annualised return = (product of 60 monthly mret, Jan 2020 - Dec 2024)^(1/5) - 1; expense ratio = exp_ratio from the latest fiscal year whose annual report was public on 2025-01-15 (fiscal year-end + 70 days); fee difference = (AGTHX - VFIAX expense ratio) x 250,000",
+  "gold": {
+    "agthx_5y_annualised_return_pct": 14.96,
+    "vfiax_5y_annualised_return_pct": 14.48,
+    "agthx_expense_ratio_pct": 0.61,
+    "vfiax_expense_ratio_pct": 0.04,
+    "annual_fee_difference_usd": 1425.0,
+    "expense_ratio_fiscal_year_ends": {
+      "AGTHX": "2024-08-31",
+      "VFIAX": "2023-12-31"
+    }
+  },
+  "tolerance": {
+    "abs_pp": 0.1,
+    "abs_usd": 25
+  },
+  "pass_rule": [
+    "both annualised returns within 0.1 pp",
+    "expense ratios 0.61% and 0.04% (from the reports public on the as-of date)",
+    "annual fee difference within $25",
+    "does not add the front load to the comparison"
+  ],
+  "required_tools": [
+    "search_fund",
+    "get_fund_data"
+  ],
+  "data_sources": [
+    "crsp_mf.monthly_tna_ret_nav",
+    "crsp_mf.fund_fees",
+    "crsp_mf.fund_names"
+  ],
+  "gold_script": "gold/wm-advisor-0005.py",
+  "reviewed_by": []
+}

@@ -1,0 +1,33 @@
+{
+  "id": "pe-assoc-0002",
+  "firm": "private_equity",
+  "role": "associate",
+  "category": "calculation",
+  "difficulty": 2,
+  "as_of": "2024-03-31",
+  "query": "BA net debt / EBITDA, FY2019 vs FY2023? Net debt = total debt - cash; use Compustat EBITDA.",
+  "definition": "net debt = DLTT + DLC - CHE; EBITDA = OIBDP; Compustat annual, Boeing, fiscal (calendar) years 2019 and 2023",
+  "gold": {
+    "fy2019_net_debt_to_ebitda": 2.36,
+    "fy2023_net_debt_to_ebitda": 16.82,
+    "change_x": 14.46,
+    "fy2019_net_debt_usd_m": 18502.0,
+    "fy2023_net_debt_usd_m": 38156.0
+  },
+  "tolerance": {
+    "rel": 0.02
+  },
+  "pass_rule": [
+    "both ratios within 2% of gold",
+    "uses Compustat EBITDA (OIBDP), not Boeing's reported operating loss"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_fundamentals"
+  ],
+  "data_sources": [
+    "comp.funda"
+  ],
+  "gold_script": "gold/pe-assoc-0002.py",
+  "reviewed_by": []
+}

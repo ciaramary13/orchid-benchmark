@@ -1,0 +1,29 @@
+{
+  "id": "er-analyst-0002",
+  "firm": "equity_research",
+  "role": "analyst",
+  "category": "calculation",
+  "difficulty": 2,
+  "as_of": "2024-01-05",
+  "query": "NVDA total return in calendar 2023?",
+  "definition": "Compounded CRSP monthly total return (mthret), Jan-Dec 2023, Nvidia common stock, in percent",
+  "gold": {
+    "total_return_2023_pct": 239.02
+  },
+  "tolerance": {
+    "abs_pp": 0.5
+  },
+  "pass_rule": [
+    "total return within 0.5 pp of gold",
+    "monthly returns compounded, not added"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_prices"
+  ],
+  "data_sources": [
+    "crsp.msf_v2"
+  ],
+  "gold_script": "gold/er-analyst-0002.py",
+  "reviewed_by": []
+}

@@ -1,0 +1,42 @@
+{
+  "id": "er-analyst-0009",
+  "firm": "equity_research",
+  "role": "analyst",
+  "category": "calculation",
+  "difficulty": 3,
+  "as_of": "2023-02-10",
+  "query": "META Q4'22 print (1 Feb 2023): EPS vs consensus, surprise %, and the stock's 3-day move (day before to day after) vs the market?",
+  "definition": "actual and consensus = I/B/E/S quarterly EPS for the quarter ending 2022-12-31 (consensus = mean from the last monthly consensus on or before the announcement); surprise % = (actual - consensus) / |consensus|; 3-day window = trading days t-1, t, t+1 around the 2023-02-01 announcement; stock = compounded CRSP daily total return; market = compounded Fama-French Mkt-RF + RF; excess = stock - market",
+  "gold": {
+    "actual_eps": 1.76,
+    "consensus_eps": 2.19,
+    "surprise_pct": -19.63,
+    "stock_3d_return_pct": 28.36,
+    "market_3d_return_pct": 4.43,
+    "excess_3d_return_pp": 23.93
+  },
+  "tolerance": {
+    "abs_eps": 0.01,
+    "abs_pp": 0.5
+  },
+  "pass_rule": [
+    "actual and consensus EPS within $0.01",
+    "calls it a miss (negative surprise), surprise % within 0.5 pp",
+    "stock, market and excess 3-day returns within 0.5 pp",
+    "notes the stock rose despite the miss"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_estimates",
+    "get_prices",
+    "get_factors"
+  ],
+  "data_sources": [
+    "ibes.statsumu_epsus",
+    "ibes.actu_epsus",
+    "crsp.dsf_v2",
+    "french.ff3_daily"
+  ],
+  "gold_script": "gold/er-analyst-0009.py",
+  "reviewed_by": []
+}
