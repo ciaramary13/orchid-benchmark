@@ -21,7 +21,7 @@ python -m orchid_tools.server     # serve the tools over MCP (for Inspect)
 | `snapshot_raw/` | Frozen data (git-ignored) plus MANIFEST with checksums | James |
 | `tasks/` | One JSON file per task: query, as_of, gold, tolerance, pass rule, tags; `tasks/inputs/` holds synthetic portfolios | Both |
 | `gold/` | One script per task that recomputes its gold answer from the snapshot | Both |
-| `orchid_tools/` | The mock tools (`search_company`, `get_fundamentals`) + MCP server | Ciara |
+| `orchid_tools/` | The 11 mock tools + MCP server (see Tools below) | Ciara |
 | `notebooks/sp500_pull`, `multiasset_pull` | Full S&P 500 and multi-asset snapshot pulls (data notes at the end) | James |
 | `notebooks/quarterly_pull`, `ibes_pull`, `mutualfund_pull`, `holdings13f_pull` | Report dates (publication-date rule), I/B/E/S, CRSP Mutual Funds, 13F | James |
 | `notebooks/synthetic_books`, `pilot_tasks_james` | Synthetic client/fund portfolios; James's 15 pilot tasks + a gold check of every task | James |
@@ -32,6 +32,26 @@ python -m orchid_tools.server     # serve the tools over MCP (for Inspect)
 WRDS data cannot be redistributed, so it is never committed. `snapshot_raw/MANIFEST.csv`
 lists every file with its SHA-256 checksum; anyone with WRDS access reruns the
 notebooks and checks their files match.
+
+## Tools
+
+| Tool | Data | Look-ahead rule |
+| --- | --- | --- |
+| `search_company` | Compustat names, CRSP ticker/name history | Tickers and names as of the date |
+| `get_fundamentals` | Compustat annual + quarterly (`period=`) | Report date (`rdq`), else period end + 90 / 45 days |
+| `get_prices` | CRSP monthly + daily | Nothing after as_of |
+| `get_index_members` | S&P 500 membership spells | Removals after as_of hidden |
+| `get_factors` | Fama-French 3 factors + momentum (percent) | Stops at as_of and 31 Dec 2025 |
+| `get_estimates` | I/B/E/S EPS consensus + actuals, unadjusted or adjusted | Latest monthly consensus; actuals from announcement |
+| `get_yield_curve` | FRED Treasury curve + TB3MS (percent) | Nothing after as_of |
+| `get_fx_rate` | Datastream spot, 1M and 3M forwards | Nothing after as_of |
+| `get_futures_prices` | Datastream commodity + bond futures (34 series) | Nothing after as_of |
+| `search_fund`, `get_fund_data` | CRSP mutual funds: returns, NAV, TNA, fees, style, top holdings | Fees 70 days after fiscal year-end; holdings 60 days after report |
+
+Code: `tools.py` (company, fundamentals), `markets.py` (prices, index, factors, estimates),
+`macro.py` (rates, FX, futures), `funds.py`. Every tool returns values as stored, with
+their units, and nothing after 31 Dec 2025 (`data.SNAPSHOT_END`). Tools that screen
+(`get_fundamentals`, `get_prices`) take a list of up to 600 ids.
 
 ## Tool design notes
 
@@ -47,17 +67,25 @@ notebooks and checks their files match.
   (Accenture, Eaton, Medtronic) are included.
 - `get_fundamentals` serves 42 Compustat items from `comp_funda_sp500.csv`, each with
   its own unit (USD millions, USD per share, millions of shares, thousands of people).
-- Look-ahead guard: annual data counts as public 90 days after fiscal year end
-  (`ANNUAL_PUBLICATION_LAG_DAYS`). Report dates are now pulled: `report_dates_annual_sp500.csv`
-  and `report_dates_quarterly_sp500.csv` give a `published_date` per row (`rdq`, with 90/45-day
-  fallback); the tools should switch to them (rule to confirm, James + Ciara).
+- Look-ahead guard: a period is public on its `published_date` from
+  `report_dates_annual_sp500.csv` / `report_dates_quarterly_sp500.csv`: the earnings
+  announcement (`rdq`), else period end + 90 days (annual) / 45 days (quarterly). `rdq` is the
+  press release, so 10-K-only items (e.g. employees) count as public a few weeks early.
 - Raw Compustat item names (`sale`, `cogs`, `revt`) so tools and gold scripts match.
+- FX is always currency per 1 USD and is never inverted; futures come in each contract's
+  quote unit (US cents for grains and softs, 100 minus yield for the Australian bond).
+  Spotting these is part of what the tasks test, so the tools label units but don't convert.
+- I/B/E/S tickers come from the CRSP link table (Meta is `FBK`); quarterly and annual
+  estimates are kept apart with `fiscalp`.
 
 ## Known gaps
 
-1. Report dates: pulled 16 Oct (`quarterly_pull.ipynb`); `get_fundamentals` still uses the
-   90-day rule until it reads `published_date`.
-2. Restated vs. first-reported figures not distinguished.
-3. Companies with no CRSP stock (e.g. private, or notes) only match on current Compustat names.
-4. Private equity: no deal or transaction data. PE tasks are limited to public-company
+1. No 13F tool yet (no pilot task needs one); `tfn_13f_*` files are in the snapshot.
+2. AMR (2012-2013) and other companies whose CRSP-Compustat link lapses can't be found by
+   `search_company` during the gap; `get_prices` takes a `permno` directly.
+3. Restated vs. first-reported figures not distinguished.
+4. Companies with no CRSP stock (e.g. private, or notes) only match on current Compustat names.
+5. `comp.company` holds today's GICS sector, not the sector on as_of (PayPal moved from IT
+   to Financials in March 2023).
+6. Private equity: no deal or transaction data. PE tasks are limited to public-company
    comparables and LBO maths (agreed with Orchid, 16 Oct).

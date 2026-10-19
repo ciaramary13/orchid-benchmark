@@ -1,0 +1,2 @@
+# Frozen data: keep byte-exact on every OS so MANIFEST.csv checksums match
+snapshot_raw/** -text
