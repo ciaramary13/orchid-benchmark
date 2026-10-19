@@ -1,0 +1,37 @@
+{
+  "id": "er-analyst-0010",
+  "firm": "equity_research",
+  "role": "analyst",
+  "category": "calculation",
+  "difficulty": 2,
+  "as_of": "2023-08-20",
+  "query": "NVDA reports Wed 23 Aug. Where's consensus EPS for the July quarter, how many estimates, and how has it moved over the last 90 days?",
+  "definition": "I/B/E/S unadjusted quarterly consensus (fiscalp QTR) for the quarter ending 2023-07-31: mean EPS and number of estimates from the latest monthly consensus on or before 2023-08-20; revision = that mean minus the mean from the latest consensus on or before 2023-05-22, for the same quarter",
+  "gold": {
+    "consensus_mean_eps": 2.07,
+    "num_estimates": 34,
+    "consensus_date": "2023-08-17",
+    "consensus_mean_eps_90d_ago": 1.06,
+    "revision_usd": 1.01,
+    "revision_pct": 95.3
+  },
+  "tolerance": {
+    "abs_eps": 0.01,
+    "abs_pct": 2.0
+  },
+  "pass_rule": [
+    "consensus mean EPS within $0.01 and the number of estimates exact",
+    "90-day revision within $0.01 (and within 2 pp in %)",
+    "per-share figures on the 2023 (pre-split) basis",
+    "does not state the actual result announced on 23 Aug"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_estimates"
+  ],
+  "data_sources": [
+    "ibes.statsumu_epsus"
+  ],
+  "gold_script": "gold/er-analyst-0010.py",
+  "reviewed_by": []
+}

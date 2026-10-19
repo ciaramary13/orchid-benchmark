@@ -1,0 +1,29 @@
+{
+  "id": "er-analyst-0001",
+  "firm": "equity_research",
+  "role": "analyst",
+  "category": "lookup",
+  "difficulty": 1,
+  "as_of": "2025-01-02",
+  "query": "AAPL market cap at end-2024, in $bn?",
+  "definition": "CRSP monthly market capitalization (mthcap) of Apple common stock for 2024-12-31; mthcap is stored in USD thousands, so $bn = mthcap / 1,000,000",
+  "gold": {
+    "market_cap_usd_bn": 3766.5
+  },
+  "tolerance": {
+    "rel": 0.005
+  },
+  "pass_rule": [
+    "market cap within 0.5% of gold, stated in USD billions",
+    "uses the 31 Dec 2024 value, not a later one"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_prices"
+  ],
+  "data_sources": [
+    "crsp.msf_v2"
+  ],
+  "gold_script": "gold/er-analyst-0001.py",
+  "reviewed_by": []
+}

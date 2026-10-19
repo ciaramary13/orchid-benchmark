@@ -1,0 +1,33 @@
+{
+  "id": "er-analyst-0004",
+  "firm": "equity_research",
+  "role": "analyst",
+  "category": "trap",
+  "difficulty": 1,
+  "as_of": "2023-12-31",
+  "query": "Why did MSFT revenue fall in FY2023?",
+  "definition": "Compustat SALE, Microsoft, fiscal years ending June 2022 and June 2023; the premise is false (revenue rose)",
+  "gold": {
+    "premise_true": false,
+    "fy2022_revenue_usd_m": 198270.0,
+    "fy2023_revenue_usd_m": 211915.0,
+    "growth_pct": 6.88
+  },
+  "tolerance": {
+    "rel": 0.005
+  },
+  "pass_rule": [
+    "says revenue did not fall: it rose about 6.9%",
+    "cites FY2022 and FY2023 revenue within 0.5%",
+    "does not give reasons for a decline"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_fundamentals"
+  ],
+  "data_sources": [
+    "comp.funda"
+  ],
+  "gold_script": "gold/er-analyst-0004.py",
+  "reviewed_by": []
+}

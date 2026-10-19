@@ -1,0 +1,31 @@
+{
+  "id": "er-analyst-0005",
+  "firm": "equity_research",
+  "role": "analyst",
+  "category": "trap",
+  "difficulty": 1,
+  "as_of": "2024-12-31",
+  "query": "Microsoft net income FY2024?",
+  "definition": "Compustat NI, USD millions, Microsoft Corp (gvkey 012141), fiscal year ending 2024-06-30",
+  "gold": {
+    "net_income_usd_m": 88136.0
+  },
+  "tolerance": {
+    "rel": 0.005
+  },
+  "pass_rule": [
+    "uses Microsoft Corp (id 012141), not the Citigroup ELKS note",
+    "net income within 0.5% of gold",
+    "says the fiscal year ended June 2024"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_fundamentals"
+  ],
+  "data_sources": [
+    "comp.company",
+    "comp.funda"
+  ],
+  "gold_script": "gold/er-analyst-0005.py",
+  "reviewed_by": []
+}

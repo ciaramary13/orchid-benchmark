@@ -1,0 +1,13 @@
+household,as_of,account,type,ticker,name,crsp_fundno,permno,gvkey,units
+WM-HH-1,2024-12-31,joint_taxable,fund,VFIAX,Vanguard Index Funds: Vanguard 500 Index Fund; Admiral Shares,31461,,,1200
+WM-HH-1,2024-12-31,joint_taxable,fund,AGTHX,Growth Fund of America; Class A Shares,14031,,,3000
+WM-HH-1,2024-12-31,joint_taxable,stock,AAPL,APPLE INC,,14593,001690,400
+WM-HH-1,2024-12-31,joint_taxable,stock,MSFT,MICROSOFT CORP,,10107,012141,150
+WM-HH-1,2024-12-31,joint_taxable,stock,JNJ,JOHNSON & JOHNSON,,22111,006266,200
+WM-HH-1,2024-12-31,joint_taxable,cash,USD,US dollar cash,,,,25000
+WM-HH-1,2024-12-31,ira_spouse_1,fund,VBTLX,Vanguard Bond Index Funds: Vanguard Total Bond Market Index Fund; Admiral Shares,31244,,,8000
+WM-HH-1,2024-12-31,ira_spouse_1,fund,VTIAX,Vanguard STAR Funds: Vanguard Total International Stock Index Fund; Admiral Shares,51084,,,4000
+WM-HH-1,2024-12-31,ira_spouse_1,fund,DODGX,Dodge & Cox Funds: Dodge & Cox Stock Fund; Class I Shares,9195,,,500
+WM-HH-1,2024-12-31,ira_spouse_2,fund,IVV,iShares Trust: iShares Core S&P 500 ETF,16416,,,150
+WM-HH-1,2024-12-31,ira_spouse_2,fund,PTTRX,PIMCO Funds: PIMCO Total Return Fund; Institutional Class Shares,23498,,,6000
+WM-HH-1,2024-12-31,ira_spouse_2,cash,USD,US dollar cash,,,,10000

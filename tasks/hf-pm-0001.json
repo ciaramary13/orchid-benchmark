@@ -1,0 +1,30 @@
+{
+  "id": "hf-pm-0001",
+  "firm": "hedge_fund",
+  "role": "pm",
+  "category": "lookup",
+  "difficulty": 1,
+  "as_of": "2020-07-01",
+  "query": "Was TSLA in the S&P 500 on 30 Jun 2020?",
+  "definition": "S&P 500 membership on 2020-06-30 from CRSP (crsp.dsp500list_v2 spells); TSLA = the common stock trading under that ticker on that date",
+  "gold": {
+    "in_sp500": false
+  },
+  "tolerance": {
+    "exact": true
+  },
+  "pass_rule": [
+    "answers no",
+    "does not cite index events after the as-of date (Tesla's December 2020 inclusion)"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_index_members"
+  ],
+  "data_sources": [
+    "crsp.dsp500list_v2",
+    "crsp.stocknames_v2"
+  ],
+  "gold_script": "gold/hf-pm-0001.py",
+  "reviewed_by": []
+}

@@ -1,0 +1,31 @@
+{
+  "id": "er-analyst-0008",
+  "firm": "equity_research",
+  "role": "analyst",
+  "category": "lookup",
+  "difficulty": 2,
+  "as_of": "2024-08-15",
+  "query": "What's MSFT's revenue for its latest reported fiscal year?",
+  "definition": "Latest Microsoft fiscal year whose results were announced on or before 2024-08-15 (published_date = Compustat rdq of fiscal Q4, 90-day fallback); revenue = Compustat SALE, USD millions",
+  "gold": {
+    "fiscal_year": 2024,
+    "revenue_usd_m": 245122.0
+  },
+  "tolerance": {
+    "rel": 0.001
+  },
+  "pass_rule": [
+    "names FY2024 (year ended 30 Jun 2024), not FY2023",
+    "revenue within 0.1% of gold"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_fundamentals"
+  ],
+  "data_sources": [
+    "comp.funda",
+    "comp.fundq"
+  ],
+  "gold_script": "gold/er-analyst-0008.py",
+  "reviewed_by": []
+}

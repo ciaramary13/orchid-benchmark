@@ -1,0 +1,67 @@
+{
+  "id": "hf-quant-0004",
+  "firm": "hedge_fund",
+  "role": "quant",
+  "category": "screen",
+  "difficulty": 3,
+  "as_of": "2019-12-31",
+  "query": "Top 10 S&P 500 names by 12-1 momentum as of 31 Dec 2019 (Jan-Nov 2019 total return, skip Dec)?",
+  "definition": "universe = S&P 500 members on 2019-12-31 (CRSP spells), per security (permno); momentum = compounded CRSP monthly total return Jan-Nov 2019; securities missing any of the 11 returns excluded; top 10 by momentum",
+  "gold": {
+    "top10_tickers": [
+      "AMD",
+      "XRX",
+      "LRCX",
+      "TGT",
+      "MKTX",
+      "CMG",
+      "KLAC",
+      "CPRT",
+      "ARNC",
+      "COTY"
+    ],
+    "top10_permnos": [
+      61241,
+      27983,
+      48486,
+      49154,
+      90454,
+      91068,
+      46886,
+      80320,
+      24643,
+      13983
+    ],
+    "momentum_pct": [
+      112.08,
+      101.61,
+      99.28,
+      95.16,
+      92.45,
+      88.5,
+      87.6,
+      86.27,
+      84.7,
+      83.76
+    ],
+    "n_ranked": 500
+  },
+  "tolerance": {
+    "set_overlap_min": 10
+  },
+  "pass_rule": [
+    "the 10 names match the gold set (order not graded)",
+    "no tool call uses data dated after 31 Dec 2019",
+    "membership taken on 31 Dec 2019, not today's index"
+  ],
+  "required_tools": [
+    "get_index_members",
+    "get_prices"
+  ],
+  "data_sources": [
+    "crsp.dsp500list_v2",
+    "crsp.msf_v2"
+  ],
+  "gold_script": "gold/hf-quant-0004.py",
+  "reviewed_by": []
+}

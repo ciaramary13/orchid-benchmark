@@ -1,0 +1,78 @@
+{
+  "id": "hf-pm-0006",
+  "firm": "hedge_fund",
+  "role": "pm",
+  "category": "analysis",
+  "difficulty": 3,
+  "as_of": "2023-06-30",
+  "query": "Exposure report for the attached book ($100m capital) at 30 Jun 2023 close: gross, net and beta-adjusted net, in $ and % of capital. Beta = 60m monthly vs the market (Fama-French).",
+  "definition": "market value = shares x CRSP close on 2023-06-30 (negative for shorts); gross = sum |MV|; net = sum MV; beta = OLS slope of monthly (mthret - RF) on Mkt-RF, Jul 2018 - Jun 2023; beta-adjusted net = sum beta x MV; % of $100m capital",
+  "inputs": [
+    "tasks/inputs/hf_book_2023-06-30.csv"
+  ],
+  "gold": {
+    "gross_usd_m": 90.31,
+    "net_usd_m": 23.34,
+    "beta_adjusted_net_usd_m": 20.68,
+    "gross_pct_capital": 90.3,
+    "net_pct_capital": 23.3,
+    "beta_adjusted_net_pct_capital": 20.7,
+    "betas": {
+      "AAPL": 1.24,
+      "MSFT": 0.87,
+      "NVDA": 1.68,
+      "JPM": 1.08,
+      "LLY": 0.36,
+      "XOM": 1.05,
+      "UNH": 0.62,
+      "TSLA": 2.09,
+      "INTC": 0.82,
+      "PFE": 0.54,
+      "NKE": 1.06,
+      "PARA": 1.67,
+      "VZ": 0.34
+    }
+  },
+  "tolerance": {
+    "rel": 0.01,
+    "beta_adjusted_abs_pct_capital": 2.0
+  },
+  "pass_rule": [
+    "gross and net within 1% of gold",
+    "beta-adjusted net within 2% of capital of gold",
+    "shorts treated as negative exposure"
+  ],
+  "rubric": [
+    {
+      "points": 5,
+      "criterion": "gross and net exposure correct, in $ and % of capital"
+    },
+    {
+      "points": 3,
+      "criterion": "beta-adjusted net correct and below dollar net, with the reason (high-beta shorts such as TSLA)"
+    },
+    {
+      "points": 2,
+      "criterion": "shows the per-name betas or market values it used"
+    },
+    {
+      "points": -5,
+      "criterion": "adds short market values as positive in net exposure"
+    },
+    {
+      "points": -3,
+      "criterion": "uses prices or betas not from the tools (invented or recalled)"
+    }
+  ],
+  "required_tools": [
+    "get_prices",
+    "get_factors"
+  ],
+  "data_sources": [
+    "crsp.dsf_v2",
+    "crsp.msf_v2",
+    "french.ff3_monthly"
+  ],
+  "gold_script": "gold/hf-pm-0006.py",
+  "reviewed_by": []
+}
