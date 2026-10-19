@@ -13,6 +13,10 @@
   "tolerance": {
     "abs_pct": 0.005
   },
+  "pass_rule": [
+    "Reports 3.48% for 31 Mar 2023",
+    "Gives percent, not a decimal (0.0348)"
+  ],
   "required_tools": [
     "get_yield_curve"
   ],

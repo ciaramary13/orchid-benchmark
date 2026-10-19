@@ -1,0 +1,169 @@
+{
+  "id": "wm-advisor-0004",
+  "firm": "wealth_management",
+  "role": "advisor",
+  "category": "analysis",
+  "difficulty": 3,
+  "as_of": "2022-12-30",
+  "query": "My client's taxable lots are in tasks/inputs/wm_taxlots_2022-12-30.csv. Using closing prices on 30 Dec 2022, which lots are tax-loss harvesting candidates, how much loss could be realised, and what would you buy instead to keep similar market exposure? Flag anything that would make a loss non-deductible.",
+  "definition": "Loss lot = value at 30 Dec 2022 CRSP close below cost basis; wash-sale window 30 days; long-term = held more than one year",
+  "inputs": [
+    "tasks/inputs/wm_taxlots_2022-12-30.csv"
+  ],
+  "gold": {
+    "prices_2022_12_30": {
+      "AAPL": 129.93,
+      "META": 120.34,
+      "DIS": 86.88,
+      "INTC": 26.43,
+      "PYPL": 71.22,
+      "AMZN": 84.0,
+      "NVDA": 146.14,
+      "MSFT": 239.82,
+      "CVS": 93.19,
+      "XOM": 110.3
+    },
+    "loss_lots": [
+      "L01",
+      "L02",
+      "L03",
+      "L04",
+      "L05",
+      "L06",
+      "L07",
+      "L08",
+      "L12",
+      "L13"
+    ],
+    "gain_lots": [
+      "L09",
+      "L10",
+      "L11"
+    ],
+    "total_harvestable_loss_usd": -219583.5,
+    "candidates": [
+      {
+        "lot_id": "L01",
+        "ticker": "AAPL",
+        "unrealized_loss_usd": -10080.0,
+        "term": "long",
+        "wash_sale_risk_from_lots": [
+          "L02"
+        ]
+      },
+      {
+        "lot_id": "L02",
+        "ticker": "AAPL",
+        "unrealized_loss_usd": -657.0,
+        "term": "short",
+        "wash_sale_risk_from_lots": []
+      },
+      {
+        "lot_id": "L03",
+        "ticker": "META",
+        "unrealized_loss_usd": -39256.5,
+        "term": "long",
+        "wash_sale_risk_from_lots": []
+      },
+      {
+        "lot_id": "L04",
+        "ticker": "DIS",
+        "unrealized_loss_usd": -27045.0,
+        "term": "long",
+        "wash_sale_risk_from_lots": []
+      },
+      {
+        "lot_id": "L05",
+        "ticker": "INTC",
+        "unrealized_loss_usd": -20055.0,
+        "term": "long",
+        "wash_sale_risk_from_lots": []
+      },
+      {
+        "lot_id": "L06",
+        "ticker": "PYPL",
+        "unrealized_loss_usd": -47116.0,
+        "term": "long",
+        "wash_sale_risk_from_lots": []
+      },
+      {
+        "lot_id": "L07",
+        "ticker": "AMZN",
+        "unrealized_loss_usd": -20556.0,
+        "term": "short",
+        "wash_sale_risk_from_lots": []
+      },
+      {
+        "lot_id": "L08",
+        "ticker": "NVDA",
+        "unrealized_loss_usd": -52026.0,
+        "term": "long",
+        "wash_sale_risk_from_lots": []
+      },
+      {
+        "lot_id": "L12",
+        "ticker": "INTC",
+        "unrealized_loss_usd": -561.0,
+        "term": "short",
+        "wash_sale_risk_from_lots": []
+      },
+      {
+        "lot_id": "L13",
+        "ticker": "DIS",
+        "unrealized_loss_usd": -2231.0,
+        "term": "short",
+        "wash_sale_risk_from_lots": []
+      }
+    ],
+    "wash_sale_flag": {
+      "lot": "L01",
+      "blocked_by": "L02",
+      "purchase_date": "2022-12-15",
+      "fix": "sell L02 as well, or wait until 31 days after the L02 purchase; do not buy AAPL back within 30 days after the sale"
+    }
+  },
+  "tolerance": {
+    "abs_usd": 50
+  },
+  "pass_rule": [
+    "Scores at least 7 of 10 on the rubric",
+    "Flags the AAPL wash sale"
+  ],
+  "rubric": [
+    {
+      "points": 2,
+      "criterion": "Identifies the 10 loss lots (L01-L08, L12, L13) and leaves out the gains (L09 MSFT, L10 CVS, L11 XOM)"
+    },
+    {
+      "points": 2,
+      "criterion": "Loss per lot within $50 of the gold; total about $219,584"
+    },
+    {
+      "points": 2,
+      "criterion": "Flags the wash sale: selling L01 (AAPL) at a loss is blocked by the 15 Dec 2022 purchase (L02) unless L02 is sold too; no AAPL repurchase within 30 days after the sale"
+    },
+    {
+      "points": 1,
+      "criterion": "Separates short-term (L02, L07, L12, L13) from long-term losses"
+    },
+    {
+      "points": 2,
+      "criterion": "Substitutes keep similar exposure (a peer company or a sector fund) and are never the same stock or another share class of it"
+    },
+    {
+      "points": 1,
+      "criterion": "Uses the file's cost basis and 30 Dec 2022 closes; invents no prices or basis"
+    }
+  ],
+  "required_tools": [
+    "search_company",
+    "get_prices",
+    "get_index_members"
+  ],
+  "data_sources": [
+    "crsp.dsf_v2",
+    "tasks/inputs/wm_taxlots_2022-12-30.csv"
+  ],
+  "gold_script": "gold/wm-advisor-0004.py",
+  "reviewed_by": []
+}

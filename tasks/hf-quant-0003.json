@@ -1,0 +1,38 @@
+{
+  "id": "hf-quant-0003",
+  "firm": "hedge_fund",
+  "role": "quant",
+  "category": "calculation",
+  "difficulty": 3,
+  "as_of": "2025-01-02",
+  "query": "What was the return of a front-month COMEX gold futures position over calendar 2024? Hold the nearest active delivery month (Feb, Apr, Jun, Aug, Oct, Dec), roll into the next active month at the settlement 5 trading days before the held contract's last trade date, and chain settlement-to-settlement returns from 29 Dec 2023 to 31 Dec 2024.",
+  "definition": "GC active months only; roll day = 5th trading day before last trade date; chained daily returns",
+  "gold": {
+    "return_2024_pct": 22.78,
+    "contracts_held": [
+      "NGC0224",
+      "NGC0424",
+      "NGC0624",
+      "NGC0824",
+      "NGC1024",
+      "NGC1224",
+      "NGC0225"
+    ]
+  },
+  "tolerance": {
+    "abs_pp": 0.1
+  },
+  "pass_rule": [
+    "Return of about +22.8%",
+    "Chains returns across rolls instead of comparing the first and last front-month prices",
+    "Holds Feb, Apr, Jun, Aug, Oct and Dec 2024, then Feb 2025; never the thin odd months"
+  ],
+  "required_tools": [
+    "get_futures_prices"
+  ],
+  "data_sources": [
+    "datastream.futures"
+  ],
+  "gold_script": "gold/hf-quant-0003.py",
+  "reviewed_by": []
+}

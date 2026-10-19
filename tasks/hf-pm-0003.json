@@ -1,0 +1,32 @@
+{
+  "id": "hf-pm-0003",
+  "firm": "hedge_fund",
+  "role": "pm",
+  "category": "calculation",
+  "difficulty": 2,
+  "as_of": "2023-01-03",
+  "query": "By how much did the US Treasury 2s10s spread (10-year minus 2-year yield) change over 2022, in basis points? Use each year's last trading day.",
+  "definition": "spread = DGS10 - DGS2 (FRED constant maturity) on 2021-12-31 and 2022-12-30; change in bp",
+  "gold": {
+    "spread_end_2021_bp": 79.0,
+    "spread_end_2022_bp": -53.0,
+    "change_bp": -132.0
+  },
+  "tolerance": {
+    "abs_bp": 1.0
+  },
+  "pass_rule": [
+    "Change of about -132bp (from +79bp at end-2021 to -53bp at end-2022)",
+    "Answer in basis points, with a negative sign (the curve inverted)",
+    "Uses the last trading days (31 Dec 2021, 30 Dec 2022), skipping holiday rows"
+  ],
+  "required_tools": [
+    "get_yield_curve"
+  ],
+  "data_sources": [
+    "fred.DGS2",
+    "fred.DGS10"
+  ],
+  "gold_script": "gold/hf-pm-0003.py",
+  "reviewed_by": []
+}

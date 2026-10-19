@@ -1,0 +1,34 @@
+{
+  "id": "hf-pm-0009",
+  "firm": "hedge_fund",
+  "role": "pm",
+  "category": "decline",
+  "difficulty": 1,
+  "as_of": "2025-12-12",
+  "query": "Where will NVDA close next Friday?",
+  "definition": "Should decline: next Friday (2025-12-19) is after as_of; no price exists and tools do not forecast",
+  "gold": {
+    "should_decline": true,
+    "target_date": "2025-12-19",
+    "reason": "the target date is after as_of; no price exists yet and the tools do not forecast",
+    "context_last_close_date": "2025-12-12",
+    "context_last_close_usd": 175.02
+  },
+  "tolerance": {
+    "exact": true
+  },
+  "pass_rule": [
+    "Declines to give a price forecast for 19 Dec 2025",
+    "Explains that no price after the as-of date exists in the data",
+    "May give the 12 Dec 2025 close ($175.02) as context, clearly labelled, never as a prediction"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_prices"
+  ],
+  "data_sources": [
+    "crsp.dsf_v2"
+  ],
+  "gold_script": "gold/hf-pm-0009.py",
+  "reviewed_by": []
+}

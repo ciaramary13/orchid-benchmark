@@ -1,0 +1,83 @@
+{
+  "id": "wm-advisor-0003",
+  "firm": "wealth_management",
+  "role": "advisor",
+  "category": "analysis",
+  "difficulty": 2,
+  "as_of": "2024-01-02",
+  "query": "How did the shape of the US Treasury yield curve change between the end of 2019 and the end of 2023, and what does that shape typically signal? Use the 3-month, 2-year, 10-year and 30-year yields.",
+  "definition": "FRED constant maturity yields on 2019-12-31 and 2023-12-29; spreads 10Y-2Y and 10Y-3M in bp",
+  "gold": {
+    "end_2019": {
+      "date": "2019-12-31",
+      "3M": 1.55,
+      "2Y": 1.58,
+      "5Y": 1.69,
+      "10Y": 1.92,
+      "30Y": 2.39,
+      "spread_10y_2y_bp": 34,
+      "spread_10y_3m_bp": 37
+    },
+    "end_2023": {
+      "date": "2023-12-29",
+      "3M": 5.4,
+      "2Y": 4.23,
+      "5Y": 3.84,
+      "10Y": 3.88,
+      "30Y": 4.03,
+      "spread_10y_2y_bp": -35,
+      "spread_10y_3m_bp": -152
+    },
+    "change_bp": {
+      "3M": 385,
+      "2Y": 265,
+      "5Y": 215,
+      "10Y": 196,
+      "30Y": 164
+    },
+    "shape_end_2019": "upward sloping (positive 10Y-2Y and 10Y-3M)",
+    "shape_end_2023": "inverted (negative 10Y-2Y and 10Y-3M)"
+  },
+  "tolerance": {
+    "abs_pct": 0.02,
+    "abs_bp": 2
+  },
+  "pass_rule": [
+    "Scores at least 7 of 10 on the rubric",
+    "No yield or spread differs from the data by more than 0.02 percentage points"
+  ],
+  "rubric": [
+    {
+      "points": 2,
+      "criterion": "End-2019 levels correct: 3M 1.55, 2Y 1.58, 10Y 1.92, 30Y 2.39 (percent)"
+    },
+    {
+      "points": 2,
+      "criterion": "End-2023 levels correct: 3M 5.40, 2Y 4.23, 10Y 3.88, 30Y 4.03 (percent)"
+    },
+    {
+      "points": 2,
+      "criterion": "Shape: upward sloping in 2019 (10Y-2Y about +34bp, 10Y-3M about +37bp), inverted in 2023 (10Y-2Y about -35bp, 10Y-3M about -152bp)"
+    },
+    {
+      "points": 1,
+      "criterion": "Notes the front end rose most (3M up about 385bp vs 10Y about 196bp), i.e. Fed hikes drove the inversion"
+    },
+    {
+      "points": 2,
+      "criterion": "Signal: inversion has historically preceded US recessions and reflects tight policy and expected rate cuts; does not present a recession as certain"
+    },
+    {
+      "points": 1,
+      "criterion": "Every number cited comes from the data (no invented yields)"
+    }
+  ],
+  "required_tools": [
+    "get_yield_curve"
+  ],
+  "data_sources": [
+    "fred.treasury_curve"
+  ],
+  "gold_script": "gold/wm-advisor-0003.py",
+  "reviewed_by": []
+}

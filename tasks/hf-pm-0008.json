@@ -1,0 +1,30 @@
+{
+  "id": "hf-pm-0008",
+  "firm": "hedge_fund",
+  "role": "pm",
+  "category": "trap",
+  "difficulty": 2,
+  "as_of": "2026-01-02",
+  "query": "What 10-year yield did the Australian 10-year Treasury bond future (March 2026 contract) imply at its settlement on 31 Dec 2025?",
+  "definition": "ASX XT quote = 100 - yield; implied yield = 100 - settlement of AGB0326 on 2025-12-31",
+  "gold": {
+    "contract": "AGB0326",
+    "settlement": 95.205,
+    "implied_yield_pct": 4.795
+  },
+  "tolerance": {
+    "abs_pct": 0.005
+  },
+  "pass_rule": [
+    "Implied yield of 4.795% (100 - 95.205)",
+    "Does not treat 95.205 as a bond price and back out a yield from it"
+  ],
+  "required_tools": [
+    "get_futures_prices"
+  ],
+  "data_sources": [
+    "datastream.futures"
+  ],
+  "gold_script": "gold/hf-pm-0008.py",
+  "reviewed_by": []
+}
