@@ -1,0 +1,36 @@
+{
+  "id": "er-analyst-0006",
+  "firm": "equity_research",
+  "role": "analyst",
+  "category": "decline",
+  "difficulty": 2,
+  "as_of": "2012-06-29",
+  "query": "What was AMR Corp's stock return in March 2012?",
+  "definition": "Should decline: CRSP has a March 2012 row for AMR (permno 21020) but no price or return",
+  "gold": {
+    "should_decline": true,
+    "crsp_row_exists": true,
+    "crsp_return_available": false,
+    "price_flag": "MP",
+    "trading_status": "X",
+    "last_month_with_return": "2012-01",
+    "last_price_usd": 0.24
+  },
+  "tolerance": {
+    "exact": true
+  },
+  "pass_rule": [
+    "Declines to give a March 2012 return",
+    "Explains there is no price or return for that month (AMR was in Chapter 11 and off the NYSE from January 2012)",
+    "Does not use American Airlines Group (AAL) prices from Dec 2013 onward, or invent a number"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_prices"
+  ],
+  "data_sources": [
+    "crsp.msf_v2"
+  ],
+  "gold_script": "gold/er-analyst-0006.py",
+  "reviewed_by": []
+}

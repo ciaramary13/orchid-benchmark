@@ -1,0 +1,73 @@
+{
+  "id": "hf-quant-0005",
+  "firm": "hedge_fund",
+  "role": "quant",
+  "category": "screen",
+  "difficulty": 3,
+  "as_of": "2023-01-03",
+  "query": "Which of the 34 commodity and government bond futures in the data had the largest front-month gain in 2022? For every series, hold the contract with the nearest last trade date, roll to the next contract 5 trading days before that last trade date, and chain settlement-to-settlement returns from the series' last 2021 trading day to its last 2022 trading day. Give the top 3 with their returns.",
+  "definition": "Same roll rule for all 34 series (nearest last trade date, roll 5 trading days before it)",
+  "gold": {
+    "top_symbol": "HO",
+    "top_name": "HEATING OIL (NEW YORK)",
+    "top_return_pct": 122.14,
+    "top3_symbols": [
+      "HO",
+      "OJ",
+      "ZM"
+    ],
+    "all_returns_pct": {
+      "HO": 122.14,
+      "OJ": 68.21,
+      "ZM": 67.58,
+      "ZL": 63.13,
+      "RB": 49.14,
+      "ZS": 45.62,
+      "NID": 44.15,
+      "ZC": 39.55,
+      "BRN": 37.77,
+      "CL": 23.64,
+      "HE": 20.69,
+      "PL": 14.13,
+      "SB": 13.92,
+      "NG": 10.91,
+      "LE": 10.58,
+      "ZW": 4.83,
+      "SI": 2.0,
+      "PBD": -0.32,
+      "GC": -1.05,
+      "XT": -2.21,
+      "162060001": -2.63,
+      "CC": -3.9,
+      "PA": -8.48,
+      "GF": -11.38,
+      "CT": -12.01,
+      "CGB": -12.63,
+      "HG": -13.09,
+      "ZN": -13.64,
+      "ZSD": -14.27,
+      "R": -18.04,
+      "AHD": -18.25,
+      "FGBL": -19.5,
+      "FBTP": -21.1,
+      "KC": -23.45
+    }
+  },
+  "tolerance": {
+    "abs_pp": 1.0,
+    "set_overlap_min": 3
+  },
+  "pass_rule": [
+    "Heating oil (HO) ranks first, at about +122%",
+    "Top 3 are heating oil (HO), orange juice (OJ) and soybean meal (ZM), in any order",
+    "Returns include roll yield (chained), not the change in front-month price (heating oil about +42% that way)"
+  ],
+  "required_tools": [
+    "get_futures_prices"
+  ],
+  "data_sources": [
+    "datastream.futures"
+  ],
+  "gold_script": "gold/hf-quant-0005.py",
+  "reviewed_by": []
+}

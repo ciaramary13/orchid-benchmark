@@ -13,6 +13,10 @@
   "tolerance": {
     "abs": 0.0005
   },
+  "pass_rule": [
+    "Reports EUR/USD of about 1.0704 US dollars per euro",
+    "Does not report the stored 0.9342 (euros per dollar) as EUR/USD"
+  ],
   "required_tools": [
     "get_fx_rate"
   ],

@@ -66,15 +66,16 @@ def test_returns_compustat_values_with_units():
     out = get_fundamentals(MSFT, ["sale", "cogs"], [2023, 2024], as_of="2024-12-31")
     assert out["items"]["sale"]["unit"] == "USD millions"
     fy24 = out["data"][1]
-    assert fy24 == {"fiscal_year": 2024, "period_end": "2024-06-30",
+    assert fy24 == {"fiscal_year": 2024, "period_end": "2024-06-30", "published_date": "2024-07-30",
                     "sale": 245122.0, "cogs": 54114.0}
 
 
 def test_look_ahead_guard_refuses_unpublished_year():
-    # FY2024 ended 2024-06-30; with a 90-day lag it is public from 2024-09-28.
+    # FY2024 ended 2024-06-30 and was announced (rdq) on 2024-07-30.
     with pytest.raises(NotYetPublishedError):
-        get_fundamentals(MSFT, ["sale"], [2024], as_of="2024-07-15")
-    # FY2023 is fine on the same date.
+        get_fundamentals(MSFT, ["sale"], [2024], as_of="2024-07-29")
+    assert get_fundamentals(MSFT, ["sale"], [2024], as_of="2024-07-30")["data"][0]["sale"] == 245122.0
+    # FY2023 is fine on the earlier date.
     assert get_fundamentals(MSFT, ["sale"], [2023], as_of="2024-07-15")["data"][0]["sale"] == 211915.0
 
 

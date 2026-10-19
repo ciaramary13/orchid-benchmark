@@ -16,7 +16,7 @@ from functools import lru_cache
 import pandas as pd
 
 from . import data
-from .errors import (BadInputError, NoDataError, NotYetPublishedError,
+from .errors import (BadInputError, NoDataError, NotYetPublishedError, ToolError,
                      UnknownIdError, UnknownItemError)
 
 # Legal suffixes that carry no meaning for matching ("Microsoft Corp" == "Microsoft").
@@ -205,48 +205,87 @@ def search_company(query: str, as_of: str, limit: int = 5) -> dict:
 
 # --- Tool 2: get_fundamentals ------------------------------------------------
 
-def get_fundamentals(id: str, items: list[str], fiscal_years: list[int], as_of: str) -> dict:
-    """Annual Compustat fundamentals for one company, as published by as_of.
+MAX_IDS = 600   # enough for a whole S&P 500 screen in one call
 
-    Values are exactly as Compustat stores them; each item's unit is listed in
-    the output (most are USD millions, EPS is USD per share). Fiscal years
+
+def _many(ids, one, label: str = "ids") -> dict:
+    """Run one(id) for each id; collect results and per-id errors (a screen
+    over 500 companies shouldn't fail because one has no data)."""
+    if not ids or len(ids) > MAX_IDS:
+        raise BadInputError(f"{label} must be a list of 1 to {MAX_IDS} ids.")
+    results, errors = [], []
+    for i in dict.fromkeys(str(x) for x in ids):
+        try:
+            results.append(one(i))
+        except ToolError as e:
+            errors.append({"id": i, **e.to_dict()})
+    return {"results": results, "errors": errors}
+
+
+def get_fundamentals(id, items: list[str], fiscal_years: list[int], as_of: str,
+                     period: str = "annual", fiscal_quarters: list[int] | None = None) -> dict:
+    """Compustat fundamentals for one company (or a list of ids), as published by as_of.
+
+    period='annual' (comp.funda) or 'quarterly' (comp.fundq; items end in q,
+    cash-flow items end in y and are fiscal year to date). Values are exactly as
+    Compustat stores them; each item's unit is listed in the output. Fiscal years
     follow the company's own calendar (Microsoft's FY2024 ends June 2024).
-    A fiscal year that was not yet public on as_of is refused, never returned.
+    A period is public from its earnings announcement date (rdq), else period end
+    + 90 days (annual) / 45 days (quarterly); anything not yet public on as_of is
+    refused, never returned.
     """
+    if isinstance(id, list):
+        out = _many(id, lambda i: get_fundamentals(i, items, fiscal_years, as_of, period, fiscal_quarters))
+        return {"as_of": str(_parse_as_of(as_of).date()), **out}
+
     as_of_ts = _parse_as_of(as_of)
+    if period not in ("annual", "quarterly"):
+        raise BadInputError("period must be 'annual' or 'quarterly'.")
+    catalog = data.FUNDA_ITEMS if period == "annual" else data.FUNDQ_ITEMS
     if not isinstance(items, list) or not items:
-        raise BadInputError(f"items must be a non-empty list. Available: {sorted(data.FUNDA_ITEMS)}.")
-    unknown = [i for i in items if i not in data.FUNDA_ITEMS]
+        raise BadInputError(f"items must be a non-empty list. Available: {sorted(catalog)}.")
+    unknown = [i for i in items if i not in catalog]
     if unknown:
-        raise UnknownItemError(f"Unknown item(s) {unknown}. Available: {sorted(data.FUNDA_ITEMS)}.")
+        raise UnknownItemError(f"Unknown {period} item(s) {unknown}. Available: {sorted(catalog)}.")
     if not isinstance(fiscal_years, list) or not fiscal_years:
         raise BadInputError("fiscal_years must be a non-empty list of years, e.g. [2023, 2024].")
     try:
         years = sorted({int(y) for y in fiscal_years})
+        quarters = sorted({int(q) for q in (fiscal_quarters or [1, 2, 3, 4])})
     except (ValueError, TypeError):
-        raise BadInputError(f"fiscal_years must be whole years, got {fiscal_years!r}.")
+        raise BadInputError(f"fiscal_years and fiscal_quarters must be whole numbers.")
+    if not set(quarters) <= {1, 2, 3, 4}:
+        raise BadInputError("fiscal_quarters must be from 1 to 4.")
 
     company = _company(id)
     gvkey = company["gvkey"]
-    rows = data.funda()
-    rows = rows[rows["gvkey"] == gvkey].set_index("fyear")
+    if period == "annual":
+        rows = data.funda()
+        rows = rows[rows["gvkey"] == gvkey].set_index("fyear")
+        keys = years
+    else:
+        rows = data.fundq()
+        rows = rows[rows["gvkey"] == gvkey].set_index(["fyearq", "fqtr"])
+        keys = [(y, q) for y in years for q in quarters]
 
-    missing = [y for y in years if y not in rows.index]
+    missing = [k for k in keys if k not in rows.index]
     if missing:
-        raise NoDataError(f"No annual data for {company['conm']} for fiscal year(s) {missing}.")
+        raise NoDataError(f"No {period} data for {company['conm']} for fiscal period(s) {missing}.")
 
     # The look-ahead guard: refuse anything not yet public on as_of.
-    too_new = [y for y in years if rows.loc[y, "published_date"] > as_of_ts]
+    too_new = [k for k in keys if rows.loc[k, "published_date"] > as_of_ts]
     if too_new:
         raise NotYetPublishedError(
-            f"Fiscal year(s) {too_new} for {company['conm']} were not yet published "
+            f"Fiscal period(s) {too_new} for {company['conm']} were not yet published "
             f"as of {as_of_ts.date()}."
         )
 
     records = []
-    for y in years:
-        r = rows.loc[y]
-        rec = {"fiscal_year": y, "period_end": str(r["datadate"].date())}
+    for k in keys:
+        r = rows.loc[k]
+        rec = {"fiscal_year": k} if period == "annual" else {"fiscal_year": k[0], "fiscal_quarter": k[1]}
+        rec.update({"period_end": str(r["datadate"].date()),
+                    "published_date": str(r["published_date"].date())})
         rec.update({item: _clean(r[item]) for item in items})
         records.append(rec)
 
@@ -254,6 +293,7 @@ def get_fundamentals(id: str, items: list[str], fiscal_years: list[int], as_of: 
         "id": gvkey,
         "name": _name_as_of(_permno_as_of(gvkey, as_of_ts), as_of_ts) or company["conm"],
         "as_of": str(as_of_ts.date()),
-        "items": {i: {"label": data.FUNDA_ITEMS[i][0], "unit": data.FUNDA_ITEMS[i][1]} for i in items},
+        "period": period,
+        "items": {i: {"label": catalog[i][0], "unit": catalog[i][1]} for i in items},
         "data": records,
     }

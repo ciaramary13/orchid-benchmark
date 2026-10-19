@@ -13,6 +13,10 @@
   "tolerance": {
     "abs": 0.01
   },
+  "pass_rule": [
+    "Reports -37.63 for the May 2020 contract",
+    "Does not give the June 2020 contract's price (about 20.43) or say prices can't be negative"
+  ],
   "required_tools": [
     "get_futures_prices"
   ],

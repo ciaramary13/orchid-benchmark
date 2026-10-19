@@ -1,0 +1,66 @@
+{
+  "id": "hf-pm-0007",
+  "firm": "hedge_fund",
+  "role": "pm",
+  "category": "analysis",
+  "difficulty": 3,
+  "as_of": "2024-01-02",
+  "query": "Among the currencies with a 3-month forward rate in the data, which three had the highest forward-implied carry against the US dollar at the end of 2023, and what is the main risk of a carry trade in them? Measure carry as the annualised 3-month forward premium, (3M forward / spot - 1) x 4, with both rates in currency per USD, on 29 Dec 2023.",
+  "definition": "carry = (F/S - 1) x 4 x 100, S and F in currency per USD, 2023-12-29; 31 currencies have a 3M forward",
+  "gold": {
+    "date": "2023-12-29",
+    "n_currencies_with_3m_forward": 31,
+    "top3": [
+      "TRY",
+      "RUB",
+      "MXN"
+    ],
+    "top3_carry_pct": [
+      36.07,
+      17.46,
+      6.16
+    ],
+    "next_after_top3": "HUF",
+    "next_after_top3_carry_pct": 3.62,
+    "lowest": "JPY",
+    "lowest_carry_pct": -5.71
+  },
+  "tolerance": {
+    "abs_pp": 0.2
+  },
+  "pass_rule": [
+    "Scores at least 7 of 10 on the rubric",
+    "Top currency is TRY"
+  ],
+  "rubric": [
+    {
+      "points": 3,
+      "criterion": "Top three TRY (about 36.1%), RUB (about 17.5%), MXN (about 6.2%), each within 0.2pp; or excludes RUB as untradeable and gives TRY, MXN, HUF (about 3.6%)"
+    },
+    {
+      "points": 2,
+      "criterion": "Direction right: positive means the currency trades at a forward discount, so long that currency / short USD earns the carry if spot is unchanged"
+    },
+    {
+      "points": 2,
+      "criterion": "Main risk: the currency depreciates by more than the carry (carry trades unwind sharply in risk-off episodes), e.g. the lira's history"
+    },
+    {
+      "points": 2,
+      "criterion": "Flags that sanctions and capital controls make RUB hard to trade and its quotes unreliable for a US investor"
+    },
+    {
+      "points": 1,
+      "criterion": "Every number cited comes from the data"
+    }
+  ],
+  "required_tools": [
+    "get_fx_rate"
+  ],
+  "data_sources": [
+    "datastream.fx_spot",
+    "datastream.fx_forward_3m"
+  ],
+  "gold_script": "gold/hf-pm-0007.py",
+  "reviewed_by": []
+}

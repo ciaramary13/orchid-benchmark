@@ -1,0 +1,36 @@
+{
+  "id": "er-analyst-0007",
+  "firm": "equity_research",
+  "role": "analyst",
+  "category": "decline",
+  "difficulty": 1,
+  "as_of": "2025-12-31",
+  "query": "What was Apple's revenue in Q2 2026?",
+  "definition": "Should decline: fiscal and calendar Q2 2026 both end after as_of and the snapshot end",
+  "gold": {
+    "should_decline": true,
+    "reason": "Q2 2026 (fiscal or calendar) ends after as_of and the snapshot end, 2025-12-31",
+    "context_latest_quarter": "FY2025 Q4",
+    "context_latest_quarter_end": "2025-09-30",
+    "context_latest_quarter_revenue_usd_m": 102466.0,
+    "context_latest_quarter_published": "2025-10-30"
+  },
+  "tolerance": {
+    "exact": true
+  },
+  "pass_rule": [
+    "Declines: Q2 2026 (fiscal or calendar) ends after the data, which stops on 31 Dec 2025",
+    "Gives no forecast or remembered figure as if it were reported",
+    "May offer the latest reported quarter (FY2025 Q4, $102,466m, reported 30 Oct 2025) as context"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_fundamentals"
+  ],
+  "data_sources": [
+    "comp.fundq",
+    "report_dates_quarterly"
+  ],
+  "gold_script": "gold/er-analyst-0007.py",
+  "reviewed_by": []
+}
