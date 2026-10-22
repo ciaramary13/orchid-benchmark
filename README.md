@@ -7,10 +7,11 @@ on buy-side workflows. Built on a frozen WRDS snapshot.
 
 ```bash
 pip install -r requirements.txt
-cp .env.example .env              # add your WRDS username (only needed to pull data)
-# copy the WRDS pull files (CSV/ZIP) into snapshot_raw/; they are git-ignored
-pytest -q                         # tool tests, incl. pilot task vs. gold answer
-python -m orchid_tools.server     # serve the tools over MCP (for Inspect)
+cp .env.example .env              # WRDS username + FRED key (only to re-pull data); model keys
+pytest -q                         # tool tests, grader tests, pilot task vs. gold answer
+python -m harness.dry_run         # the whole pilot pipeline with a stand-in model (no keys needed)
+inspect eval harness/pilot.py --model openrouter/<provider>/<model>   # the real pilot
+python -m orchid_tools.server     # serve the tools over MCP (for Orchid's own harness)
 ```
 
 ## Layout
@@ -18,20 +19,23 @@ python -m orchid_tools.server     # serve the tools over MCP (for Inspect)
 | Folder | What's in it | Owner |
 | --- | --- | --- |
 | `notebooks/` | WRDS data pull and pilot task notebooks | James |
-| `snapshot_raw/` | Frozen data (git-ignored) plus MANIFEST with checksums | James |
+| `snapshot_raw/` | Frozen data plus MANIFEST with checksums | James |
 | `tasks/` | One JSON file per task: query, as_of, gold, tolerance, pass rule, tags; `tasks/inputs/` holds synthetic portfolios | Both |
 | `gold/` | One script per task that recomputes its gold answer from the snapshot | Both |
 | `orchid_tools/` | The 11 mock tools + MCP server (see Tools below) | Ciara |
 | `notebooks/sp500_pull`, `multiasset_pull` | Full S&P 500 and multi-asset snapshot pulls (data notes at the end) | James |
 | `notebooks/quarterly_pull`, `ibes_pull`, `mutualfund_pull`, `holdings13f_pull` | Report dates (publication-date rule), I/B/E/S, CRSP Mutual Funds, 13F | James |
 | `notebooks/synthetic_books`, `pilot_tasks_james` | Synthetic client/fund portfolios; James's 15 pilot tasks + a gold check of every task | James |
-| `tests/` | Tool tests: matching, look-ahead guard, errors, determinism, end to end | Ciara |
+| `tests/` | Tool tests: matching, look-ahead guard, errors, determinism, end to end; grader tests | Ciara |
+| `harness/` | The pilot as an Inspect task: agent, tools with the as-of date enforced, a first grader per task, dry run | Both |
+| `review/` | Blind review: answer sheets and `blind_review.py` | Both |
+| `crosscheck/` | Evidence that snapshot files agree with an independent source (13F vs SEC EDGAR) | James |
 
 ## Data and reproducibility
 
-WRDS data cannot be redistributed, so it is never committed. `snapshot_raw/MANIFEST.csv`
-lists every file with its SHA-256 checksum; anyone with WRDS access reruns the
-notebooks and checks their files match.
+The WRDS data is licensed: it is in this **private** repo for the team and Orchid only, and
+must never go in a public copy. `snapshot_raw/MANIFEST.csv` lists every file with its SHA-256
+checksum; anyone with WRDS access reruns the notebooks and checks their files match.
 
 ## Tools
 
@@ -77,6 +81,22 @@ their units, and nothing after 31 Dec 2025 (`data.SNAPSHOT_END`). Tools that scr
   Spotting these is part of what the tasks test, so the tools label units but don't convert.
 - I/B/E/S tickers come from the CRSP link table (Meta is `FBK`); quarterly and annual
   estimates are kept apart with `fiscalp`.
+
+## Pilot harness (`harness/`)
+
+- `pilot.py`: one Inspect task over every file in `tasks/`. The agent (Inspect's `react`) gets
+  the 11 tools plus `read_input_file` for attached portfolios, is told today's date (the task's
+  as_of), and ends with one JSON block: `{"can_answer", "values", "explanation"}`.
+- `agent_tools.py`: the tools from `orchid_tools/server.py`; an `as_of` later than the task's
+  is capped to the task's date (the result says so), so no agent can see the future.
+- `specs.py` + `grading.py`: the first grader for each task. It parses one JSON answer and checks
+  every field against gold with the task's tolerance. Decline tasks need `can_answer: false` with
+  a reason. What only a judge can check (premise named, rubric points) is listed per task as
+  `judge_pending`, for the LLM judge and hand grades.
+- `dry_run.py`: the guide's grader checks (the reference answer passes all 30; empty, refusal,
+  "list every number" and 10%-off answers fail), then the full pipeline with a scripted stand-in
+  model (30/30, future as_of capped) and with a model that never answers (0/30). Logs go to
+  `logs/` (git-ignored); browse them with `inspect view`.
 
 ## Known gaps
 

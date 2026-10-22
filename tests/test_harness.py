@@ -1,0 +1,44 @@
+"""Pilot harness: every task has an answer spec, and the grader passes and fails the right answers."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from harness.dry_run import spray, wrong_by_10pct
+from harness.grading import grade, oracle_answer
+from harness.specs import SPECS
+
+TASK_IDS = sorted(p.stem for p in (Path(__file__).resolve().parents[1] / "tasks").glob("*.json"))
+
+
+def test_every_task_has_a_spec():
+    assert sorted(SPECS) == TASK_IDS
+
+
+@pytest.mark.parametrize("task_id", TASK_IDS)
+def test_reference_answer_passes(task_id):
+    assert grade(task_id, oracle_answer(task_id))["passed"]
+
+
+@pytest.mark.parametrize("task_id", TASK_IDS)
+def test_bad_answers_fail(task_id):
+    assert not grade(task_id, "")["passed"]
+    assert not grade(task_id, '```json\n{"can_answer": false}\n```')["passed"]
+    assert not grade(task_id, spray(task_id))["passed"]
+    wrong = wrong_by_10pct(task_id)
+    if wrong:
+        assert not grade(task_id, wrong)["passed"]
+
+
+def test_equivalent_formats_pass():
+    body = {"can_answer": True, "values": {"yield_10y_pct": "3.48%"}, "explanation": "x"}
+    assert grade("wm-advisor-0001", "```json\n" + json.dumps(body) + "\n```")["passed"]
+    body["values"]["yield_10y_pct"] = 0.0348            # a decimal is not a percent
+    assert not grade("wm-advisor-0001", "```json\n" + json.dumps(body) + "\n```")["passed"]
+
+
+def test_carry_task_accepts_rub_excluded():
+    body = {"can_answer": True, "values": {"top3_currencies": ["TRY", "MXN", "HUF"], "top_carry_pct": 36.07},
+            "explanation": "RUB excluded: sanctions"}
+    assert grade("hf-pm-0007", "```json\n" + json.dumps(body) + "\n```")["passed"]

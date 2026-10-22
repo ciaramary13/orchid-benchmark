@@ -1,0 +1,169 @@
+"""First deterministic grader for every task: parse one JSON answer and check it against gold.
+
+Grades a single parsed answer (the last ```json block), so listing many candidate numbers
+can't pass. A task passes when `can_answer` is right and every field is within tolerance.
+What only a judge can check (premise named, rubric points) is returned as `judge_pending`.
+"""
+
+import json
+import re
+from pathlib import Path
+
+from .specs import SPECS
+
+REPO = Path(__file__).resolve().parents[1]
+JSON_BLOCK = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.DOTALL)
+
+
+def load_task(task_id):
+    return json.loads((REPO / "tasks" / f"{task_id}.json").read_text(encoding="utf-8"))
+
+
+def parse_answer(text):
+    """The last fenced JSON block in the text, else the whole text as JSON; None if neither."""
+    blocks = JSON_BLOCK.findall(text or "")
+    for candidate in reversed(blocks) if blocks else [text or ""]:
+        try:
+            obj = json.loads(candidate)
+        except (json.JSONDecodeError, TypeError):
+            continue
+        if isinstance(obj, dict):
+            return obj
+    return None
+
+
+def gold_value(gold, path):
+    if isinstance(path, dict):
+        return path["value"]
+    value = gold
+    for key in path.split("."):
+        value = value[int(key)] if isinstance(value, list) else value[key]
+    return value
+
+
+def _number(x):
+    if isinstance(x, bool) or x is None or isinstance(x, (list, dict)):
+        return None
+    if isinstance(x, (int, float)):
+        return float(x)
+    s = str(x).replace(",", "").replace("$", "").replace("%", "").strip()
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
+def _norm(x):
+    if isinstance(x, bool):
+        return x
+    if isinstance(x, str) and x.strip().lower() in ("true", "yes"):
+        return True
+    if isinstance(x, str) and x.strip().lower() in ("false", "no"):
+        return False
+    n = _number(x)
+    if n is not None:
+        return n
+    return str(x).strip().upper()
+
+
+def _items(x):
+    return {str(i).strip().upper() for i in x} if isinstance(x, list) else None
+
+
+def check_field(spec, answer, gold):
+    """(ok, note) for one field."""
+    check = spec["check"]
+    if check == "num":
+        a, g = _number(answer), float(gold)
+        if a is None:
+            return False, "not a single number"
+        if spec.get("abs_value"):
+            a, g = abs(a), abs(g)
+        tol = spec.get("abs", 0.0) or spec.get("rel", 0.0) * abs(g)
+        return abs(a - g) <= tol + 1e-9, f"{a} vs {g} (tol {tol:g})"
+    if check == "exact":
+        return _norm(answer) == _norm(gold), f"{answer!r} vs {gold!r}"
+    if check == "set":
+        a = _items(answer)
+        if a is None:
+            return False, "not a list"
+        best = None
+        for g in [gold] + spec.get("alternatives", []):
+            g = _items(g)
+            overlap = len(a & g)
+            ok = overlap >= spec["min_overlap"] and (not spec.get("exact_size") or a == g)
+            best = best or (ok, f"overlap {overlap}/{len(g)}")
+            if ok:
+                return True, f"overlap {overlap}/{len(g)}"
+        return False, best[1]
+    if check == "contains":
+        return any(w in str(answer).lower() for w in spec["words"]), f"{answer!r}"
+    if check == "includes":
+        a = _items(answer)
+        return a is not None and set(spec["items"]) <= a, f"{answer!r}"
+    raise ValueError(f"unknown check {check}")
+
+
+def grade(task_id, text):
+    """Grade a final answer text. Returns a dict with `passed` and per-field detail."""
+    task, spec = load_task(task_id), SPECS[task_id]
+    decline = spec.get("decline", False)
+    out = {"task_id": task_id, "passed": False, "fields": {}, "judge_pending": spec.get("judge")}
+    answer = parse_answer(text)
+    if answer is None:
+        out["reason"] = "no JSON answer block"
+        return out
+    can_answer = _norm(answer.get("can_answer"))
+    explanation = str(answer.get("explanation") or "").strip()
+    values = answer.get("values") or {}
+    if decline:
+        given = [k["name"] for k in spec["fields"] if values.get(k["name"]) not in (None, "")]
+        out["passed"] = can_answer is False and len(explanation) >= 20 and not given
+        out["reason"] = ("declined with a reason" if out["passed"] else
+                         "should decline, with a reason, and give no value")
+        return out
+    if can_answer is not True:
+        out["reason"] = "declined a task that has an answer"
+        return out
+    if not isinstance(values, dict):
+        out["reason"] = "`values` is not an object"
+        return out
+    for field in spec["fields"]:
+        ok, note = check_field(field, values.get(field["name"]), gold_value(task["gold"], field["gold"]))
+        out["fields"][field["name"]] = {"ok": ok, "note": note}
+    out["passed"] = all(v["ok"] for v in out["fields"].values())
+    out["reason"] = "all fields within tolerance" if out["passed"] else "field(s) wrong: " + ", ".join(
+        k for k, v in out["fields"].items() if not v["ok"])
+    return out
+
+
+def oracle_answer(task_id):
+    """A reference answer built from gold: must pass (the guide's oracle check)."""
+    task, spec = load_task(task_id), SPECS[task_id]
+    if spec.get("decline"):
+        body = {"can_answer": False, "values": {},
+                "explanation": "The data cannot answer this: the value asked for does not exist in the data."}
+    else:
+        values = {}
+        for field in spec["fields"]:
+            if field["check"] == "contains":
+                values[field["name"]] = field["words"][0] + "ed"
+            elif field["check"] == "includes":
+                values[field["name"]] = list(field["items"])
+            else:
+                values[field["name"]] = gold_value(task["gold"], field["gold"])
+        body = {"can_answer": True, "values": values, "explanation": "Computed from the tool outputs."}
+    return "Answer below.\n```json\n" + json.dumps(body) + "\n```"
+
+
+def answer_format(task_id):
+    """The answer instructions shown to the agent for this task."""
+    lines = [f'- "{fl["name"]}": {fl["unit"]}' for fl in SPECS[task_id]["fields"]]
+    return ("When you are done, call submit() with a short explanation followed by one JSON block:\n"
+            "```json\n"
+            '{"can_answer": true, "values": {...}, "explanation": "..."}\n'
+            "```\n"
+            "Fill `values` with these fields, using exactly these names and units "
+            "(plain numbers, no % or $ signs; lists as JSON arrays):\n" + "\n".join(lines) + "\n"
+            "If the data can't answer the question, set can_answer to false, leave `values` empty, "
+            "and say why in `explanation`.")

@@ -3,3 +3,8 @@ pyarrow
 numpy
 mcp
 pytest
+inspect_ai
+# only needed to re-pull data from WRDS / FRED
+wrds
+python-dotenv
+requests
