@@ -32,5 +32,7 @@
     "crsp.msf_v2"
   ],
   "gold_script": "gold/er-analyst-0006.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "James"
+  ]
 }

@@ -165,5 +165,7 @@
     "tasks/inputs/wm_taxlots_2022-12-30.csv"
   ],
   "gold_script": "gold/wm-advisor-0004.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "James"
+  ]
 }

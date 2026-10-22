@@ -30,5 +30,7 @@
     "french.ff3_monthly"
   ],
   "gold_script": "gold/hf-quant-0002.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "James"
+  ]
 }

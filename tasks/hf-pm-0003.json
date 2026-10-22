@@ -28,5 +28,7 @@
     "fred.DGS10"
   ],
   "gold_script": "gold/hf-pm-0003.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "James"
+  ]
 }

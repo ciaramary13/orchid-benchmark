@@ -30,5 +30,7 @@
     "fred.TB3MS"
   ],
   "gold_script": "gold/wm-advisor-0002.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "James"
+  ]
 }
