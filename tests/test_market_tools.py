@@ -127,6 +127,20 @@ def test_estimates_hide_actuals_before_announcement():
     assert before["actuals"] == []
 
 
+def test_estimates_lookback_includes_starting_value():
+    # er-analyst-0010: the 90-day revision is measured from the last consensus
+    # before the window (18 May, $1.06), not the first one inside it (15 Jun, $2.05).
+    nvda = search_company("NVDA", "2023-08-20")["matches"][0]["id"]
+    out = get_estimates(nvda, "2023-08-20", "quarterly", "2023-07", lookback_days=90)
+    cons = out["consensus"]
+    assert [c["before_window"] for c in cons] == [True, False, False, False]
+    assert cons[0]["consensus_date"] == "2023-05-18" and cons[0]["mean"] == pytest.approx(1.06)
+    assert cons[-1]["mean"] - cons[0]["mean"] == pytest.approx(1.01)
+    # Without lookback there is no flag and only the latest consensus.
+    latest = get_estimates(nvda, "2023-08-20", "quarterly", "2023-07")["consensus"]
+    assert len(latest) == 1 and "before_window" not in latest[0]
+
+
 # --- funds -----------------------------------------------------------------------
 
 def test_fund_search_and_data():

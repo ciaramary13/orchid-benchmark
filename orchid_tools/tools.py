@@ -83,6 +83,16 @@ def _name_as_of(permno: int | None, as_of: pd.Timestamp) -> str | None:
     return hit["issuernm"].iloc[0] if len(hit) else None
 
 
+def _sic_as_of(permno: int | None, as_of: pd.Timestamp) -> int | None:
+    """The stock's CRSP SIC code on as_of (avoids leaking later reclassifications)."""
+    if permno is None:
+        return None
+    nh = data.names_history()
+    hit = nh[(nh["permno"] == permno) & (nh["namedt"] <= as_of) & (nh["nameenddt"] >= as_of)]
+    hit = hit["siccd"].dropna()
+    return int(hit.iloc[0]) if len(hit) else None
+
+
 def _company(gvkey: str) -> pd.Series:
     gvkey = str(gvkey).strip().zfill(6)
     comp = data.companies()
@@ -121,6 +131,9 @@ def search_company(query: str, as_of: str, limit: int = 5) -> dict:
     the query > name contains every query word. Companies with a listed US
     common stock on the as_of date rank above those without, which keeps
     structured notes like "CITIGROUP 8.5 ELKS MICROSOFT" below Microsoft itself.
+    `sic` is the CRSP SIC code on as_of when the company has a listed stock then
+    (so later reclassifications don't leak), else Compustat's current code;
+    `sic_source` says which.
     """
     if not isinstance(query, str) or not query.strip():
         raise BadInputError("query must be a non-empty company name, ticker, CIK or id.")
@@ -175,6 +188,7 @@ def search_company(query: str, as_of: str, limit: int = 5) -> dict:
         row = comp.loc[gvkey]
         permno = _permno_as_of(gvkey, as_of_ts)
         name_then = _name_as_of(permno, as_of_ts)
+        sic_then = _sic_as_of(permno, as_of_ts)
         results.append({
             "_rank": score + (20 if permno is not None else 0),
             "id": gvkey,
@@ -184,7 +198,8 @@ def search_company(query: str, as_of: str, limit: int = 5) -> dict:
             "permno": permno,
             "listed_on_as_of": permno is not None,
             "country": _clean(row["loc"]),
-            "sic": _clean(row["sic"]),
+            "sic": sic_then if sic_then is not None else _clean(row["sic"]),
+            "sic_source": "CRSP SIC on as_of" if sic_then is not None else "Compustat current SIC",
             "gics_sector": _clean(row["gsector"]),
             "status": _status_as_of(row, as_of_ts),
             "match": how,

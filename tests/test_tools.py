@@ -165,3 +165,12 @@ def test_old_names_work_and_later_names_do_not_leak():
     top = search_company("Facebook", as_of="2015-06-30")["matches"][0]
     assert top["id"] == "170617"
     assert "META" not in top["name"]                  # renamed only in 2021
+
+
+def test_sic_is_as_of_the_date_not_todays():
+    # pe-assoc-0003: CRSP coded SBA Communications 4899 on 31 Dec 2022;
+    # Compustat's current code (6798, REIT) would leak a later reclassification.
+    sbac = search_company("SBAC", as_of="2022-12-31")["matches"][0]
+    assert sbac["sic"] == 4899 and sbac["sic_source"] == "CRSP SIC on as_of"
+    # Ceridian still traded as CDAY then (it became Dayforce, DAY, in 2024).
+    assert search_company("CDAY", as_of="2022-12-31")["matches"][0]["id"] == "023546"
