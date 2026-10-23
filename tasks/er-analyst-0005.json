@@ -27,5 +27,7 @@
     "comp.funda"
   ],
   "gold_script": "gold/er-analyst-0005.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "Ciara"
+  ]
 }

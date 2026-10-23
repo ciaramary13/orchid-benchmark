@@ -74,5 +74,7 @@
     "french.ff3_monthly"
   ],
   "gold_script": "gold/hf-pm-0006.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "Ciara"
+  ]
 }
