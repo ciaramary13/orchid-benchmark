@@ -38,5 +38,7 @@
     "french.ff3_daily"
   ],
   "gold_script": "gold/er-analyst-0009.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "Ciara"
+  ]
 }

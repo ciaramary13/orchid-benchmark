@@ -244,8 +244,9 @@ def get_estimates(id: str, as_of: str, period_type: str = "annual",
 
     period_type 'annual' or 'quarterly'. Consensus is monthly: by default you get
     the latest consensus on or before as_of for every period I/B/E/S covered then;
-    lookback_days > 0 returns every monthly consensus in that window (for revision
-    trends). fiscal_period_end ('YYYY-MM-DD' or 'YYYY-MM') picks one period.
+    lookback_days > 0 returns every monthly consensus in that window plus, for each
+    period, the latest consensus from before the window (flagged before_window=True):
+    that is the starting value to measure an N-day revision against. fiscal_period_end ('YYYY-MM-DD' or 'YYYY-MM') picks one period.
     basis 'unadjusted' = per-share numbers as the Street saw them on each date;
     'adjusted' = restated for all later stock splits (use it to compare estimates
     and actuals across a split). Actuals appear from their announcement (the next
@@ -273,8 +274,12 @@ def get_estimates(id: str, as_of: str, period_type: str = "annual",
              & (cons["statpers"] <= on)]
     if period is not None:
         c = c[c["fpedats"].dt.to_period("M") == period]
+    window_start = on - pd.Timedelta(days=lookback_days)
     if lookback_days:
-        c = c[c["statpers"] >= on - pd.Timedelta(days=lookback_days)]
+        inside = c[c["statpers"] >= window_start]
+        before = c[c["statpers"] < window_start]
+        start = before[before["statpers"] == before.groupby("fpedats")["statpers"].transform("max")]
+        c = pd.concat([start, inside])
     elif len(c):
         c = c[c["statpers"] == c["statpers"].max()]
     # Coca-Cola Enterprises FY2015 has its adjusted row twice (USD and EUR actual).
@@ -292,6 +297,7 @@ def get_estimates(id: str, as_of: str, period_type: str = "annual",
         "stdev": _clean(r["stdev"]),
         "high": _clean(r["highest"]),
         "low": _clean(r["lowest"]),
+        **({"before_window": bool(r["statpers"] < window_start)} if lookback_days else {}),
     } for _, r in c.iterrows()]
 
     if basis == "unadjusted":
