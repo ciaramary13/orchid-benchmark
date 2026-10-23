@@ -455,7 +455,7 @@ def mf_holdings() -> pd.DataFrame:
 
 @lru_cache(maxsize=1)
 def names_history() -> pd.DataFrame:
-    """Dated ticker AND name history from crsp_stocknames_v2.csv (CRSP v2).
+    """Dated ticker, name AND SIC history from crsp_stocknames_v2.csv (CRSP v2).
 
     One row per (permno, ticker, issuernm, namedt, nameenddt) for ordinary
     common stock: sharetype NS + securitytype EQTY + securitysubtype COM.
@@ -463,7 +463,7 @@ def names_history() -> pd.DataFrame:
     (Accenture, Eaton, Medtronic) have usincflg = N.
     Tools map permno -> gvkey through links() on the as_of date.
     """
-    cols = ["permno", "ticker", "issuernm", "namedt", "nameenddt",
+    cols = ["permno", "ticker", "issuernm", "siccd", "namedt", "nameenddt",
             "sharetype", "securitytype", "securitysubtype"]
     df = pd.read_csv(snapshot_dir() / "crsp_stocknames_v2.csv", usecols=cols, dtype=str)
     df = df[(df["sharetype"] == "NS") & (df["securitytype"] == "EQTY")
@@ -472,7 +472,8 @@ def names_history() -> pd.DataFrame:
     df["ticker"] = df["ticker"].str.upper()   # may be missing for some name spells
     df["namedt"] = pd.to_datetime(df["namedt"])
     df["nameenddt"] = pd.to_datetime(df["nameenddt"])
-    return df[["permno", "ticker", "issuernm", "namedt", "nameenddt"]].reset_index(drop=True)
+    df["siccd"] = pd.to_numeric(df["siccd"], errors="coerce").astype("Int64")
+    return df[["permno", "ticker", "issuernm", "siccd", "namedt", "nameenddt"]].reset_index(drop=True)
 
 
 def clear_cache() -> None:
