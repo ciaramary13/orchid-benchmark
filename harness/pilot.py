@@ -1,0 +1,77 @@
+"""The pilot as an Inspect task: every task in tasks/, the 11 tools, one grader per task.
+
+Run (from the repo root, once model credentials exist):
+    inspect eval harness/pilot.py --model openrouter/<provider>/<model> --epochs 1
+    inspect eval harness/pilot.py -T ids=hf-pm-0002,er-analyst-0001 --model ...
+    inspect view                      # browse the traces
+Dry run without a model: python -m harness.dry_run
+"""
+
+import json
+from pathlib import Path
+
+from inspect_ai import Task, task
+from inspect_ai.agent import as_solver, react
+from inspect_ai.dataset import MemoryDataset, Sample
+from inspect_ai.scorer import CORRECT, INCORRECT, Score, Target, accuracy, scorer, stderr
+from inspect_ai.solver import Generate, TaskState, solver
+
+from .agent_tools import task_tools
+from .grading import answer_format, grade
+
+REPO = Path(__file__).resolve().parents[1]
+
+SYSTEM = """You are a research assistant at an investment firm. Today's date is {as_of}.
+Answer the user's question using only the tools. They return data as stored, with units:
+read the units. Nothing published after today is available, and you must not use figures
+from memory. If the data can't answer the question, say so instead of guessing.
+
+{answer_format}"""
+
+
+def load_samples(ids=None):
+    samples = []
+    for path in sorted((REPO / "tasks").glob("*.json")):
+        t = json.loads(path.read_text(encoding="utf-8"))
+        if ids and t["id"] not in ids:
+            continue
+        query = t["query"]
+        if t.get("inputs"):
+            names = ", ".join(Path(p).name for p in t["inputs"])
+            query += f"\n\nAttached: {names} (open with read_input_file)."
+        samples.append(Sample(id=t["id"], input=query, target=t["id"],
+                              metadata={"as_of": t["as_of"], "inputs": t.get("inputs", []),
+                                        "firm": t["firm"], "role": t["role"],
+                                        "category": t["category"], "difficulty": t["difficulty"]}))
+    return samples
+
+
+@solver
+def orchid_agent():
+    async def solve(state: TaskState, generate: Generate) -> TaskState:
+        meta = state.metadata
+        agent = react(
+            prompt=SYSTEM.format(as_of=meta["as_of"], answer_format=answer_format(state.sample_id)),
+            tools=task_tools(meta["as_of"], meta["inputs"]),
+        )
+        return await as_solver(agent)(state, generate)
+
+    return solve
+
+
+@scorer(metrics=[accuracy(), stderr()])
+def orchid_grader():
+    async def score(state: TaskState, target: Target) -> Score:
+        result = grade(target.text, state.output.completion)
+        return Score(value=CORRECT if result["passed"] else INCORRECT,
+                     answer=state.output.completion[-2000:],
+                     explanation=result.get("reason"), metadata=result)
+
+    return score
+
+
+@task
+def orchid_pilot(ids: str | None = None, message_limit: int = 60):
+    wanted = set(ids.split(",")) if ids else None
+    return Task(dataset=MemoryDataset(load_samples(wanted), name="orchid-pilot"),
+                solver=orchid_agent(), scorer=orchid_grader(), message_limit=message_limit)
