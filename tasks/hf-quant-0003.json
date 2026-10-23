@@ -34,5 +34,7 @@
     "datastream.futures"
   ],
   "gold_script": "gold/hf-quant-0003.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "James"
+  ]
 }

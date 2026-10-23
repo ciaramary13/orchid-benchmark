@@ -24,5 +24,7 @@
     "datastream.fx_spot"
   ],
   "gold_script": "gold/hf-pm-0002.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "James"
+  ]
 }

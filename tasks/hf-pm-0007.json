@@ -62,5 +62,7 @@
     "datastream.fx_forward_3m"
   ],
   "gold_script": "gold/hf-pm-0007.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "James"
+  ]
 }

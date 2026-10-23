@@ -79,5 +79,7 @@
     "fred.treasury_curve"
   ],
   "gold_script": "gold/wm-advisor-0003.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "James"
+  ]
 }

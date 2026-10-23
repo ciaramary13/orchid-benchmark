@@ -4,7 +4,7 @@
   "role": "quant",
   "category": "screen",
   "difficulty": 3,
-  "as_of": "2019-12-31",
+  "as_of": "2020-01-02",
   "query": "Top 10 S&P 500 names by 12-1 momentum as of 31 Dec 2019 (Jan-Nov 2019 total return, skip Dec)?",
   "definition": "universe = S&P 500 members on 2019-12-31 (CRSP spells), per security (permno); momentum = compounded CRSP monthly total return Jan-Nov 2019; securities missing any of the 11 returns excluded; top 10 by momentum",
   "gold": {

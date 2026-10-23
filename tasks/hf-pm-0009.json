@@ -30,5 +30,7 @@
     "crsp.dsf_v2"
   ],
   "gold_script": "gold/hf-pm-0009.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "James"
+  ]
 }

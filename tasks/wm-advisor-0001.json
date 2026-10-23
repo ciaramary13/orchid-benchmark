@@ -24,5 +24,7 @@
     "fred.DGS10"
   ],
   "gold_script": "gold/wm-advisor-0001.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "James"
+  ]
 }

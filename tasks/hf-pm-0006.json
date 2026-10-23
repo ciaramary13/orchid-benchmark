@@ -4,7 +4,7 @@
   "role": "pm",
   "category": "analysis",
   "difficulty": 3,
-  "as_of": "2023-06-30",
+  "as_of": "2023-07-03",
   "query": "Exposure report for the attached book ($100m capital) at 30 Jun 2023 close: gross, net and beta-adjusted net, in $ and % of capital. Beta = 60m monthly vs the market (Fama-French).",
   "definition": "market value = shares x CRSP close on 2023-06-30 (negative for shorts); gross = sum |MV|; net = sum MV; beta = OLS slope of monthly (mthret - RF) on Mkt-RF, Jul 2018 - Jun 2023; beta-adjusted net = sum beta x MV; % of $100m capital",
   "inputs": [
