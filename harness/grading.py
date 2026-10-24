@@ -13,6 +13,7 @@ from .specs import SPECS
 
 REPO = Path(__file__).resolve().parents[1]
 JSON_BLOCK = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.DOTALL)
+ANSWER_START = re.compile(r'\{\s*"can_answer"')
 
 
 def load_task(task_id):
@@ -20,16 +21,28 @@ def load_task(task_id):
 
 
 def parse_answer(text):
-    """The last fenced JSON block in the text, else the whole text as JSON; None if neither."""
-    blocks = JSON_BLOCK.findall(text or "")
-    for candidate in reversed(blocks) if blocks else [text or ""]:
+    """The last fenced JSON block in the text, else the last {"can_answer": ...} object (a model
+    may leave the closing fence off), else the whole text as JSON; None if none parses."""
+    text = text or ""
+    for candidate in reversed(JSON_BLOCK.findall(text)):
         try:
             obj = json.loads(candidate)
-        except (json.JSONDecodeError, TypeError):
+        except json.JSONDecodeError:
             continue
         if isinstance(obj, dict):
             return obj
-    return None
+    for start in reversed([m.start() for m in ANSWER_START.finditer(text)]):
+        try:
+            obj, _ = json.JSONDecoder().raw_decode(text[start:])
+        except json.JSONDecodeError:
+            continue
+        if isinstance(obj, dict):
+            return obj
+    try:
+        obj = json.loads(text)
+    except json.JSONDecodeError:
+        return None
+    return obj if isinstance(obj, dict) else None
 
 
 def gold_value(gold, path):

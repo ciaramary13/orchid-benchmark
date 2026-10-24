@@ -1,0 +1,42 @@
+# Pilot, 23 October 2026: results and what broke
+
+**Bottom line.** The whole pipeline ran end to end on 2 real models. Claude Sonnet 5.5 passed 26 of 30 tasks and GLM-5.3 passed 22. Every one of Claude's failures, and most of GLM's, came from running out of messages on tasks that cover many items, not from wrong finance. That is a harness and tool-design problem, and it is fixable. Total cost: $4.97.
+
+## Setup
+- **Models** (our choice for the pilot, through Orchid's OpenRouter key):
+  - `anthropic/claude-sonnet-5.5`, frontier;
+  - `z-ai/glm-5.3`, open-weight.
+  - Gemini is left out because it was suggested as the judge.
+- **Runs:** 30 tasks, 1 run each; provider default temperature.
+- **Agent:** Inspect's `react` agent with the 11 tools, the task date in the system prompt, a limit of 60 messages, and one JSON answer at the end.
+- **Grades** are from the first automatic graders; hand grades and judge checks are still to do. Traces: `logs/pilot/`; sheet: `review/hand_grades_2026-10-24.csv`.
+
+## Results (automatic grader)
+
+| Category | Claude Sonnet 5.5 | GLM-5.3 |
+|---|---|---|
+| Lookup (6) | 6 | 5 |
+| Calculation (11) | 11 | 9 |
+| Screen (3) | 0 | 0 |
+| Analysis (4) | 3 | 2 |
+| Trap (3) | 3 | 3 |
+| Decline (3) | 3 | 3 |
+| **Total (30)** | **26** | **22** |
+| Median time / tokens per task | 9 s / 27k | 26 s / 26k |
+
+## What broke
+1. **Tasks over many items hit the 60-message limit** (Claude 4 of 4 failures, GLM 4 of 8). This hit the FX carry task (31 currencies), the futures screen (34 series), the momentum screen (500 stocks) and the leverage screen (~400 companies). The agents fetched one item per call and never got to answer. Causes:
+   - `get_fx_rate` and `get_futures_prices` take one currency or contract per call;
+   - the agent has no calculator or Python tool, which the Project Guide lists, so it must rank hundreds of numbers in its head.
+2. **GLM tool-argument errors led to loops** (2 tasks). It wrapped dates in literal quotes (`'"2020-01-31"'`) or dropped them, got `BAD_INPUT` back, and retried until the limit.
+3. **Answer format** (1 task). GLM gave the right WTI price (−$37.63) with no JSON block, so the strict grader fails it. Another GLM answer left its JSON block unclosed; the grader now accepts that (fixed after the run, and old traces re-graded).
+4. **One ambiguous task** (`er-analyst-0009`). "3-day move (day before to day after)" was read by GLM as two trading days, not three. Its excess return still matched exactly. The query now names the dates.
+5. **Not yet tested:**
+   - No model asked for a date after the task's, so the as-of cap never fired.
+   - The trap and decline answers look right on a spot check: both models corrected the false MSFT premise, used 100 − price for the Australian bond, and declined the three no-data questions. But those written parts need the judge or hand grades.
+
+## What we'll change (to agree with Orchid)
+- Let the FX and futures tools take a list, and/or add a Python tool, and raise the message limit for screens. Then re-run the four many-item tasks.
+- Decide whether tools should accept quoted dates or keep the strict error as realistic friction.
+- Both students hand-grade all 60 traces; then choose and validate the LLM judge (Cohen's κ).
+- Next run: 3 epochs per task and more models (guide: ≥ 5 models, ≥ 3 runs).

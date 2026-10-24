@@ -2,6 +2,7 @@
 
     python -m harness.report logs/pilot
 
+Grades every trace with the current grader (the grade at run time is kept beside it).
 Prints accuracy per model and per category, and writes review/hand_grades_<date>.csv: one row
 per model x task with the automatic grade, what is left for a judge, the answer and the tool
 calls, plus empty columns for each student's hand grade and the first failure tag (the guide's
@@ -15,6 +16,8 @@ from collections import defaultdict
 from pathlib import Path
 
 from inspect_ai.log import list_eval_logs, read_eval_log
+
+from harness.grading import grade
 
 REPO = Path(__file__).resolve().parents[1]
 FAILURE_TAGS = ("wrong_tool_or_args | wrong_period | unit_or_scale | look_ahead | arithmetic | "
@@ -34,7 +37,8 @@ def latest_logs(log_dir):
 def rows_for(log):
     for s in sorted(log.samples, key=lambda s: s.id):
         score = s.scores.get("orchid_grader") if s.scores else None
-        meta = (score.metadata or {}) if score else {}
+        answer = s.output.completion if s.output else ""
+        result = grade(s.id, answer)   # the current grader, so grader fixes apply to old traces
         calls = [f"{tc.function}({', '.join(f'{k}={v}' for k, v in tc.arguments.items())})"
                  for m in s.messages if m.role == "assistant" and m.tool_calls for tc in m.tool_calls]
         capped = sum("capped to" in str(m.content) for m in s.messages if m.role == "tool")
@@ -42,14 +46,16 @@ def rows_for(log):
             "model": log.eval.model.removeprefix("openrouter/"),
             "task_id": s.id,
             "category": s.metadata.get("category"),
-            "auto_grade": {"C": "pass", "I": "fail"}.get(score.value, "error") if score else "error",
-            "auto_reason": score.explanation if score else (s.error.message[:200] if s.error else ""),
-            "judge_pending": meta.get("judge_pending") or "",
+            "auto_grade": "pass" if result["passed"] else "fail",
+            "auto_reason": result.get("reason") or "",
+            "auto_grade_at_run": {"C": "pass", "I": "fail"}.get(score.value, "error") if score else "error",
+            "stopped_by": s.limit.reason if s.limit else "",
+            "judge_pending": result.get("judge_pending") or "",
             "n_tool_calls": len(calls),
             "as_of_capped": capped,
             "tokens": s.model_usage and sum(u.total_tokens for u in s.model_usage.values()),
             "seconds": round(s.total_time or 0, 1),
-            "answer": (score.answer if score else "")[-1500:],
+            "answer": answer[-1500:],
             "tool_calls": " ; ".join(calls)[:1500],
             "hand_grade_james": "", "hand_grade_ciara": "",
             "first_failure_tag": "", "notes": "",

@@ -11,4 +11,5 @@ __pycache__/
 __MACOSX/
 
 # Inspect run logs (traces)
-logs/
+logs/*
+!logs/pilot/
