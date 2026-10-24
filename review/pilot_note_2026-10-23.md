@@ -36,10 +36,10 @@
    - The trap and decline answers look right on a spot check: both models corrected the false MSFT premise, used 100 − price for the Australian bond, and declined the three no-data questions. But those written parts need the judge or hand grades.
 
 ## Hand grades (first pass)
-A third reviewer (a friend of James's, not on the team) hand-graded all 60 traces. Their grades agree with the automatic grader on **59 of 60 (98.3%), Cohen's κ = 0.95**. Hand-graded totals: Claude 26/30, GLM 23/30.
+A third reviewer (a friend of James's, not on the team) hand-graded all 60 traces in James's place. Their grades agree with the automatic grader on **59 of 60 (98.3%), Cohen's κ = 0.95**. Hand-graded totals: Claude 26/30, GLM 23/30.
 - **The one disagreement** is GLM's correct WTI answer with no JSON block: the human passed it, the grader failed it on format.
 - **Their failure tags:** 10 of 11 fails are `gave_up_or_looped` (the message limit); 1 is `wrong_period` (`er-analyst-0009`, since reworded).
-- **Caveats:** this is one human vs the grader, and the sheet showed the automatic grade while they graded. The guide's check is both students grading about 100 traces independently: tune on half, report κ on the other half. James's and Ciara's own grades are still to come.
+- **Caveats:** this is one human vs the grader, and the sheet showed the automatic grade while they graded. The guide's check is both students grading about 100 traces independently: tune on half, report κ on the other half. Ciara's own grades are still to come.
 
 ## What we'll change (to agree with Orchid)
 - Let the FX and futures tools take a list, and/or add a Python tool, and raise the message limit for screens. Then re-run the four many-item tasks.
