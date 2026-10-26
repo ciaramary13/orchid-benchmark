@@ -66,5 +66,7 @@
     "comp.funda"
   ],
   "gold_script": "gold/pe-assoc-0003.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "Ciara"
+  ]
 }
