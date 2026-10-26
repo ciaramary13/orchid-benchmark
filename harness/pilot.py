@@ -8,6 +8,7 @@ Dry run without a model: python -m harness.dry_run
 """
 
 import json
+import sys
 from pathlib import Path
 
 from inspect_ai import Task, task
@@ -16,10 +17,12 @@ from inspect_ai.dataset import MemoryDataset, Sample
 from inspect_ai.scorer import CORRECT, INCORRECT, Score, Target, accuracy, scorer, stderr
 from inspect_ai.solver import Generate, TaskState, solver
 
-from .agent_tools import task_tools
-from .grading import answer_format, grade
-
 REPO = Path(__file__).resolve().parents[1]
+if str(REPO) not in sys.path:  # `inspect eval harness/pilot.py` loads this file on its own
+    sys.path.insert(0, str(REPO))
+
+from harness.agent_tools import task_tools  # noqa: E402
+from harness.grading import answer_format, grade  # noqa: E402
 
 SYSTEM = """You are a research assistant at an investment firm. Today's date is {as_of}.
 Answer the user's question using only the tools. They return data as stored, with units:

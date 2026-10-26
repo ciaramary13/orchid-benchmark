@@ -4,6 +4,7 @@
 #             non-financial = CRSP SIC code on 2022-12-31 outside 6000-6999 (banks, insurers, REITs excluded);
 #             net debt = DLTT + DLC - CHE, EBITDA = OIBDP, Compustat annual fiscal year 2022 (USD millions);
 #             companies missing any of the four items, or with EBITDA <= 0, are excluded; rank highest first
+# Tickers: CRSP ticker on 2022-12-31, not Compustat's current one.
 # Note: banks have no meaningful EBITDA, which is why financials are excluded by a stated rule. SIC is
 #       taken as of the date because GICS sectors were reclassified in 2023 (e.g. Visa, Mastercard).
 # Inputs: snapshot_raw/universe_sp500_spells.csv, snapshot_raw/universe_sp500_links.csv,
@@ -28,9 +29,11 @@ spells = pd.read_csv(SPELLS_FILE, dtype=str)
 members = spells[(spells["mbrstartdt"] <= DATE) & (spells["mbrenddt"].fillna("9999-12-31") >= DATE)]
 
 # SIC code of each member stock on the date
-names = pd.read_csv(NAMES_FILE, dtype=str, usecols=["permno", "namedt", "nameenddt", "siccd"])
+names = pd.read_csv(NAMES_FILE, dtype=str, usecols=["permno", "namedt", "nameenddt", "siccd", "ticker"])
 sic = names[names["permno"].isin(members["permno"]) & (names["namedt"] <= DATE) & (names["nameenddt"] >= DATE)]
-sic = sic.drop_duplicates("permno").set_index("permno")["siccd"].astype(int)
+sic = sic.drop_duplicates("permno").set_index("permno")
+ticker_on_date = sic["ticker"]
+sic = sic["siccd"].astype(int)
 if len(sic) != len(members):
     raise ValueError("Missing SIC code for some members on " + DATE)
 non_fin = [p for p in members["permno"] if not 6000 <= sic[p] <= 6999]
@@ -57,10 +60,14 @@ complete = complete[complete["oibdp"] > 0].copy()
 complete["net_debt"] = complete["dltt"] + complete["dlc"] - complete["che"]
 complete["ratio"] = complete["net_debt"] / complete["oibdp"]
 ranked = complete.sort_values(["ratio", "gvkey"], ascending=[False, True])
-top = ranked.head(10)
+top = ranked.head(10).copy()
+
+# Tickers as they were on the date (Compustat `tic` is today's: Ceridian was CDAY, now DAY)
+first_permno = lk.sort_values("permno").drop_duplicates("gvkey").set_index("gvkey")["permno"]
+top["ticker"] = top["gvkey"].map(first_permno).map(ticker_on_date)
 
 gold = {
-    "top10_tickers": list(top["tic"]),
+    "top10_tickers": list(top["ticker"]),
     "top10_gvkeys": list(top["gvkey"]),
     "net_debt_to_ebitda": [round(x, 2) for x in top["ratio"]],
     "n_ranked": len(ranked),

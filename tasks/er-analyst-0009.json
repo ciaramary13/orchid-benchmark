@@ -5,7 +5,7 @@
   "category": "calculation",
   "difficulty": 3,
   "as_of": "2023-02-10",
-  "query": "META Q4'22 print (1 Feb 2023): EPS vs consensus, surprise %, and the stock's 3-day move (day before to day after) vs the market?",
+  "query": "META Q4'22 print (1 Feb 2023): EPS vs consensus, surprise %, and the stock's 3-day move vs the market (the three trading days 31 Jan-2 Feb, i.e. close of 30 Jan to close of 2 Feb)?",
   "definition": "actual and consensus = I/B/E/S quarterly EPS for the quarter ending 2022-12-31 (consensus = mean from the last monthly consensus on or before the announcement); surprise % = (actual - consensus) / |consensus|; 3-day window = trading days t-1, t, t+1 around the 2023-02-01 announcement; stock = compounded CRSP daily total return; market = compounded Fama-French Mkt-RF + RF; excess = stock - market",
   "gold": {
     "actual_eps": 1.76,

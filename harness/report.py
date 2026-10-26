@@ -1,0 +1,86 @@
+"""Summarise pilot logs and write the hand-grading sheet.
+
+    python -m harness.report logs/pilot
+
+Grades every trace with the current grader (the grade at run time is kept beside it).
+Prints accuracy per model and per category, and writes review/hand_grades_<date>.csv: one row
+per model x task with the automatic grade, what is left for a judge, the answer and the tool
+calls, plus empty columns for each student's hand grade and the first failure tag (the guide's
+list: wrong tool or arguments, wrong period, unit or scale error, look-ahead, arithmetic,
+hallucinated number, accepted a false premise, gave up or looped).
+"""
+
+import csv
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+from inspect_ai.log import list_eval_logs, read_eval_log
+
+from harness.grading import grade
+
+REPO = Path(__file__).resolve().parents[1]
+FAILURE_TAGS = ("wrong_tool_or_args | wrong_period | unit_or_scale | look_ahead | arithmetic | "
+                "hallucinated_number | accepted_false_premise | gave_up_or_looped")
+
+
+def latest_logs(log_dir):
+    """The newest complete log per model."""
+    logs = {}
+    for info in sorted(list_eval_logs(log_dir), key=lambda i: i.name):
+        log = read_eval_log(info.name)
+        if log.samples:
+            logs[log.eval.model] = log
+    return logs
+
+
+def rows_for(log):
+    for s in sorted(log.samples, key=lambda s: s.id):
+        score = s.scores.get("orchid_grader") if s.scores else None
+        answer = s.output.completion if s.output else ""
+        result = grade(s.id, answer)   # the current grader, so grader fixes apply to old traces
+        calls = [f"{tc.function}({', '.join(f'{k}={v}' for k, v in tc.arguments.items())})"
+                 for m in s.messages if m.role == "assistant" and m.tool_calls for tc in m.tool_calls]
+        capped = sum("capped to" in str(m.content) for m in s.messages if m.role == "tool")
+        yield {
+            "model": log.eval.model.removeprefix("openrouter/"),
+            "task_id": s.id,
+            "category": s.metadata.get("category"),
+            "auto_grade": "pass" if result["passed"] else "fail",
+            "auto_reason": result.get("reason") or "",
+            "auto_grade_at_run": {"C": "pass", "I": "fail"}.get(score.value, "error") if score else "error",
+            "stopped_by": s.limit.reason if s.limit else "",
+            "judge_pending": result.get("judge_pending") or "",
+            "n_tool_calls": len(calls),
+            "as_of_capped": capped,
+            "tokens": s.model_usage and sum(u.total_tokens for u in s.model_usage.values()),
+            "seconds": round(s.total_time or 0, 1),
+            "answer": answer[-1500:],
+            "tool_calls": " ; ".join(calls)[:1500],
+            "hand_grade_james": "", "hand_grade_ciara": "",
+            "first_failure_tag": "", "notes": "",
+        }
+
+
+def main(log_dir):
+    logs = latest_logs(log_dir)
+    rows = [r for log in logs.values() for r in rows_for(log)]
+    by = defaultdict(lambda: [0, 0])
+    for r in rows:
+        for key in (r["model"], f'{r["model"]} | {r["category"]}'):
+            by[key][0] += r["auto_grade"] == "pass"
+            by[key][1] += 1
+    for key in sorted(by):
+        p, n = by[key]
+        print(f"{key:55s} {p:2d}/{n:2d}")
+    date = max(Path(log.location).name[:10] for log in logs.values())
+    out = REPO / "review" / f"hand_grades_{date}.csv"
+    with open(out, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    print(f"Wrote {out.relative_to(REPO)} ({len(rows)} rows). Failure tags: {FAILURE_TAGS}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "logs/pilot")

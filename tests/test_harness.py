@@ -38,6 +38,12 @@ def test_equivalent_formats_pass():
     assert not grade("wm-advisor-0001", "```json\n" + json.dumps(body) + "\n```")["passed"]
 
 
+def test_unclosed_fence_still_parses():
+    body = {"can_answer": True, "values": {"yield_10y_pct": 3.48}, "explanation": "x"}
+    assert grade("wm-advisor-0001", "Answer:\n```json\n" + json.dumps(body))["passed"]
+    assert not grade("wm-advisor-0001", "The 10-year yield was 3.48%.")["passed"]   # no JSON at all
+
+
 def test_carry_task_accepts_rub_excluded():
     body = {"can_answer": True, "values": {"top3_currencies": ["TRY", "MXN", "HUF"], "top_carry_pct": 36.07},
             "explanation": "RUB excluded: sanctions"}

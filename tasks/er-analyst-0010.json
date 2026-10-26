@@ -5,7 +5,7 @@
   "category": "calculation",
   "difficulty": 2,
   "as_of": "2023-08-20",
-  "query": "NVDA reports Wed 23 Aug. Where's consensus EPS for the July quarter, how many estimates, and how has it moved over the last 90 days?",
+  "query": "NVDA reports Wed 23 Aug. Where's consensus EPS for the July quarter, how many estimates, and how much has it changed from the consensus 90 days ago (as it stood on 22 May)?",
   "definition": "I/B/E/S unadjusted quarterly consensus (fiscalp QTR) for the quarter ending 2023-07-31: mean EPS and number of estimates from the latest monthly consensus on or before 2023-08-20; revision = that mean minus the mean from the latest consensus on or before 2023-05-22, for the same quarter",
   "gold": {
     "consensus_mean_eps": 2.07,

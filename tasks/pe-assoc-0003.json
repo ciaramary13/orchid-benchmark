@@ -5,7 +5,7 @@
   "category": "screen",
   "difficulty": 3,
   "as_of": "2023-12-31",
-  "query": "10 most levered S&P 500 non-financials at FY22 by net debt / EBITDA? Members on 31 Dec 2022; exclude SIC 6000-6999; net debt = total debt - cash; Compustat EBITDA; skip negative EBITDA.",
+  "query": "10 most levered S&P 500 non-financials at FY22 by net debt / EBITDA? Members on 31 Dec 2022; exclude stocks whose SIC code on that date is 6000-6999; net debt = total debt - cash; Compustat EBITDA; skip negative EBITDA. Tickers as of 31 Dec 2022.",
   "definition": "universe = companies with a stock in the S&P 500 on 2022-12-31, excluding CRSP SIC 6000-6999 on that date; net debt = DLTT + DLC - CHE; EBITDA = OIBDP; Compustat fiscal year 2022; companies missing an item or with EBITDA <= 0 excluded; top 10 by ratio",
   "gold": {
     "top10_tickers": [
@@ -15,7 +15,7 @@
       "KMX",
       "MGM",
       "D",
-      "DAY",
+      "CDAY",
       "SBAC",
       "AAL",
       "CZR"
@@ -52,7 +52,7 @@
   },
   "pass_rule": [
     "at least 8 of the 10 names match the gold set",
-    "no bank, insurer or REIT in the list",
+    "no stock whose CRSP SIC code on 31 Dec 2022 is 6000-6999",
     "ratios shown, within 5% for the matching names"
   ],
   "required_tools": [
