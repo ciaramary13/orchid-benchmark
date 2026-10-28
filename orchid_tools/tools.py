@@ -190,7 +190,10 @@ def search_company(query: str, as_of: str, limit: int = 5) -> dict:
         name_then = _name_as_of(permno, as_of_ts)
         sic_then = _sic_as_of(permno, as_of_ts)
         results.append({
-            "_rank": score + (20 if permno is not None else 0),
+            # Exact identifiers first; then listed-on-as_of before not listed;
+            # then match strength. A flat bonus tied with the name-score gaps
+            # (exact 90 vs starts-with 70 + 20), so old Ceridian beat CDAY.
+            "_rank": (score >= 100, permno is not None, score),
             "id": gvkey,
             "name": name_then or row["conm"],
             "name_source": "CRSP name on as_of" if name_then else "Compustat current name",
@@ -206,7 +209,7 @@ def search_company(query: str, as_of: str, limit: int = 5) -> dict:
         })
 
     # Deterministic order: best rank first, then id.
-    results.sort(key=lambda r: (-r["_rank"], r["id"]))
+    results.sort(key=lambda r: (tuple(-int(x) for x in r["_rank"]), r["id"]))
     for r in results:
         del r["_rank"]
     return {

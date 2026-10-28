@@ -174,3 +174,10 @@ def test_sic_is_as_of_the_date_not_todays():
     assert sbac["sic"] == 4899 and sbac["sic_source"] == "CRSP SIC on as_of"
     # Ceridian still traded as CDAY then (it became Dayforce, DAY, in 2024).
     assert search_company("CDAY", as_of="2022-12-31")["matches"][0]["id"] == "023546"
+
+
+def test_listed_company_ranks_above_unlisted_exact_name():
+    # Old CERIDIAN CORP (delisted 2009) is an exact name match; CDAY only starts
+    # with the query, but it was listed on as_of, so it must rank first.
+    m = search_company("Ceridian", as_of="2023-12-31")["matches"]
+    assert m[0]["id"] == "023546" and m[0]["listed_on_as_of"]
