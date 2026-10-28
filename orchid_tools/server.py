@@ -14,17 +14,22 @@ try:  # mcp 2.x renamed FastMCP to MCPServer; support both versions.
 except ImportError:
     from mcp.server.fastmcp import FastMCP as _Server
 
-from . import funds, macro, markets, tools
+from . import faults, funds, macro, markets, tools
 from .errors import ToolError
 
 mcp = _Server("orchid-finance-tools")
 
 
-def _call(fn, *args, **kwargs) -> dict:
+def _run(fn, *args, **kwargs) -> dict:
     try:
         return fn(*args, **kwargs)
     except ToolError as e:
         return e.to_dict()
+
+
+def _call(fn, *args, **kwargs) -> dict:
+    # faults.apply is a no-op unless ORCHID_BREAK_TOOLS is set (broken-tool test).
+    return faults.apply(fn.__name__, lambda: _run(fn, *args, **kwargs))
 
 
 @mcp.tool()
