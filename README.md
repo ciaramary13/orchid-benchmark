@@ -93,6 +93,17 @@ their units, and nothing after 31 Dec 2025 (`data.SNAPSHOT_END`). Tools that scr
   every field against gold with the task's tolerance. Decline tasks need `can_answer: false` with
   a reason. What only a judge can check (premise named, rubric points) is listed per task as
   `judge_pending`, for the LLM judge and hand grades.
+- **Display limit:** a tool result longer than 64 KB (`MAX_TOOL_OUTPUT` in `pilot.py`) is cut
+  before the agent sees it. Inspect's 16 KB default hid most of the S&P 500 member list in the
+  pilot (`review/capped_runs_2026-10-29.md`). Every tool call is logged in the run (name,
+  arguments, result size, error, over the limit or not).
+- `try_query.py`: run the agent on one question and print every tool call and result:
+  `python -m harness.try_query --as-of 2023-01-03 "EUR/USD on 30 Dec 2022?"` or `--task <id>`.
+- `harness_checks.py`: does the harness work? A one-tool and a two-call test on each model
+  (`review/harness_checks_*.md`).
+- `classify_capped.py`: why runs hit the message limit (truncation, tool errors, repeated calls,
+  too many calls needed, wandering). `trace_stats.py` summarises any run from its log.
+- `regex_compare.py`: our JSON grader vs a grader that reads numbers from the answer text.
 - `dry_run.py`: the guide's grader checks (the reference answer passes all 30; empty, refusal,
   "list every number" and 10%-off answers fail), then the full pipeline with a scripted stand-in
   model (30/30, future as_of capped) and with a model that never answers (0/30). Logs go to

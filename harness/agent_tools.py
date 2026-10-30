@@ -10,11 +10,15 @@ import functools
 import inspect
 from pathlib import Path
 
+from inspect_ai.log import transcript
+from inspect_ai.model._generate_config import active_generate_config
 from inspect_ai.tool import ToolDef
+from inspect_ai.util import store
 
 from orchid_tools import server
 
 REPO = Path(__file__).resolve().parents[1]
+DEFAULT_MAX_TOOL_OUTPUT = 16 * 1024   # Inspect's default cap on what the agent sees of one result
 
 TOOLS = ["search_company", "get_fundamentals", "get_prices", "get_index_members", "get_factors",
          "get_estimates", "get_yield_curve", "get_fx_rate", "get_futures_prices", "search_fund",
@@ -66,9 +70,27 @@ def _capped(fn, task_as_of):
         result = fn(*bound.args, **bound.kwargs)
         if note and isinstance(result, dict):
             result = {"harness_note": note, **result}
+        _log_call(fn.__name__, bound.arguments, result, note)
         return result
 
     return call
+
+
+def _log_call(name, arguments, result, note=None):
+    """Record one tool call in the run's store and transcript (logging only; grading ignores it)."""
+    limit = active_generate_config().max_tool_output or DEFAULT_MAX_TOOL_OUTPUT
+    size = len(str(result).encode("utf-8"))
+    entry = {
+        "n": len(store().get("tool_log", [])) + 1,
+        "tool": name,
+        "args": {k: v for k, v in arguments.items()},
+        "result_bytes": size,
+        "over_limit": size > limit,   # Inspect shows the agent only the first `limit` bytes
+        "error": result.get("error") if isinstance(result, dict) else None,
+        "harness_note": note,
+    }
+    store().set("tool_log", store().get("tool_log", []) + [entry])
+    transcript().info(entry, source="orchid.tools")   # shows in the trace viewer next to the call
 
 
 def task_tools(task_as_of, input_files=()):
@@ -84,9 +106,10 @@ def task_tools(task_as_of, input_files=()):
 
         async def read_input_file(filename: str) -> str:
             path = allowed.get(Path(filename).name)
-            if path is None:
-                return f"Unknown file. Available: {sorted(allowed)}"
-            return path.read_text(encoding="utf-8")
+            result = (f"Unknown file. Available: {sorted(allowed)}" if path is None
+                      else path.read_text(encoding="utf-8"))
+            _log_call("read_input_file", {"filename": filename}, result)
+            return result
 
         defs.append(ToolDef(read_input_file, name="read_input_file",
                             description="Read a file attached to the question (CSV text).",
