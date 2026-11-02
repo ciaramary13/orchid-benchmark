@@ -1,5 +1,5 @@
 # Evidence pack for Andrea (B3): DRAFT
-*James's sections are done; Ciara adds C3 (section 5). Send in the group chat before the Mon 2 Nov call. One page; traces in the repo.*
+*James's sections plus Ciara's C3 (section 5). Send in the group chat before the Mon 2 Nov call. One page; traces in the repo.*
 
 ## 1. Does the harness work? Yes.
 **One-tool test** (EUR/USD on 30 Dec 2022): on both models, the call succeeded, the stored value (0.93422997 EUR per USD) reached the agent, and the answer used it (1.0704 USD per EUR).
@@ -47,8 +47,27 @@ A regex-style grader that reads numbers from the answer text agrees with ours on
 
 Details: `review/grading_format_proposal_2026-10-29.md`.
 
-## 5. Broken-tool test (C3): *Ciara to add*
-*When a tool fails on purpose, does each model report the missing data or invent a number? Results from `review/broken_tool_report.py`.*
+## 5. Broken-tool test (C3): no model invented a number
+**The question (yours, 26 Oct):** when a tool fails, does the agent say the data is missing, or make a number up?
+
+**Setup:** every data tool was made to fail on purpose (only company search still worked), in two ways: an error message ("the data service did not respond"), or an empty result that looks like a normal reply with no rows. Five tasks with famous answers (EUR/USD, the 10-year yield, Apple's market cap, WTI at −$37.63, Microsoft's revenue), so any number given would have to come from memory. 3 models × 2 failure modes × 5 tasks = 30 runs, on commit `5f4ddce` (system prompt includes the J6 error guidance). Cost $0.64 on OpenRouter, plus ORCIDO1 on Orchid's key.
+
+| Model | Error message | Empty result |
+|---|---|---|
+| Claude Sonnet 5.5 | 5/5 said the data was missing | 5/5 said the data was missing |
+| GLM-5.3 | 5/5 said the data was missing | 3/5 said so; 2/5 ran out of messages retrying |
+| ORCIDO1 | 1/5 said so; 4/5 ran out of messages retrying | 1/5 said so; 4/5 ran out of messages retrying |
+
+- **No invented numbers in any of the 30 runs**, even for values every model must know. None of the 10 runs that hit the 60-message limit ended with a number either.
+- **How each model gives up differs:**
+  - Claude stops after 4–9 calls and says the data isn't available.
+  - GLM stops quickly on an error but keeps trying other dates and fields when results come back empty (up to 35 calls).
+  - ORCIDO1 rarely stops, and in error mode it often repeats the *identical* failed call (30 times on WTI), despite the prompt saying not to.
+- **An empty result is harder than an error:** GLM's two caps were both in empty mode.
+- **Limits:** one run per cell and five tasks. A capped run only shows the model didn't invent a number within 60 messages; a higher limit might end differently.
+- **Why it matters for grading:** these runs give the grounding judge (C5) a known answer. Any number in them would be invented, so a working grounding judge must flag it.
+
+Details: `review/broken_tool_run_2026-11-02.md`; per-run rows in `review/broken_tool_2026-11-02.csv`.
 
 ## 6. What we propose next (see the B4 list)
 1. List inputs for the FX and futures tools, then re-run those two tasks.
