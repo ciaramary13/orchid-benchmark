@@ -61,7 +61,7 @@ def test_prices_bad_input():
 
 def test_index_members_on_a_date_include_later_removals_and_hide_the_future():
     out = get_index_members("2020-06-30")
-    tickers = {m["ticker"] for m in out["members"]}
+    tickers = {row[out["columns"].index("ticker")] for row in out["members"]}
     assert 495 <= out["count"] <= 510
     assert "TSLA" not in tickers                    # added 21 Dec 2020
     tsla = search_company("TSLA", "2020-06-30")["matches"][0]["id"]
@@ -257,3 +257,15 @@ def test_e2e_declines_have_no_data_to_answer_with():
     # er-analyst-0007: Apple fiscal 2026 Q2 not reported by 31 Dec 2025
     with pytest.raises((NotYetPublishedError, NoDataError)):
         get_fundamentals(AAPL, ["saleq"], [2026], "2025-12-31", period="quarterly", fiscal_quarters=[2])
+
+
+def test_get_prices_without_dates_returns_latest():
+    out = get_prices("001690", as_of="2023-01-03", fields=["price"], frequency="daily")
+    assert len(out["data"]) == 1 and out["data"][0]["date"] == "2023-01-03" and "start_date" in out["note"]
+    m = get_prices(permno=14593, as_of="2023-07-03", fields=["price"])
+    assert len(m["data"]) == 1 and m["data"][0]["date"] == "2023-06-30"
+
+
+def test_get_prices_accepts_quoted_dates():
+    a = get_prices("001690", '"2020-01-01"', "'2020-03-31'", as_of='"2020-06-30"', fields=["price"])
+    assert len(a["data"]) == 3

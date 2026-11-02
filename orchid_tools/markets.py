@@ -11,7 +11,7 @@ import pandas as pd
 
 from . import data
 from .errors import BadInputError, NoDataError, NotYetPublishedError, UnknownIdError
-from .tools import _clean, _company, _many, _name_as_of, _parse_as_of, _permno_as_of
+from .tools import _clean, _company, _many, _name_as_of, _parse_as_of, _permno_as_of, _unquote
 
 MAX_ROWS = 20000   # per call; ask for a shorter window or fewer ids beyond this
 
@@ -19,6 +19,7 @@ MAX_ROWS = 20000   # per call; ask for a shorter window or fewer ids beyond this
 # --- Shared helpers ----------------------------------------------------------
 
 def _parse_date(value, name: str) -> pd.Timestamp:
+    value = _unquote(value)
     try:
         ts = pd.Timestamp(value)
     except (ValueError, TypeError):
@@ -105,9 +106,14 @@ def get_prices(id=None, start_date=None, end_date=None, as_of: str = None,
         out = _many(id, lambda i: get_prices(i, start_date, end_date, as_of, frequency, fields))
         return {"as_of": str(_parse_as_of(as_of).date()), "frequency": frequency, **out}
 
-    start, end, as_of_ts, note = window(start_date, end_date, as_of)
     if frequency not in ("monthly", "daily"):
         raise BadInputError("frequency must be 'monthly' or 'daily'.")
+    latest_only = start_date is None or (isinstance(start_date, str) and not start_date.strip())
+    if latest_only:
+        # No start_date: the latest observation on or before end_date (default as_of).
+        end_ts = _parse_date(end_date if end_date is not None else as_of, "end_date")
+        start_date = str((end_ts - pd.Timedelta(days=(70 if frequency == "monthly" else 14))).date())
+    start, end, as_of_ts, note = window(start_date, end_date, as_of)
     fields = fields or list(_PRICE_FIELDS)
     bad = [f for f in fields if f not in _PRICE_FIELDS]
     if bad:
@@ -134,6 +140,10 @@ def get_prices(id=None, start_date=None, end_date=None, as_of: str = None,
     rows = df[(df["permno"] == permno) & (df[dcol] >= start) & (df[dcol] <= end)]
     if rows.empty:
         raise NoDataError(f"No CRSP {frequency} rows for permno {permno} between {start.date()} and {end.date()}.")
+    if latest_only:
+        rows = rows.sort_values(dcol).tail(1)
+        note = ((note + " ") if note else "") + (f"No start_date given: this is the latest {frequency} "
+                                                  f"observation on or before {end.date()}.")
     _row_cap(len(rows))
 
     records = []
@@ -195,8 +205,11 @@ def get_index_members(as_of: str, date: str | None = None, id: str | None = None
                 "name": _name_as_of(int(p), on), "added": str(a.date())}
                for p, a in zip(live["permno"], live["mbrstartdt"])]
     members.sort(key=lambda x: (x["ticker"] or "~", x["permno"]))
+    cols = ["id", "ticker", "name", "permno", "added"]
+    # A table (column names once, one short row per member) keeps all ~500 members at about
+    # 30 KB, so the whole list reaches the agent instead of being cut.
     return {"index": "S&P 500", "as_of": str(as_of_ts.date()), "date": str(on.date()),
-            "count": len(members), "members": members}
+            "count": len(members), "columns": cols, "members": [[m[c] for c in cols] for m in members]}
 
 
 # --- get_factors -------------------------------------------------------------

@@ -181,3 +181,27 @@ def test_listed_company_ranks_above_unlisted_exact_name():
     # with the query, but it was listed on as_of, so it must rank first.
     m = search_company("Ceridian", as_of="2023-12-31")["matches"]
     assert m[0]["id"] == "023546" and m[0]["listed_on_as_of"]
+
+
+# --- C4: quoted dates, batch size -----------------------------------------------
+
+def test_quoted_dates_are_accepted():
+    a = get_fundamentals(MSFT, ["sale"], [2024], '"2024-12-31"')
+    b = get_fundamentals(MSFT, ["sale"], [2024], "'2024-12-31'")
+    assert a["data"] == b["data"] == get_fundamentals(MSFT, ["sale"], [2024], "2024-12-31")["data"]
+
+
+def test_big_batch_fits_and_names_what_is_left():
+    from orchid_tools import get_index_members
+    from orchid_tools.tools import OUTPUT_BUDGET
+    m = get_index_members("2023-12-31", date="2022-12-31")
+    ids = [row[m["columns"].index("id")] for row in m["members"] if row[0]]
+    assert len(json.dumps(m)) < 40_000          # the whole member list fits at any harness limit
+    seen, todo, calls = [], ids, 0
+    while todo:
+        out = get_fundamentals(todo, ["dltt", "dlc", "che", "oibdp"], [2022], "2023-12-31")
+        assert len(json.dumps(out, default=str)) <= OUTPUT_BUDGET
+        assert "items" in out and "items" not in out["results"][0]   # labels listed once
+        seen += [r["id"] for r in out["results"]] + [e["id"] for e in out["errors"]]
+        todo, calls = out.get("not_returned_ids", []), calls + 1
+    assert sorted(seen) == sorted(dict.fromkeys(ids)) and calls <= 3
