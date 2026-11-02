@@ -27,7 +27,7 @@ Starting pool, all free or already paid for:
 | OpenAI GPT | Codex SDK, "Sign in with ChatGPT" (Ciara's Plus plan) | already paid | GPT is not a tested model |
 | Meta Llama | Groq free tier | free | Llama is not tested |
 | Alibaba Qwen | Groq free tier | free | Qwen is not tested |
-| Google Gemini | Orchid's OpenRouter key | small, per token | Gemini is not tested |
+| Google Gemini | Orchid's OpenRouter key | small, per token, but from the same budget as testing | Gemini is not tested |
 
 Excluded now: Anthropic (Claude) and Zhipu (GLM), which are tested. **ORCIDO1:** we need to know which model family it's built on, so we don't pick a judge from the same one.
 
@@ -49,4 +49,5 @@ Excluded now: Anthropic (Claude) and Zhipu (GLM), which are tested. **ORCIDO1:**
 1. Is the pool rule (three providers, none tested) and the majority vote OK?
 2. Will GPT, Gemini, Llama or Qwen be among the tested models? That decides which judges stay.
 3. Which model family is ORCIDO1 based on?
-4. Is a personal ChatGPT plan acceptable for benchmark grading, or should OpenAI judging go through an API key instead (cleaner for reproducibility, fixed model version)?
+4. **Our suggestion:** the ChatGPT Plus plan for the 60-trace test only, and an OpenAI API key for the final runs, because a personal plan can't pin an exact model version. Is that OK?
+5. Judging the full run on the OpenRouter key spends the same $50 budget as testing. Can the limit be raised (it's also in the B4 budget question)?
