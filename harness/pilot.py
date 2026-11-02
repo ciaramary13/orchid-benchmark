@@ -14,6 +14,7 @@ from pathlib import Path
 from inspect_ai import Task, task
 from inspect_ai.agent import as_solver, react
 from inspect_ai.dataset import MemoryDataset, Sample
+from inspect_ai.model import GenerateConfig
 from inspect_ai.scorer import CORRECT, INCORRECT, Score, Target, accuracy, scorer, stderr
 from inspect_ai.solver import Generate, TaskState, solver
 
@@ -29,7 +30,17 @@ Answer the user's question using only the tools. They return data as stored, wit
 read the units. Nothing published after today is available, and you must not use figures
 from memory. If the data can't answer the question, say so instead of guessing.
 
+If a tool returns an error, read its message and change the call; don't send a call that
+already failed again. Dates are plain YYYY-MM-DD, with no extra quote marks. If a result
+says it was too long and was truncated, ask for less at a time (fewer ids, fields or dates)
+rather than guessing what was cut.
+
 {answer_format}"""
+
+# Tool results longer than this are cut before the agent sees them. Inspect's default is
+# 16 KB, which hid two thirds of the S&P 500 member list in the pilot (review/capped_runs_*.md);
+# 64 KB fits every result seen there.
+MAX_TOOL_OUTPUT = 64 * 1024
 
 
 def load_samples(ids=None):
@@ -53,9 +64,11 @@ def load_samples(ids=None):
 def orchid_agent():
     async def solve(state: TaskState, generate: Generate) -> TaskState:
         meta = state.metadata
+        # an ad-hoc query (harness/try_query.py) brings its own answer instructions
+        fmt = meta.get("answer_format") or answer_format(state.sample_id)
         agent = react(
-            prompt=SYSTEM.format(as_of=meta["as_of"], answer_format=answer_format(state.sample_id)),
-            tools=task_tools(meta["as_of"], meta["inputs"]),
+            prompt=SYSTEM.format(as_of=meta["as_of"], answer_format=fmt),
+            tools=task_tools(meta["as_of"], meta.get("inputs", [])),
         )
         return await as_solver(agent)(state, generate)
 
@@ -74,7 +87,10 @@ def orchid_grader():
 
 
 @task
-def orchid_pilot(ids: str | None = None, message_limit: int = 60):
-    wanted = set(ids.split(",")) if ids else None
+def orchid_pilot(ids: str | list[str] | None = None, message_limit: int = 60,
+                 max_tool_output: int = MAX_TOOL_OUTPUT):
+    # `inspect eval -T ids=a,b` passes a list; Python callers may pass "a,b"
+    wanted = set(ids.split(",") if isinstance(ids, str) else ids) if ids else None
     return Task(dataset=MemoryDataset(load_samples(wanted), name="orchid-pilot"),
-                solver=orchid_agent(), scorer=orchid_grader(), message_limit=message_limit)
+                solver=orchid_agent(), scorer=orchid_grader(), message_limit=message_limit,
+                config=GenerateConfig(max_tool_output=max_tool_output))
