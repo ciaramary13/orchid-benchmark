@@ -55,6 +55,8 @@ def get_fundamentals(id: str | list[str], items: list[str], fiscal_years: list[i
     fiscal_years: the company's own fiscal years, e.g. [2023, 2024];
     fiscal_quarters: [1, 2, 3, 4] by default.
     as_of: 'YYYY-MM-DD'; periods not yet reported on that date are refused.
+    A long list of ids may come back in parts: call again with `not_returned_ids`
+    if it is present.
     """
     return _call(tools.get_fundamentals, id, items, fiscal_years, as_of, period, fiscal_quarters)
 
@@ -70,6 +72,9 @@ def get_prices(id: str | list[str] | None = None, start_date: str | None = None,
     shares_outstanding (default all). Returns are decimals; market cap is USD
     thousands; prices are not split-adjusted. A missing return means the stock
     did not trade, never 0%. Dates: 'YYYY-MM-DD'; nothing after as_of is returned.
+    Without start_date you get the latest observation on or before end_date
+    (default as_of). A long list of ids may come back in parts: call again with
+    `not_returned_ids` if it is present.
     """
     return _call(markets.get_prices, id, start_date, end_date, as_of, frequency, fields, permno)
 
@@ -78,6 +83,8 @@ def get_prices(id: str | list[str] | None = None, start_date: str | None = None,
 def get_index_members(as_of: str, date: str | None = None, id: str | None = None) -> dict:
     """S&P 500 constituents on a date (default as_of), including companies later removed.
 
+    Returned as a table: `columns` names the fields, and each entry of `members`
+    is one row in that order (id, ticker, name, permno, date added).
     With id (from search_company): that company's membership history up to as_of
     and whether it was a member on `date`.
     """

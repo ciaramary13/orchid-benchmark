@@ -10,6 +10,7 @@ No tool reads files directly; everything goes through data.py.
 
 from __future__ import annotations
 
+import json
 import re
 from functools import lru_cache
 
@@ -26,7 +27,13 @@ _SUFFIXES = {"CORP", "CORPORATION", "INC", "INCORPORATED", "CO", "COMPANY",
 
 # --- Shared helpers ----------------------------------------------------------
 
+def _unquote(value):
+    """Strip stray quotes an agent wraps around a date ('"2020-01-31"' -> '2020-01-31')."""
+    return value.strip().strip("\"'").strip() if isinstance(value, str) else value
+
+
 def _parse_as_of(as_of: str) -> pd.Timestamp:
+    as_of = _unquote(as_of)
     try:
         ts = pd.Timestamp(as_of)
     except (ValueError, TypeError):
@@ -237,7 +244,49 @@ def _many(ids, one, label: str = "ids") -> dict:
             results.append(one(i))
         except ToolError as e:
             errors.append({"id": i, **e.to_dict()})
-    return {"results": results, "errors": errors}
+    return _fit({"results": results, "errors": errors})
+
+
+# Agent harnesses cut long tool results (Inspect shows 16 KB by default; the pilot runs at 64 KB),
+# and a cut result loses ids silently. Batches stay under this size and say what was left out.
+OUTPUT_BUDGET = 56_000   # bytes of JSON
+_SHARED_KEYS = ("as_of", "period", "frequency", "items", "units")
+
+
+def _size(obj) -> int:
+    return len(json.dumps(obj, default=str))
+
+
+def _fit(out: dict) -> dict:
+    """Shrink a batch: list labels and units once (not per company), then, if it is still
+    over OUTPUT_BUDGET, return the first results that fit and name the ids left out."""
+    results = out["results"]
+    shared = {}
+    for k in _SHARED_KEYS:
+        vals = [r.get(k) for r in results]
+        if results and all(k in r for r in results) and all(v == vals[0] for v in vals):
+            shared[k] = vals[0]
+    if shared:
+        results = [{k: v for k, v in r.items() if k not in shared} for r in results]
+        out = {**shared, "results": results, "errors": out["errors"]}
+    if _size(out) <= OUTPUT_BUDGET:
+        return out
+    # reserve room for the worst case: every id listed as not returned, plus the note
+    kept, used = [], _size({**out, "results": [], "not_returned_ids": [r["id"] for r in results],
+                            "note": "x" * 200})
+    for r in results:
+        n = _size(r) + 2
+        if used + n > OUTPUT_BUDGET:
+            break
+        kept.append(r)
+        used += n
+    rest = [r["id"] for r in results[len(kept):]]
+    if not kept:
+        raise BadInputError("One company's result is too large to return; ask for fewer items, "
+                            "fields or dates.")
+    return {**out, "results": kept, "not_returned_ids": rest,
+            "note": (f"Output limit: returned {len(kept)} of {len(results)} companies. Call again "
+                     f"with id = not_returned_ids (same other arguments) for the remaining {len(rest)}.")}
 
 
 def get_fundamentals(id, items: list[str], fiscal_years: list[int], as_of: str,
