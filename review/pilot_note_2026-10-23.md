@@ -39,11 +39,18 @@
 A third reviewer (a friend of James's, not on the team) hand-graded all 60 traces in James's place. Their grades agree with the automatic grader on **59 of 60 (98.3%), Cohen's κ = 0.95**. Hand-graded totals: Claude 26/30, GLM 23/30.
 - **The one disagreement** is GLM's correct WTI answer with no JSON block: the human passed it, the grader failed it on format.
 - **Their failure tags:** 10 of 11 fails are `gave_up_or_looped` (the message limit); 1 is `wrong_period` (`er-analyst-0009`, since reworded).
-- **Caveats:** this is one human vs the grader, and the sheet showed the automatic grade while they graded. The guide's check is both students grading about 100 traces independently: tune on half, report κ on the other half. Ciara's own grades are still to come.
+- **Caveats:** this reviewer could see the automatic grade while grading.
+
+## Hand grades (Ciara, blind, 30 Oct)
+Ciara graded all 60 traces **blind**: the models shown as A/B, with no automatic grade and no other reviewer's grades visible.
+- **Agreement with the automatic grader: 59 of 60, Cohen's κ = 0.95.** With the third reviewer: 60 of 60.
+- **Her totals:** Claude 26/30, GLM 23/30.
+- **The only disagreement is the same one:** GLM's correct WTI answer without a JSON block, which both humans passed.
+- **Still to come:** James grades a sample of at least 30 of the same traces (B2), to measure agreement between the two students before testing the LLM judges.
 
 ## What we'll change (to agree with Orchid)
 - Let the FX and futures tools take a list, and/or add a Python tool, and raise the message limit for screens. Then re-run the four many-item tasks.
 - Decide whether tools should accept quoted dates or keep the strict error as realistic friction.
 - Decide whether a correct answer without the JSON block passes (the one human/grader disagreement).
-- Both students hand-grade the traces; then choose and validate the LLM judge (Cohen's κ).
+- Finish the student-vs-student agreement check (B2), then test the LLM judges on these 60 traces against the hand grades (Cohen's κ) before scaling up.
 - Next run: 3 epochs per task and more models (guide: ≥ 5 models, ≥ 3 runs).

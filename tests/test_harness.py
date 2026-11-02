@@ -48,3 +48,20 @@ def test_carry_task_accepts_rub_excluded():
     body = {"can_answer": True, "values": {"top3_currencies": ["TRY", "MXN", "HUF"], "top_carry_pct": 36.07},
             "explanation": "RUB excluded: sanctions"}
     assert grade("hf-pm-0007", "```json\n" + json.dumps(body) + "\n```")["passed"]
+
+
+def test_task_subset_from_cli_list_or_string():
+    from harness.pilot import orchid_pilot
+    assert len(orchid_pilot(ids=["hf-pm-0002", "er-analyst-0001"]).dataset) == 2   # `inspect eval -T ids=a,b`
+    assert len(orchid_pilot(ids="hf-pm-0002,er-analyst-0001").dataset) == 2
+    assert len(orchid_pilot().dataset) == len(TASK_IDS)
+
+
+def test_capped_run_causes():
+    from harness.classify_capped import causes
+    base = {"truncated": 0, "errors": 0, "repeated_calls": 0, "distinct_calls": 5}
+    assert causes({**base, "truncated": 2, "distinct_calls": 60}) == [
+        "lost or invisible results (truncated)", "too many calls needed (one item per call)"]
+    assert causes({**base, "errors": 29, "repeated_calls": 24}) == [
+        "tool errors and retries", "repeated identical calls"]
+    assert causes(base) == ["wandering with no stop"]
