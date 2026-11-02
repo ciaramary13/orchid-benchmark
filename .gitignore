@@ -13,3 +13,5 @@ __MACOSX/
 # Inspect run logs (traces)
 logs/*
 !logs/pilot/
+!logs/broken_error/
+!logs/broken_empty/
