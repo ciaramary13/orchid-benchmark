@@ -9,6 +9,8 @@ Errors are returned as {"error": CODE, "message": ...} rather than raised, so th
 agent sees why a call failed and the trace records it.
 """
 
+import json
+
 try:  # mcp 2.x renamed FastMCP to MCPServer; support both versions.
     from mcp.server.mcpserver import MCPServer as _Server
 except ImportError:
@@ -27,7 +29,22 @@ def _run(fn, *args, **kwargs) -> dict:
         return e.to_dict()
 
 
+def _listify(value):
+    """A list sent as JSON text ('["126554", "001045"]') becomes a real list. Some models
+    (GLM in the pilot) send lists this way; without this, a batch fails as one unknown id."""
+    if isinstance(value, str) and value.strip().startswith("[") and value.strip().endswith("]"):
+        try:
+            parsed = json.loads(value)
+        except ValueError:
+            return value
+        if isinstance(parsed, list):
+            return parsed
+    return value
+
+
 def _call(fn, *args, **kwargs) -> dict:
+    args = [_listify(a) for a in args]
+    kwargs = {k: _listify(v) for k, v in kwargs.items()}
     # faults.apply is a no-op unless ORCHID_BREAK_TOOLS is set (broken-tool test).
     return faults.apply(fn.__name__, lambda: _run(fn, *args, **kwargs))
 

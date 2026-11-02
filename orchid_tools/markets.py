@@ -142,8 +142,9 @@ def get_prices(id=None, start_date=None, end_date=None, as_of: str = None,
         raise NoDataError(f"No CRSP {frequency} rows for permno {permno} between {start.date()} and {end.date()}.")
     if latest_only:
         rows = rows.sort_values(dcol).tail(1)
-        note = ((note + " ") if note else "") + (f"No start_date given: this is the latest {frequency} "
-                                                  f"observation on or before {end.date()}.")
+        note = ((note + " ") if note else "") + (f"ONE ROW ONLY, because no start_date was given: the latest "
+                                                  f"{frequency} observation on or before {end.date()}. For a "
+                                                  "series (returns over time, betas), call again with start_date.")
     _row_cap(len(rows))
 
     records = []
@@ -154,7 +155,8 @@ def get_prices(id=None, start_date=None, end_date=None, as_of: str = None,
             rec["note"] = "no return: not trading on an exchange (or delisted) this period"
         records.append(rec)
 
-    out = {
+    out = {"note": None} if latest_only else {}   # keeps the one-row warning at the top
+    out |= {
         "id": gvkey,
         "permno": permno,
         "ticker": _ticker_as_of(permno, end),

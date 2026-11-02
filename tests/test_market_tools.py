@@ -269,3 +269,16 @@ def test_get_prices_without_dates_returns_latest():
 def test_get_prices_accepts_quoted_dates():
     a = get_prices("001690", '"2020-01-01"', "'2020-03-31'", as_of='"2020-06-30"', fields=["price"])
     assert len(a["data"]) == 3
+
+
+def test_server_accepts_lists_sent_as_json_text():
+    from orchid_tools import server
+    as_text = server.get_fundamentals('["012141", "001690"]', '["sale"]', "[2024]", "2024-12-31")
+    as_list = server.get_fundamentals(["012141", "001690"], ["sale"], [2024], "2024-12-31")
+    assert "error" not in as_text and as_text == as_list
+    assert server.search_company("[not a list", "2024-12-31")["error"] == "NO_DATA"   # left alone
+
+
+def test_one_row_note_comes_first():
+    out = get_prices("001690", as_of="2023-01-03", fields=["price"])
+    assert list(out)[0] == "note" and out["note"].startswith("ONE ROW ONLY")
