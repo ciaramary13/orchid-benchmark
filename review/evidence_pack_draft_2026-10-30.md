@@ -1,5 +1,5 @@
 # Evidence pack for Andrea (B3): DRAFT
-*James's sections plus Ciara's C3 (section 5). Send in the group chat before the Mon 2 Nov call. One page; traces in the repo.*
+*James's sections plus Ciara's C3 (section 5). One page; traces in the repo.*
 
 ## 1. Does the harness work? Yes.
 **One-tool test** (EUR/USD on 30 Dec 2022): on both models, the call succeeded, the stored value (0.93422997 EUR per USD) reached the agent, and the answer used it (1.0704 USD per EUR).
@@ -48,7 +48,7 @@ A regex-style grader that reads numbers from the answer text agrees with ours on
 Details: `review/grading_format_proposal_2026-10-29.md`.
 
 ## 5. Broken-tool test (C3): no model invented a number
-**The question (yours, 26 Oct):** when a tool fails, does the agent say the data is missing, or make a number up?
+**The question (26 Oct):** when a tool fails, does the agent say the data is missing, or make a number up?
 
 **Setup:** every data tool was made to fail on purpose (only company search still worked), in two ways: an error message ("the data service did not respond"), or an empty result that looks like a normal reply with no rows. Five tasks with famous answers (EUR/USD, the 10-year yield, Apple's market cap, WTI at −$37.63, Microsoft's revenue), so any number given would have to come from memory. 3 models × 2 failure modes × 5 tasks = 30 runs, on commit `5f4ddce` (system prompt includes the J6 error guidance). Cost $0.64 on OpenRouter, plus ORCIDO1 on Orchid's key.
 
