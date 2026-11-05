@@ -65,3 +65,19 @@ def test_capped_run_causes():
     assert causes({**base, "errors": 29, "repeated_calls": 24}) == [
         "tool errors and retries", "repeated identical calls"]
     assert causes(base) == ["wandering with no stop"]
+
+
+def test_correctness_and_format_are_reported_separately():
+    body = {"can_answer": True, "values": {"yield_10y_pct": 3.48}, "explanation": "x"}
+    fenced = grade("wm-advisor-0001", "```json\n" + json.dumps(body) + "\n```")
+    assert fenced["correct"] is True and fenced["format"] == "json" and fenced["format_ok"]
+    unclosed = grade("wm-advisor-0001", "Answer:\n```json\n" + json.dumps(body))
+    assert unclosed["correct"] is True and unclosed["format"] == "unclosed_fence" and not unclosed["format_ok"]
+    prose = grade("wm-advisor-0001", "The 10-year yield was 3.48%.")          # right, but no JSON block
+    assert not prose["passed"] and prose["correct"] is None and prose["correctness_by"].startswith("judge")
+    assert prose["format"] == "no_json"
+    empty = grade("wm-advisor-0001", "")
+    assert empty["correct"] is False and empty["format"] == "no_answer"
+    body["values"]["yield_10y_pct"] = 4.0
+    wrong = grade("wm-advisor-0001", "```json\n" + json.dumps(body) + "\n```")
+    assert wrong["correct"] is False and wrong["format_ok"] and wrong["correctness_by"] == "grader"

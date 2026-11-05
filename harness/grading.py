@@ -3,6 +3,11 @@
 Grades a single parsed answer (the last ```json block), so listing many candidate numbers
 can't pass. A task passes when `can_answer` is right and every field is within tolerance.
 What only a judge can check (premise named, rubric points) is returned as `judge_pending`.
+
+Correctness and format are also reported separately (agreed with Orchid, 2 Nov): `format` says
+whether the answer had its JSON block, and `correct` is the grader's verdict when it did. With no
+JSON block, `correct` is None and `correctness_by` sends the answer to a judge, so a right answer
+in prose counts as a format failure, not as wrong.
 """
 
 import json
@@ -43,6 +48,21 @@ def parse_answer(text):
     except json.JSONDecodeError:
         return None
     return obj if isinstance(obj, dict) else None
+
+
+def format_status(text):
+    """'json' (a fenced block that parses), 'unclosed_fence' (the {"can_answer": ...} object
+    without its closing fence, or unfenced), 'no_json', or 'no_answer' (empty text)."""
+    text = text or ""
+    if not text.strip():
+        return "no_answer"
+    for candidate in JSON_BLOCK.findall(text):
+        try:
+            if isinstance(json.loads(candidate), dict):
+                return "json"
+        except json.JSONDecodeError:
+            pass
+    return "unclosed_fence" if parse_answer(text) is not None else "no_json"
 
 
 def gold_value(gold, path):
@@ -118,7 +138,20 @@ def check_field(spec, answer, gold):
 
 
 def grade(task_id, text):
-    """Grade a final answer text. Returns a dict with `passed` and per-field detail."""
+    """Grade a final answer text. Returns a dict with `passed`, per-field detail, and
+    correctness and format reported separately (`correct`, `format`, `correctness_by`)."""
+    out = _grade(task_id, text)
+    out["format"] = format_status(text)
+    out["format_ok"] = out["format"] == "json"
+    no_block = out["format"] == "no_json"
+    out["correct"] = None if no_block else out["passed"]
+    out["correctness_by"] = "judge (no JSON block)" if no_block else "grader"
+    if out["format"] == "no_answer":
+        out["reason"] = "no answer"
+    return out
+
+
+def _grade(task_id, text):
     task, spec = load_task(task_id), SPECS[task_id]
     decline = spec.get("decline", False)
     out = {"task_id": task_id, "passed": False, "fields": {}, "judge_pending": spec.get("judge")}

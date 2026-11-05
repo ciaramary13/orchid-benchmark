@@ -3,7 +3,9 @@
     python -m harness.report logs/pilot
 
 Grades every trace with the current grader (the grade at run time is kept beside it).
-Prints accuracy per model and per category, and writes review/hand_grades_<date>.csv: one row
+Prints accuracy per model and per category, then correctness and format separately (agreed
+with Orchid, 2 Nov). Writes review/hand_grades_<date>.csv, unless it already exists (it may
+hold hand grades): one row
 per model x task with the automatic grade, what is left for a judge, the answer and the tool
 calls, plus empty columns for each student's hand grade and the first failure tag (the guide's
 list: wrong tool or arguments, wrong period, unit or scale error, look-ahead, arithmetic,
@@ -48,6 +50,9 @@ def rows_for(log):
             "category": s.metadata.get("category"),
             "auto_grade": "pass" if result["passed"] else "fail",
             "auto_reason": result.get("reason") or "",
+            # a run cut off at the message limit has no final answer for a judge to check
+            "correct": "no" if s.limit else {True: "yes", False: "no", None: "judge"}[result["correct"]],
+            "format": result["format"],
             "auto_grade_at_run": {"C": "pass", "I": "fail"}.get(score.value, "error") if score else "error",
             "stopped_by": s.limit.reason if s.limit else "",
             "judge_pending": result.get("judge_pending") or "",
@@ -73,8 +78,21 @@ def main(log_dir):
     for key in sorted(by):
         p, n = by[key]
         print(f"{key:55s} {p:2d}/{n:2d}")
+    print("\nCorrectness and format, separately:")
+    for model in sorted({r["model"] for r in rows}):
+        mine = [r for r in rows if r["model"] == model]
+        done = [r for r in mine if not r["stopped_by"]]
+        count = lambda rs, col, val: sum(r[col] == val for r in rs)
+        print(f"{model:40s} correct {count(mine, 'correct', 'yes'):2d}/{len(mine)}, "
+              f"wrong {count(mine, 'correct', 'no'):2d}, judge needed (no JSON) "
+              f"{count(mine, 'correct', 'judge'):2d} | finished {len(done):2d}: format ok "
+              f"{count(done, 'format', 'json'):2d}, unclosed fence {count(done, 'format', 'unclosed_fence'):2d}, "
+              f"no JSON {count(done, 'format', 'no_json'):2d}")
     date = max(Path(log.location).name[:10] for log in logs.values())
     out = REPO / "review" / f"hand_grades_{date}.csv"
+    if out.exists():
+        print(f"{out.relative_to(REPO)} already exists (it may hold hand grades); not overwritten.")
+        return
     with open(out, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
