@@ -282,3 +282,55 @@ def test_server_accepts_lists_sent_as_json_text():
 def test_one_row_note_comes_first():
     out = get_prices("001690", as_of="2023-01-03", fields=["price"])
     assert list(out)[0] == "note" and out["note"].startswith("ONE ROW ONLY")
+
+
+# --- list inputs for FX and futures (agreed with Andrea, 2 Nov) ------------------
+
+def test_fx_list_of_currencies_in_one_call():
+    out = get_fx_rate(["EUR", "JPY", "BRL"], "2023-12-29", "2023-12-29", "2024-01-02", "3m_forward")
+    assert out["rate_type"] == "3m_forward" and [r["currency"] for r in out["results"]] == ["EUR", "JPY"]
+    assert out["results"][0]["unit"] == "EUR per 1 USD"           # units stay per currency
+    assert out["errors"][0]["currency"] == "BRL" and out["errors"][0]["error"] == "UNKNOWN_ID"
+    one = get_fx_rate("EUR", "2023-12-29", "2023-12-29", "2024-01-02", "3m_forward")
+    assert out["results"][0]["data"] == one["data"]
+
+
+def test_fx_list_pages_instead_of_cutting():
+    out = get_fx_rate(["EUR", "JPY", "GBP", "CHF", "CAD", "AUD", "NZD", "SEK", "NOK", "MXN"],
+                      "2022-01-01", "2023-12-31", "2024-01-02")
+    assert out["not_returned_ids"] and "currency = not_returned_ids" in out["note"]
+    assert len(out["results"]) + len(out["not_returned_ids"]) == 10
+    assert len(json.dumps(out)) <= 56_000
+
+
+def test_futures_list_of_symbols_lists_each_series_contracts():
+    out = get_futures_prices("2023-01-03", ["CL", "GC"], None, "2022-12-01", "2022-12-31")
+    assert [r["symbol"] for r in out["results"]] == ["CL", "GC"] and out["window"] == ["2022-12-01", "2022-12-31"]
+    assert all(r["contracts"] for r in out["results"])
+    with pytest.raises(BadInputError):
+        get_futures_prices("2023-01-03", ["CL", "GC"], "2022-05")
+
+
+def test_futures_list_of_contracts_with_own_windows_and_no_symbol():
+    out = get_futures_prices("2020-04-21", None, [
+        {"contract": "NCL0520", "start_date": "2020-04-20", "end_date": "2020-04-20"},
+        "NCL0620", "NOPE0101"], "2020-04-16", "2020-04-20")
+    wti, june = out["results"]
+    assert wti["columns"] == ["date", "settlement", "volume", "open_interest"]
+    assert wti["rows"] == [["2020-04-20", pytest.approx(-37.63, abs=0.01), wti["rows"][0][2], wti["rows"][0][3]]]
+    assert [r[0] for r in june["rows"]] == ["2020-04-16", "2020-04-17", "2020-04-20"]   # the call's window
+    assert out["errors"][0]["contract"] == "NOPE0101" and "_request" not in wti
+
+
+def test_server_futures_contract_list_sent_as_json_text():
+    from orchid_tools import server
+    as_text = server.get_futures_prices("2020-04-21", "CL", '["MAY2020", "JUN2020"]', "2020-04-20", "2020-04-20")
+    assert "error" not in as_text and len(as_text["results"]) == 2 and as_text["symbol"] == "CL"
+
+
+def test_futures_contract_list_pages_under_budget_and_returns_requests():
+    items = [{"contract": c["contract"], "start_date": "2021-06-01", "end_date": "2022-12-31"}
+             for c in get_futures_prices("2023-01-03", "CL", None, "2022-01-01", "2022-12-31")["contracts"][:40]]
+    out = get_futures_prices("2023-01-03", None, items)
+    assert out["not_returned_ids"] and len(json.dumps(out)) <= 56_000
+    assert out["not_returned_ids"][0] == items[len(out["results"])]    # windows kept for the next call

@@ -48,8 +48,8 @@ checksum; anyone with WRDS access reruns the notebooks and checks their files ma
 | `get_factors` | Fama-French 3 factors + momentum (percent) | Stops at as_of and 31 Dec 2025 |
 | `get_estimates` | I/B/E/S EPS consensus + actuals, unadjusted or adjusted | Latest monthly consensus; actuals from announcement |
 | `get_yield_curve` | FRED Treasury curve + TB3MS (percent) | Nothing after as_of |
-| `get_fx_rate` | Datastream spot, 1M and 3M forwards | Nothing after as_of |
-| `get_futures_prices` | Datastream commodity + bond futures (34 series) | Nothing after as_of |
+| `get_fx_rate` | Datastream spot, 1M and 3M forwards; one currency or a list | Nothing after as_of |
+| `get_futures_prices` | Datastream commodity + bond futures (34 series); lists of series or contracts, each contract with its own window | Nothing after as_of |
 | `search_fund`, `get_fund_data` | CRSP mutual funds: returns, NAV, TNA, fees, style, top holdings | Fees 70 days after fiscal year-end; holdings 60 days after report |
 
 Code: `tools.py` (company, fundamentals), `markets.py` (prices, index, factors, estimates),

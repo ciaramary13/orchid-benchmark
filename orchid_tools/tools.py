@@ -233,18 +233,25 @@ def search_company(query: str, as_of: str, limit: int = 5) -> dict:
 MAX_IDS = 600   # enough for a whole S&P 500 screen in one call
 
 
-def _many(ids, one, label: str = "ids") -> dict:
+def _many(ids, one, label: str = "ids", key: str = "id", noun: str = "companies",
+          shared=None) -> dict:
     """Run one(id) for each id; collect results and per-id errors (a screen
-    over 500 companies shouldn't fail because one has no data)."""
+    over 500 companies shouldn't fail because one has no data). key names the
+    argument the ids go in (and the field that identifies each result)."""
     if not ids or len(ids) > MAX_IDS:
         raise BadInputError(f"{label} must be a list of 1 to {MAX_IDS} ids.")
-    results, errors = [], []
-    for i in dict.fromkeys(str(x) for x in ids):
+    results, errors, seen = [], [], set()
+    for x in ids:
+        i = x if isinstance(x, dict) else str(x)   # a dict item carries its own arguments
+        k = json.dumps(i, sort_keys=True, default=str)
+        if k in seen:
+            continue
+        seen.add(k)
         try:
             results.append(one(i))
         except ToolError as e:
-            errors.append({"id": i, **e.to_dict()})
-    return _fit({"results": results, "errors": errors})
+            errors.append({key: i, **e.to_dict()})
+    return _fit({"results": results, "errors": errors}, key, noun, shared or _SHARED_KEYS)
 
 
 # Agent harnesses cut long tool results (Inspect shows 16 KB by default; the pilot runs at 64 KB),
@@ -257,12 +264,17 @@ def _size(obj) -> int:
     return len(json.dumps(obj, default=str))
 
 
-def _fit(out: dict) -> dict:
+def _public(r: dict) -> dict:
+    """Drop the private _request field (the item as asked for, used for not_returned_ids)."""
+    return {k: v for k, v in r.items() if k != "_request"}
+
+
+def _fit(out: dict, key: str = "id", noun: str = "companies", shared_keys=_SHARED_KEYS) -> dict:
     """Shrink a batch: list labels and units once (not per company), then, if it is still
     over OUTPUT_BUDGET, return the first results that fit and name the ids left out."""
     results = out["results"]
     shared = {}
-    for k in _SHARED_KEYS:
+    for k in shared_keys:
         vals = [r.get(k) for r in results]
         if results and all(k in r for r in results) and all(v == vals[0] for v in vals):
             shared[k] = vals[0]
@@ -270,9 +282,9 @@ def _fit(out: dict) -> dict:
         results = [{k: v for k, v in r.items() if k not in shared} for r in results]
         out = {**shared, "results": results, "errors": out["errors"]}
     if _size(out) <= OUTPUT_BUDGET:
-        return out
+        return {**out, "results": [_public(r) for r in results]}
     # reserve room for the worst case: every id listed as not returned, plus the note
-    kept, used = [], _size({**out, "results": [], "not_returned_ids": [r["id"] for r in results],
+    kept, used = [], _size({**out, "results": [], "not_returned_ids": [r.get("_request", r[key]) for r in results],
                             "note": "x" * 200})
     for r in results:
         n = _size(r) + 2
@@ -280,13 +292,15 @@ def _fit(out: dict) -> dict:
             break
         kept.append(r)
         used += n
-    rest = [r["id"] for r in results[len(kept):]]
+    rest = [r.get("_request", r[key]) for r in results[len(kept):]]
+    kept = [_public(r) for r in kept]
     if not kept:
-        raise BadInputError("One company's result is too large to return; ask for fewer items, "
+        raise BadInputError("One result is too large to return; ask for fewer items, "
                             "fields or dates.")
+    earlier = f"{out['note']} " if out.get("note") else ""
     return {**out, "results": kept, "not_returned_ids": rest,
-            "note": (f"Output limit: returned {len(kept)} of {len(results)} companies. Call again "
-                     f"with id = not_returned_ids (same other arguments) for the remaining {len(rest)}.")}
+            "note": earlier + (f"Output limit: returned {len(kept)} of {len(results)} {noun}. Call again "
+                     f"with {key} = not_returned_ids (same other arguments) for the remaining {len(rest)}.")}
 
 
 def get_fundamentals(id, items: list[str], fiscal_years: list[int], as_of: str,

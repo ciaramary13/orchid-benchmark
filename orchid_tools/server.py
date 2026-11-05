@@ -143,22 +143,33 @@ def get_yield_curve(start_date: str, end_date: str, as_of: str, maturities: list
 
 
 @mcp.tool()
-def get_fx_rate(currency: str, start_date: str, end_date: str, as_of: str, rate_type: str = "spot") -> dict:
+def get_fx_rate(currency: str | list[str], start_date: str, end_date: str, as_of: str,
+                rate_type: str = "spot") -> dict:
     """Daily FX mid rates vs the US dollar, always as units of `currency` per 1 USD.
 
-    currency: ISO code, e.g. 'EUR', 'JPY'. rate_type: 'spot', '1m_forward' or '3m_forward'.
+    currency: ISO code, e.g. 'EUR', or a list like ['EUR', 'JPY', 'MXN'] to get
+    many currencies in one call (results per currency; any without that rate
+    type are listed under errors). rate_type: 'spot', '1m_forward' or '3m_forward'.
     """
     return _call(macro.get_fx_rate, currency, start_date, end_date, as_of, rate_type)
 
 
 @mcp.tool()
-def get_futures_prices(as_of: str, symbol: str | None = None, contract: str | None = None,
+def get_futures_prices(as_of: str, symbol: str | list[str] | None = None,
+                       contract: str | list[str | dict] | None = None,
                        start_date: str | None = None, end_date: str | None = None) -> dict:
     """Commodity and government bond futures: series list, contract list, or daily settlements.
 
     No symbol: the 34 series with quote units and contract sizes. symbol (e.g.
     'CL', 'GC'): contracts trading in the window with last trade dates. symbol +
     contract ('2020-05', 'MAY2020'): daily settlement, volume, open interest.
+    Lists save calls:
+    - symbol=['CL', 'GC', ...] with no contract lists each series' contracts at once;
+    - contract=['NCL0222', 'NGC0222', ...] (Datastream codes from a contract list; no
+      symbol needed, series can be mixed) returns each contract's settlements as a
+      table (columns once, one row per day);
+    - a contract item can carry its own window: {"contract": "NCL0222",
+      "start_date": "2021-12-31", "end_date": "2022-01-13"}.
     Prices are in each contract's quote unit (check `quote_unit`).
     """
     return _call(macro.get_futures_prices, as_of, symbol, contract, start_date, end_date)

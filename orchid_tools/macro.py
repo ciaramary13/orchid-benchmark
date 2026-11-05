@@ -9,13 +9,14 @@ contract's own quote unit.
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 
 import pandas as pd
 
 from . import data
 from .errors import BadInputError, NoDataError, UnknownIdError
 from .markets import _row_cap, window
-from .tools import _clean, _parse_as_of
+from .tools import _clean, _many, _parse_as_of
 
 
 # --- get_yield_curve ---------------------------------------------------------
@@ -62,16 +63,24 @@ def get_yield_curve(start_date, end_date, as_of: str, maturities: list[str] | No
 _RATE_TYPES = {"spot": "SPOT", "1m_forward": "1MFD", "3m_forward": "3MFD"}
 
 
-def get_fx_rate(currency: str, start_date, end_date, as_of: str, rate_type: str = "spot") -> dict:
+_FX_SHARED = ("as_of", "rate_type", "source", "note")
+
+
+def get_fx_rate(currency, start_date, end_date, as_of: str, rate_type: str = "spot") -> dict:
     """Daily FX mid rates against the US dollar (Datastream).
 
     Every rate is quoted as UNITS OF `currency` PER 1 USD, for every currency,
     including EUR, GBP, AUD and NZD (which markets usually quote the other way).
-    rate_type: 'spot', '1m_forward' or '3m_forward'.
+    rate_type: 'spot', '1m_forward' or '3m_forward'. currency: one ISO code, or
+    a list of codes for several currencies in one call; a currency without that
+    rate is listed under errors rather than failing the call.
     """
     start, end, as_of_ts, note = window(start_date, end_date, as_of)
     if rate_type not in _RATE_TYPES:
         raise BadInputError(f"rate_type must be one of {list(_RATE_TYPES)}.")
+    if isinstance(currency, list):
+        return _many(currency, lambda c: get_fx_rate(c, start_date, end_date, as_of, rate_type),
+                     label="currency", key="currency", noun="currencies", shared=_FX_SHARED)
     if not isinstance(currency, str) or not currency.strip():
         raise BadInputError("currency must be an ISO code like 'EUR'.")
     ccy = currency.strip().upper()
@@ -134,9 +143,52 @@ def _contract_month(contract: str) -> tuple[int, int] | None:
     return None
 
 
-def get_futures_prices(as_of: str, symbol: str | None = None, contract: str | None = None,
-                       start_date=None, end_date=None) -> dict:
-    """Commodity and government bond futures (Datastream): one series, one contract.
+@lru_cache(maxsize=1)
+def _by_series() -> dict:
+    """Futures rows per series root, so a list of many contracts doesn't rescan 4.6m rows each time."""
+    return {root: g for root, g in data.futures().groupby("root", sort=False)}
+
+
+@lru_cache(maxsize=1)
+def _root_of_code() -> dict:
+    fu = data.futures()
+    return dict(zip(fu["dsmnem"], fu["root"]))
+
+
+def _symbol_for_code(contract: str) -> str:
+    """A Datastream contract code ('NCL0222') names its series, so no symbol is needed."""
+    root = _root_of_code().get(str(contract).strip().upper())
+    if root is None:
+        raise BadInputError(f"Without a symbol, contract must be a Datastream code like 'NCL0222' "
+                            f"(from a contract list), got {contract!r}.")
+    return root
+
+
+def _contract_in_batch(as_of, symbol, item, start_date, end_date) -> dict:
+    """One item of a contract list: a code or month, or {"contract", "start_date", "end_date"}
+    with its own window. Settlements come back as a table (columns once, one row per day)."""
+    if isinstance(item, dict):
+        if "contract" not in item:
+            raise BadInputError("Each contract object needs a 'contract' key, e.g. "
+                                "{'contract': 'NCL0222', 'start_date': '2021-12-31', 'end_date': '2022-01-13'}.")
+        out = get_futures_prices(as_of, symbol, item["contract"], item.get("start_date", start_date),
+                                 item.get("end_date", end_date))
+    else:
+        out = get_futures_prices(as_of, symbol, item, start_date, end_date)
+    rows = out.pop("data")
+    out["columns"] = ["date", "settlement", "volume", "open_interest"]
+    out["rows"] = [[r["date"], r["settlement"], r["volume"], r["open_interest"]] for r in rows]
+    out["_request"] = item
+    return out
+
+
+_SERIES_SHARED = ("as_of", "window", "note")
+_CONTRACT_SHARED = ("symbol", "name", "as_of", "currency", "quote_unit", "contract_size",
+                    "contract_size_unit", "note")
+
+
+def get_futures_prices(as_of: str, symbol=None, contract=None, start_date=None, end_date=None) -> dict:
+    """Commodity and government bond futures (Datastream).
 
     No symbol: lists the 34 series (exchange ticker, quote unit, contract size).
     symbol only: lists that series' contracts that traded between start_date and
@@ -146,8 +198,25 @@ def get_futures_prices(as_of: str, symbol: str | None = None, contract: str | No
     'NCL0520'. Prices are in the contract's own quote unit (see `quote_unit`):
     some are US cents, bond futures are percent of face value, and the Australian
     bond future is quoted as 100 minus its yield.
+    Lists: symbol can be a list (with no contract) to list several series'
+    contracts in one call. contract can be a list to get several contracts'
+    settlements in one call, as a table per contract; with Datastream codes no
+    symbol is needed, so one list can span series. A list item can be an object
+    {"contract", "start_date", "end_date"} with its own window. Items that fail
+    are listed under errors rather than failing the call.
     """
+    if isinstance(symbol, list):
+        if contract is not None:
+            raise BadInputError("With a list of symbols, leave contract out (it lists each series' "
+                                "contracts). For settlements, give one symbol and a list of contracts.")
+        return _many(symbol, lambda x: get_futures_prices(as_of, x, None, start_date, end_date),
+                     label="symbol", key="symbol", noun="series", shared=_SERIES_SHARED)
+    if isinstance(contract, list):
+        return _many(contract, lambda c: _contract_in_batch(as_of, symbol, c, start_date, end_date),
+                     label="contract", key="contract", noun="contracts", shared=_CONTRACT_SHARED)
     as_of_ts = _parse_as_of(as_of)
+    if symbol is None and contract is not None:
+        symbol = _symbol_for_code(contract)
     if symbol is None:
         cat = _series_catalog()
         series = [{"symbol": r["exchtickersymb"], "datastream_root": r["root"], "name": r["contrname"],
@@ -165,8 +234,7 @@ def get_futures_prices(as_of: str, symbol: str | None = None, contract: str | No
     if start_date is None:
         start_date = min(as_of_ts, data.SNAPSHOT_END) - pd.Timedelta(days=30)
     start, end, as_of_ts, note = window(start_date, end_date, as_of)
-    fu = data.futures()
-    fu = fu[fu["root"] == root]
+    fu = _by_series().get(root, data.futures().iloc[:0])
     unit = data.FUTURES_QUOTE_UNITS.get(root, "see exchange specification")
     header = {"symbol": s["exchtickersymb"], "name": s["contrname"], "as_of": str(as_of_ts.date()),
               "currency": s["isocurrcode"], "quote_unit": unit,
