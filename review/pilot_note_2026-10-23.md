@@ -46,7 +46,13 @@ Ciara graded all 60 traces **blind**: the models shown as A/B, with no automatic
 - **Agreement with the automatic grader: 59 of 60, Cohen's κ = 0.95.** With the third reviewer: 60 of 60.
 - **Her totals:** Claude 26/30, GLM 23/30.
 - **The only disagreement is the same one:** GLM's correct WTI answer without a JSON block, which both humans passed.
-- **Still to come:** James grades a sample of at least 30 of the same traces (B2), to measure agreement between the two students before testing the LLM judges.
+- **Next:** James grades a sample of at least 30 of the same traces (B2), to measure agreement between the two students before testing the LLM judges.
+
+## Hand grades (James, blind sample, 3 Nov)
+James graded **30 of the 60 traces blind** (B2): half of each category, in random order, models shown as A/B at random per row, with no automatic or other hand grades visible. Sheet: `review/James_hand_grades.csv`; made and compared with `review/hand_grade_sample.py`.
+- **Agreement with Ciara: 29 of 30, Cohen's κ = 0.89.** Same against the automatic grader: 29 of 30, κ 0.89.
+- **The one disagreement:** `wm-advisor-0004` (Claude), the tax-loss harvesting analysis. James scored it 6/10 on the rubric (fail; the pass mark is 7), because the per-lot losses and the short-/long-term split weren't established and the wash-sale explanation was incomplete. Ciara and the grader passed it. A rubric-scored written answer is exactly where graders differ, so it's a useful test case for the LLM judges (C3).
+- The sample didn't include GLM's WTI answer with no JSON block (the earlier disagreement).
 
 ## What we'll change (to agree with Orchid)
 - Let the FX and futures tools take a list, and/or add a Python tool, and raise the message limit for screens. Then re-run the four many-item tasks.
