@@ -150,9 +150,18 @@ def rubric_score(verdicts, items):
     return sum(pts for cid, pts in rubric if verdicts.get(cid, {}).get("met"))
 
 
-def cases(log_dir):
-    """One case per finished trace: (model, task_id, messages, answer, grade result)."""
-    for model, log in sorted(latest_logs(log_dir).items()):
+def cases(source):
+    """One case per finished trace: (model, task_id, messages, answer, grade result). `source` is
+    a log folder, or a planted-cases file from harness.planted (trace from its log, new answer)."""
+    if str(source).endswith(".json"):
+        from inspect_ai.log import read_eval_log
+        logs = {}
+        for c in json.loads(Path(source).read_text(encoding="utf-8")):
+            log = logs.setdefault(c["log"], read_eval_log(c["log"]))
+            s = next(x for x in log.samples if x.id == c["task_id"])
+            yield c["model"], c["task_id"], s.messages, c["answer"], grade(c["task_id"], c["answer"])
+        return
+    for model, log in sorted(latest_logs(source).items()):
         for s in sorted(log.samples, key=lambda s: s.id):
             if s.limit:            # cut off at the message limit: no final answer to judge
                 continue
@@ -205,7 +214,7 @@ def main(argv=None):
     if a.tasks:
         todo = [c for c in todo if c[1] in set(a.tasks.split(","))]
     todo = todo[:a.limit] if a.limit else todo
-    out = OUT_DIR / f"{a.out or Path(a.log_dir).name}.jsonl"
+    out = OUT_DIR / f"{a.out or Path(a.log_dir).stem}.jsonl"
 
     if a.dry_run:
         chars = 0
@@ -252,7 +261,7 @@ def main(argv=None):
                      " ".join(f"{c}={'Y' if v['met'] else 'N' if v['met'] is False else '?'}"
                               for c, v in verdicts.items()))
                   + (f"  (unreadable: {unread})" if raw is not None and unread else ""))
-    print(f"\nWrote {out.relative_to(REPO)}. Cost this session: ${spent:.2f}")
+    print(f"\nWrote {out}. Cost this session: ${spent:.2f}")
 
 
 if __name__ == "__main__":

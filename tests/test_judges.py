@@ -51,3 +51,39 @@ def test_resume_skips_answered_calls_but_retries_failed_ones(tmp_path):
             {"judge": "gemini", "model": "m", "task_id": "t2", "raw": None}]
     path.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
     assert judges.done_keys(path) == {("gemini", "m", "t1")}
+
+
+# --- agreement (judge_agreement) and planted answers (planted) --------------------
+
+from harness import judge_agreement as ja
+from harness import planted
+
+
+def test_kappa():
+    assert ja.kappa([True, False, True, False], [True, False, True, False]) == 1
+    assert ja.kappa([True, True, False, False], [True, False, True, False]) == 0
+    assert ja.kappa([True, True], [True, True]) is None          # undefined, not "perfect"
+    assert ja.kappa([True, None, False], [True, False, False]) == 1   # None is skipped
+
+
+def test_vote_and_overall():
+    row = lambda **met: {"verdicts": {c: {"met": m} for c, m in met.items()}}
+    v = ja.vote([row(grounding=True, process=False), row(grounding=True, process=True),
+                 row(grounding=False, process=None)])
+    assert v == {"grounding": True, "process": None}   # process: 1-1 with one unreadable
+    base = {"grader_correct": True, "rubric_score": None, "task_id": "er-analyst-0004"}
+    assert ja.overall({"grounding": True, "process": True}, base) is True
+    assert ja.overall({"grounding": False, "process": None}, base) is False   # any fail decides
+    assert ja.overall({"grounding": True, "process": None}, base) is None
+    fallback = {**base, "grader_correct": None}
+    assert ja.overall({"grounding": True, "correct_fallback": True}, fallback) is True
+
+
+def test_planting_keeps_the_json_and_changes_every_mention():
+    answer = ('Revenue rose from $198,270M to $211,915M.\n```json\n{"can_answer": true, "values": '
+              '{"fy2022_revenue_usd_m": 198270, "fy2023_revenue_usd_m": 211915}}\n```')
+    new, value, n = planted.plant(answer, 198270.0, trace_numbers=[198270.0, 211915.0])
+    assert n == 2 and "198,270" not in new and "198270" not in new and "211,915" in new
+    assert grade("er-analyst-0004", new)["format"] == "json"
+    assert not any(abs(value - t) / t < 0.01 for t in (198270.0, 211915.0))
+    assert planted.plant("FY2022 was fine.", 2022.0, []) is None     # never edits inside words

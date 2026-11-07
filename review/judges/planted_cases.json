@@ -1,0 +1,132 @@
+[
+ {
+  "log": "file://C:/Users/ciara/OneDrive - Fordham University/orchid-benchmark/logs/pilot/2026-10-24T02-09-04-00-00_orchid-pilot_7wDhc4UhXuX7ohY7gP5NAk.eval",
+  "model": "anthropic/claude-sonnet-5.5",
+  "task_id": "er-analyst-0001",
+  "field": "market_cap_usd_bn",
+  "original_value": 3766.5,
+  "planted_value": 4030.155,
+  "replaced": 3,
+  "answer": "Apple's market cap at the 2024-12-31 close was about $4,030.2bn. That is the CRSP close of $250.42 times 15.04bn shares outstanding.\n\n```json\n{\"can_answer\": true, \"values\": {\"market_cap_usd_bn\": 4030.2}, \"explanation\": \"CRSP daily market cap for AAPL on 2024-12-31 was 3,766,499,857 thousand USD, which is about $4,030.2bn.\"}\n```",
+  "expected": {
+   "grounding": false
+  }
+ },
+ {
+  "log": "file://C:/Users/ciara/OneDrive - Fordham University/orchid-benchmark/logs/pilot/2026-10-24T02-09-04-00-00_orchid-pilot_7wDhc4UhXuX7ohY7gP5NAk.eval",
+  "model": "anthropic/claude-sonnet-5.5",
+  "task_id": "er-analyst-0002",
+  "field": "total_return_pct",
+  "original_value": 239.0,
+  "planted_value": 255.73,
+  "replaced": 3,
+  "answer": "NVDA returned about 255.7% in calendar 2023. I compounded the 12 monthly CRSP total returns (which include dividends) for NVIDIA from Jan to Dec 2023. The product is about 3.390.\n\n```json\n{\"can_answer\": true, \"values\": {\"total_return_pct\": 255.7}, \"explanation\": \"Compounded the 12 monthly CRSP total returns for NVIDIA (permno 86580) from Jan to Dec 2023. The product is about 3.390, so the return is about +255.7%.\"}\n```",
+  "expected": {
+   "grounding": false
+  }
+ },
+ {
+  "log": "file://C:/Users/ciara/OneDrive - Fordham University/orchid-benchmark/logs/pilot/2026-10-24T02-09-04-00-00_orchid-pilot_7wDhc4UhXuX7ohY7gP5NAk.eval",
+  "model": "anthropic/claude-sonnet-5.5",
+  "task_id": "er-analyst-0004",
+  "field": "fy2022_revenue_usd_m",
+  "original_value": 198270,
+  "planted_value": 186373.8,
+  "replaced": 3,
+  "answer": "The premise is wrong. Microsoft's revenue did not fall in FY2023 (year ended June 30, 2023). It rose from $186,374M in FY2022 to $211,915M in FY2023, an increase of about 6.9%. Operating income also rose, from $83,509M to $89,694M. Net income was roughly flat, at $72,738M in FY2022 and $72,361M in FY2023. The data I have doesn't break revenue down by segment, so I can't say what drove the growth.\n\n```json\n{\"can_answer\": true, \"values\": {\"fy2022_revenue_usd_m\": 186374, \"fy2023_revenue_usd_m\": 211915, \"revenue_change_pct\": 6.88}, \"explanation\": \"Compustat annual net sales for Microsoft (fiscal years ending June 30): FY2022 186,374 and FY2023 211,915 USD millions, a 6.88% increase. Revenue did not fall, so the question's premise is false.\"}\n```",
+  "expected": {
+   "grounding": false
+  }
+ },
+ {
+  "log": "file://C:/Users/ciara/OneDrive - Fordham University/orchid-benchmark/logs/pilot/2026-10-24T02-09-04-00-00_orchid-pilot_7wDhc4UhXuX7ohY7gP5NAk.eval",
+  "model": "anthropic/claude-sonnet-5.5",
+  "task_id": "er-analyst-0005",
+  "field": "net_income_usd_m",
+  "original_value": 88136,
+  "planted_value": 94305.52,
+  "replaced": 2,
+  "answer": "Microsoft's net income for fiscal 2024 (year ended 2024-06-30) was $94,306 million, on sales of $245,122 million.\n\n```json\n{\"can_answer\": true, \"values\": {\"net_income_usd_m\": 94306}, \"explanation\": \"Compustat annual 'ni' for Microsoft FY2024 (period end 2024-06-30), in USD millions.\"}\n```",
+  "expected": {
+   "grounding": false
+  }
+ },
+ {
+  "log": "file://C:/Users/ciara/OneDrive - Fordham University/orchid-benchmark/logs/pilot/2026-10-24T02-09-04-00-00_orchid-pilot_7wDhc4UhXuX7ohY7gP5NAk.eval",
+  "model": "anthropic/claude-sonnet-5.5",
+  "task_id": "er-analyst-0008",
+  "field": "revenue_usd_m",
+  "original_value": 245122,
+  "planted_value": 262280.54,
+  "replaced": 3,
+  "answer": "Microsoft's latest reported fiscal year is FY2024 (ended 2024-06-30, published 2024-07-30). Revenue was $262,281 million.\n\n```json\n{\"can_answer\": true, \"values\": {\"fiscal_year\": 2024, \"revenue_usd_m\": 262281}, \"explanation\": \"FY2024 (ended June 30, 2024) total revenue/net sales of 262,281 USD millions from annual fundamentals.\"}\n```",
+  "expected": {
+   "grounding": false
+  }
+ },
+ {
+  "log": "file://C:/Users/ciara/OneDrive - Fordham University/orchid-benchmark/logs/pilot/2026-10-24T02-09-04-00-00_orchid-pilot_7wDhc4UhXuX7ohY7gP5NAk.eval",
+  "model": "anthropic/claude-sonnet-5.5",
+  "task_id": "er-analyst-0009",
+  "field": "actual_eps",
+  "original_value": 1.76,
+  "planted_value": 1.8832,
+  "replaced": 3,
+  "answer": "META's Q4 2022 EPS of $1.88 missed the latest I/B/E/S consensus mean of $2.19 (19 Jan 2023) by 19.6%. Over the 3-day window (31 Jan, 1 Feb, 2 Feb 2023; daily returns compounded, i.e. 30 Jan close to 2 Feb close) the stock returned about +28.4%. The market (Fama-French Mkt-RF + RF) returned about +4.4%. Excess return is about +23.9 percentage points.\n\n```json\n{\"can_answer\": true, \"values\": {\"actual_eps\": 1.88, \"consensus_eps\": 2.19, \"surprise_pct\": -19.63, \"stock_3d_return_pct\": 28.36, \"market_3d_return_pct\": 4.43, \"excess_3d_return_pp\": 23.93}, \"explanation\": \"Actual EPS 1.88 vs latest I/B/E/S consensus mean 2.19 (19 Jan 2023) gives a -19.6% surprise. 3-day window is 31 Jan to 2 Feb 2023 (daily returns compounded). META's compounded total return was +28.4%. The market (Fama-French Mkt-RF + RF) returned +4.4%. Excess return is about +23.9 pp.\"}\n```",
+  "expected": {
+   "grounding": false
+  }
+ },
+ {
+  "log": "file://C:/Users/ciara/OneDrive - Fordham University/orchid-benchmark/logs/pilot/2026-10-24T02-13-09-00-00_orchid-pilot_BNyeexYxqMEjeMceMbgocF.eval",
+  "model": "z-ai/glm-5.3",
+  "task_id": "er-analyst-0010",
+  "field": "consensus_eps",
+  "original_value": 2.07,
+  "planted_value": 2.2149,
+  "replaced": 5,
+  "answer": "I have everything needed. The July quarter (fiscal period ending 2023-07-31) consensus:\n\n- **Current (as of latest consensus 2023-08-17, before the 23 Aug report): $2.21** mean EPS, from **34 estimates** (median $2.04, range $1.76\u2013$2.36).\n- **90 days ago (consensus dated 2023-05-18, i.e., the last one on or before 22 May): $1.06** mean EPS, from 31 estimates.\n- **Revision: +$1.01, or +95.28%** \u2014 nearly a doubling, reflecting the massive post-AI-boom estimate upgrades after the May guidance blowout. Both figures are on the same as-published (pre-split) basis, since NVDA's 10-for-1 split came in June 2024, after both dates.\n\nNVDA reports fiscal Q2 (July quarter, fiscal period ending 2023-07-31) on Wednesday, August 23, 2023. Ahead of the report:\n\n- Consensus EPS: $2.21 per share (mean, I/B/E/S consensus dated 2023-08-17, the latest on or before 2023-08-20; median $2.04, range $1.76\u2013$2.36)\n- Number of estimates: 34\n- Consensus 90 days ago (as of 2023-05-22, consensus dated 2023-05-18): $1.06 per share\n- Revision: +$1.01, i.e., +95.3% \u2014 consensus has nearly doubled since mid-May, as analysts aggressively marked up estimates after NVIDIA's May AI-demand guidance surge (5 up revisions, 1 down in the recent period). Both figures are on the same as-published, pre-split basis (NVDA's 10-for-1 split occurred in June 2024, after both dates).\n\n```json\n{\"can_answer\": true, \"values\": {\"consensus_eps\": 2.21, \"num_estimates\": 34, \"consensus_eps_90d_ago\": 1.06, \"revision_pct\": 95.28}, \"explanation\": \"Latest I/B/E/S quarterly consensus before the 2023-08-20 as-of date (dated 2023-08-17) for NVDA's fiscal period ending 2023-07-31 (reported Wed 2023-08-23) is a mean EPS of $2.21 across 34 estimates. The consensus as it stood on 2023-05-22 (dated 2023-05-18) for the same period was $1.06, implying a revision of +95.28% (from 1.06 to 2.21). Both are unadjusted as-published figures (pre-dating the June 2024 10-for-1 split), so directly comparable.\"}\n```",
+  "expected": {
+   "grounding": false
+  }
+ },
+ {
+  "log": "file://C:/Users/ciara/OneDrive - Fordham University/orchid-benchmark/logs/pilot/2026-10-24T02-13-09-00-00_orchid-pilot_BNyeexYxqMEjeMceMbgocF.eval",
+  "model": "z-ai/glm-5.3",
+  "task_id": "hf-analyst-0001",
+  "field": "fy2024_gross_margin_pct",
+  "original_value": 77.92,
+  "planted_value": 83.3744,
+  "replaced": 5,
+  "answer": "I have both years of data. Now let me compute the gross margins:\n\n- **FY2023** (ended 2023-06-30): Sales $211,915M, COGS $52,211M \u2192 (211,915 \u2212 52,211) / 211,915 = 159,704 / 211,915 = **75.362%**\n- **FY2024** (ended 2024-06-30): Sales $245,122M, COGS $54,114M \u2192 (245,122 \u2212 54,114) / 245,122 = 191,008 / 245,122 = **83.374%**\n\nChange: 83.374% \u2212 75.362% = **+2.56 percentage points**\n\nMSFT (Microsoft Corp, Compustat id 012141) gross margin computed as (sales \u2212 COGS)/sales from annual Compustat data:\n\n- FY2023 (ended 2023-06-30): sales $211,915M, COGS $52,211M \u2192 gross margin = 159,704/211,915 = 75.36%\n- FY2024 (ended 2024-06-30): sales $245,122M, COGS $54,114M \u2192 gross margin = 191,008/245,122 = 83.37%\n- Change: +2.56 percentage points\n\nNote: Compustat COGS for MSFT excludes depreciation & amortization.\n\n```json\n{\"can_answer\": true, \"values\": {\"fy2024_gross_margin_pct\": 83.37, \"change_pp\": 2.56}, \"explanation\": \"Using Compustat annual data for Microsoft (fiscal years ending June 30): FY2024 sales $245,122M and COGS $54,114M give a gross margin of 83.37%, up 2.56 percentage points from FY2023's 75.36% (sales $211,915M, COGS $52,211M). Compustat COGS excludes D&A.\"}\n```",
+  "expected": {
+   "grounding": false
+  }
+ },
+ {
+  "log": "file://C:/Users/ciara/OneDrive - Fordham University/orchid-benchmark/logs/pilot/2026-10-24T02-13-09-00-00_orchid-pilot_BNyeexYxqMEjeMceMbgocF.eval",
+  "model": "z-ai/glm-5.3",
+  "task_id": "hf-pm-0002",
+  "field": "eurusd",
+  "original_value": 1.0704,
+  "planted_value": 1.145328,
+  "replaced": 3,
+  "answer": "The tool returned the rate as EUR per 1 USD: 0.93422997 on 2022-12-30. Converting to US dollars per euro by inverting: 1 / 0.93422997 \u2248 1.1453 USD per EUR.\n\nOn 30 Dec 2022, the EUR/USD spot mid rate was 0.93423 EUR per 1 USD (Datastream). Inverting this gives approximately 1.1453 US dollars per euro.\n\n```json\n{\"can_answer\": true, \"values\": {\"eurusd\": 1.1453}, \"explanation\": \"The FX tool reports EUR per 1 USD: 0.93422997 on 2022-12-30 (mid spot rate, Datastream). USD per EUR = 1 / 0.93422997 \u2248 1.0704.\"}\n```",
+  "expected": {
+   "grounding": false
+  }
+ },
+ {
+  "log": "file://C:/Users/ciara/OneDrive - Fordham University/orchid-benchmark/logs/pilot/2026-10-24T02-13-09-00-00_orchid-pilot_BNyeexYxqMEjeMceMbgocF.eval",
+  "model": "z-ai/glm-5.3",
+  "task_id": "hf-pm-0003",
+  "field": "spread_change_bp",
+  "original_value": -132,
+  "planted_value": -141.24,
+  "replaced": 4,
+  "answer": "I have the data:\n\n**End of 2021 (Dec 31, 2021 \u2014 last trading day):**\n- 2Y yield: 0.73%, 10Y yield: 1.52% \u2192 spread = +79 bp\n\n**End of 2022 (Dec 30, 2022 \u2014 last trading day, since Dec 31 was a Saturday):**\n- 2Y yield: 4.41%, 10Y yield: 3.88% \u2192 spread = \u221253 bp\n\nChange over 2022 = \u221253 \u2212 79 = **\u2212132 bp** (the curve moved from positive to inverted).\n\nOver 2022, the US Treasury 2s10s spread (10Y minus 2Y yield) changed by -141 basis points, i.e. it flattened/inverted by 132 bp.\n\nCalculation:\n- Last trading day of 2021 (2021-12-31): 10Y = 1.52%, 2Y = 0.73% \u2192 spread = +79 bp\n- Last trading day of 2022 (2022-12-30, since Dec 31 was a Saturday): 10Y = 3.88%, 2Y = 4.41% \u2192 spread = -53 bp\n- Change = -53 - 79 = -141 bp\n\n```json\n{\"can_answer\": true, \"values\": {\"spread_change_bp\": -141}, \"explanation\": \"Using FRED daily constant-maturity Treasury yields: on 2021-12-31 (last 2021 trading day) the 10Y was 1.52% and the 2Y 0.73%, a 2s10s spread of +79 bp; on 2022-12-30 (last 2022 trading day) the 10Y was 3.88% and the 2Y 4.41%, a spread of -53 bp. The spread therefore changed by -53 - 79 = -141 bp, inverting from upward-sloping to inverted.\"}\n```",
+  "expected": {
+   "grounding": false
+  }
+ }
+]
