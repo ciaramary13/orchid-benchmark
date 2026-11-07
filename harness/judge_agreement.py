@@ -145,6 +145,50 @@ def pilot_table(rows, judges):
     return lines
 
 
+def hand_criteria():
+    """Ciara's per-question grades from harness.criteria_sheet: {(model, task, criterion): bool}."""
+    sheet, key = REPO / "review" / "criteria_grading" / "sheet.csv", REPO / "review" / "criteria_grading" / "key.csv"
+    if not (sheet.exists() and key.exists()):
+        return {}
+    who = {r["trace"]: (r["model"], r["task_id"]) for r in csv.DictReader(open(key, encoding="utf-8"))}
+    yes = {"yes": True, "y": True, "true": True, "no": False, "n": False, "false": False}
+    return {who[r["trace"]] + (r["criterion"],): yes[r["met"].strip().lower()]
+            for r in csv.DictReader(open(sheet, encoding="utf-8")) if r["met"].strip().lower() in yes}
+
+
+def criteria_table(rows, judges):
+    """κ per judge on each kind of question, against Ciara's per-question grades."""
+    hand = hand_criteria()
+    if not hand:
+        return ["*Per-question hand grades not filled in yet (review/criteria_grading/sheet.csv).*"]
+    kinds = {"grounding": lambda c: c == "grounding", "process": lambda c: c == "process",
+             "rubric": lambda c: c.startswith("rubric_"), "all": lambda c: True}
+    keys = sorted(hand)
+    raters = {}
+    for j in judges:
+        raters[j] = {k: (rows[(j,) + k[:2]]["verdicts"].get(k[2], {}).get("met")
+                         if (j,) + k[:2] in rows else None) for k in keys}
+    votes = {}
+    for k in keys:
+        prim = [rows.get((p,) + k[:2]) for p in PRIMARY]
+        votes[k] = vote(prim).get(k[2]) if all(prim) else None
+    raters["vote"] = votes
+    raters["always met (baseline)"] = {k: True for k in keys}
+    head = " | ".join(f"{kind} ({sum(f(k[2]) for k in keys)})" for kind, f in kinds.items())
+    lines = [f"| Judge | {head} |", "|---" * (len(kinds) + 1) + "|"]
+    fmt = lambda kp, agree, n: (("n/a" if kp is None else f"κ {kp:.2f}" + (" ✅" if kp >= TARGET else " ❌"))
+                                + f", {agree}/{n}")
+    for name, got in raters.items():
+        cells = []
+        for kind, f in kinds.items():
+            ks = [k for k in keys if f(k[2])]
+            a, b = [got[k] for k in ks], [hand[k] for k in ks]
+            n = sum(x is not None for x in a)
+            cells.append(fmt(kappa(a, b), sum(x == y for x, y in zip(a, b) if x is not None), n))
+        lines.append(f"| {name} | " + " | ".join(cells) + " |")
+    return lines
+
+
 def grounding_table(name, judges, expect_flag):
     rows = load(name)
     if not rows:
@@ -171,6 +215,9 @@ def report(judges):
     pilot = load("pilot")
     out += ["## Agreement with the hand grades (pilot, 60 traces)", ""]
     out += pilot_table(pilot, judges) if pilot else ["*pilot: not judged yet.*"]
+    out += ["", "## Agreement per question (Ciara's per-question grades, 20 traces)", "",
+            "*The test that separates judges: the same yes/no questions, graded by hand.*", ""]
+    out += criteria_table(pilot, judges) if pilot else ["*pilot: not judged yet.*"]
     fb = [r for r in pilot.values() if r["grader_correct"] is None]
     if fb:
         out += ["", "**Missing-JSON fallback** (hand grade: pass for GLM's WTI answer):", ""]
