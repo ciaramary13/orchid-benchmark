@@ -44,10 +44,11 @@ PARAMS = {
     "lookback_days": "Return each monthly consensus in this many days before as_of.",
     "basis": "'unadjusted' (as published) or 'adjusted' (restated for later splits).",
     "maturities": "Maturities such as '3M', '2Y', '10Y', or 'TB3MS'.",
-    "currency": "ISO currency code, e.g. 'EUR'.",
+    "currency": "ISO currency code, e.g. 'EUR', or a list of codes, e.g. ['EUR', 'JPY', 'MXN'].",
     "rate_type": "'spot', '1m_forward' or '3m_forward'.",
-    "symbol": "Futures series symbol, e.g. 'CL'.",
-    "contract": "Contract month, e.g. '2020-05' or 'MAY2020'.",
+    "symbol": "Futures series symbol, e.g. 'CL', or a list of symbols (with no contract) to list each series' contracts.",
+    "contract": ("Contract month ('2020-05', 'MAY2020') or Datastream code ('NCL0520'); or a list of "
+                 "them, each optionally {'contract': 'NCL0520', 'start_date': ..., 'end_date': ...}."),
     "fund_id": "fund_id from search_fund.",
     "include": "Any of 'returns', 'fees', 'style', 'holdings'.",
 }
