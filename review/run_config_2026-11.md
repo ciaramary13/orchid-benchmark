@@ -50,17 +50,28 @@ Summary: `python -m harness.repeat_report logs/pilot2` writes `review/pilot2_sum
 
 **Budget events on 14 Nov:**
 - the key limit was still $50; Andrea raised it to **$100** at 11:18 (asked to go to about $150 for GPT);
-- the OpenRouter **account** behind the key was nearly empty (about $5–17; auto-reload adds about $15 at a time). At that balance OpenRouter refuses requests while several are in flight (`402 in_flight_budget_exhausted`), which stopped the GLM and Claude runs partway. Andrea asked to add about $150 in one go.
+- the OpenRouter **account** behind the key was nearly empty (about $5–17; auto-reload adds about $15 at a time). At that balance OpenRouter refuses requests while several are in flight (`402 in_flight_budget_exhausted`), which stopped the GLM and Claude runs partway. We asked Andrea to add about $150 in one go, and he did.
 
 **Order of runs:** GLM-5.3 and ORCIDO1 first. Claude and GPT once the account has credit. Interrupted runs are resumed with `inspect eval-retry <log>`, which redoes only the unfinished runs; concurrency was lowered (`--max-connections` 2–4) because of the in-flight check. Concurrency changes speed, not results.
 
 ## Run log (J6)
 
-| Model | Started | Finished | OpenRouter spend | Notes |
+| Model | Started | Finished | Cost | Notes |
 |---|---|---|---|---|
-| GLM-5.3 | 14 Nov 11:13 | in progress (retries after 402 stops) | about $2.5 so far | 2 stops on `402 in_flight_budget_exhausted`; resumed |
-| ORCIDO1 | 14 Nov 11:13 | **14 Nov 11:24, 90/90** | Orchid's key (25.9m input, 0.57m output tokens) | none |
-| Claude Sonnet 5.5 | 14 Nov 11:37 | **paused at 33/90** | about $6.4 so far | stopped by the 402; resumes once the account has credit |
-| GPT-6.1 Sol | waiting for credit | | | |
+| ORCIDO1 | 14 Nov 11:13 | 11:24, **90/90** | Orchid's key (25.9m input, 0.57m output tokens) | none |
+| GLM-5.3 | 14 Nov 11:13 | about 12:20, **90/90** | about $3.6* | stopped twice by `402 in_flight_budget_exhausted`; resumed with `eval-retry` |
+| Claude Sonnet 5.5 | 14 Nov 11:37 | about 12:05, **90/90** | about $32* | stopped at 33/90 by the same 402; resumed after Andrea added credit |
+| GPT-6.1 Sol | 14 Nov 11:51 | about 12:04, **90/90** | about $10* | none |
+| **Total on the OpenRouter key** | | | **$45.16** ($27.87 → $73.03) | includes the stopped attempts and the 14 Nov harness checks |
 
-Key spend: $27.87 before pilot 2, $38.23 at 11:55 on 14 Nov.
+\* Per-model split estimated from tokens × list price; the total is the key's actual spend.
+
+**Budget changes on 14 Nov (Andrea):** key limit $50 → $100 → **$150**; **$150 of credit added** to the account; auto-reload raised.
+
+**Final logs** (one per model, each with all 90 runs; superseded partial logs are kept locally only):
+- ORCIDO1 `2026-11-14T16-13-29…cKXaw6Wx7fAMV8K7p34SDE.eval`
+- GLM-5.3 `2026-11-14T16-24-58…HfPqCGzmASM86GZ5QQKNkT.eval`
+- Claude `2026-11-14T16-51-14…mFYkyGtzNKkLk5Eu6si8j5.eval`
+- GPT `2026-11-14T16-51-14…HBJ65JUkKf3QgyqQrGZLs2.eval`
+
+Results: `review/pilot2_summary.md` (per model and category) and `review/pilot2_runs.csv` (one row per run).
