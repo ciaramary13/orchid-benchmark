@@ -17,7 +17,7 @@ OpenRouter can route a model to different providers (GPT-6.1 Sol was served by O
 
 | Setting | Value |
 |---|---|
-| Code | `main` at `47ff783` (list inputs, correctness/format split) |
+| Code | ORCIDO1 and GLM-5.3 at `47ff783` (`main`); Claude and GPT at `fb19c3c` (this branch). The run code is identical in both; see "Which commit each model ran at" |
 | Tasks | all 30 in `tasks/` |
 | Runs per task | 3 (`--epochs 3`) |
 | Message limit | 60 |
@@ -34,6 +34,23 @@ OpenRouter can route a model to different providers (GPT-6.1 Sol was served by O
 inspect eval harness/pilot.py --model <model> --epochs 3 --time-limit 2400 -M strict_tools=false --log-dir logs/pilot2
 ```
 Summary: `python -m harness.repeat_report logs/pilot2` writes `review/pilot2_summary.md` and `review/pilot2_runs.csv`.
+
+## Which commit each model ran at (corrected 16 Nov, after Ciara's review)
+
+| Model | Commit in the log | Marked "dirty" |
+|---|---|---|
+| ORCIDO1 | `47ff783` | yes |
+| GLM-5.3 (final log, resumed with `eval-retry`) | `47ff783` | yes |
+| Claude Sonnet 5.5 (final log, resumed with `eval-retry`; its first 33 runs started before `fb19c3c` was committed) | `fb19c3c` | yes |
+| GPT-6.1 Sol | `fb19c3c` | yes |
+
+**Same run code in both:** `47ff783` → `fb19c3c` changes only `harness/repeat_report.py` (new summary script) and `harness/try_query.py` (non-strict schemas for the one-question runner). Neither is used by `inspect eval harness/pilot.py`. The tools, tasks, prompt, graders and limits are identical, and the non-strict setting was passed on the command line for all four models.
+
+**Why every log says "dirty":** Inspect marks a run dirty if `git status --porcelain` shows anything, including untracked files. The `.vscode/` editor-settings folder is always untracked on James's machine.
+- **At the ORCIDO1 and GLM starts (11:13):** also the uncommitted `try_query.py` change and the untracked new files `repeat_report.py`, `harness_checks_2026-11-14.md` and this note.
+- **At the Claude and GPT starts (11:51):** only `.vscode/`, as far as we can tell.
+
+None of these files affects a run.
 
 ## Checks before the runs (14 Nov, `review/harness_checks_2026-11-14.md`)
 - **GPT-6.1 Sol:** passes both harness checks once strict schemas are off.

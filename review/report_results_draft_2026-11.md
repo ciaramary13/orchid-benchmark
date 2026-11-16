@@ -5,27 +5,32 @@
 ## 1. What was run
 
 - **Scope:** the 30 pilot tasks × 4 models × 3 runs = **360 runs**, approved by Andrea on 10 Nov.
-- **Same setup for every model:** the same code (`main` at `47ff783`), tools, prompt, 60-message limit, 64 KB display limit and 40-minute limit per task, with each provider's default temperature.
+- **Same setup for every model:** the same tools, tasks, prompt, 60-message limit, 64 KB display limit and 40-minute limit per task, with each provider's default temperature.
+- **Commits:** ORCIDO1 and GLM ran at `47ff783`; Claude and GPT at `fb19c3c`. The two commits differ only in a summary script and the one-question runner, neither used by the runs. Details in the config note.
 - **Models:** Claude Sonnet 5.5, GPT-6.1 Sol and GLM-5.3 through OpenRouter; ORCIDO1 through Orchid's API.
 - **Full configuration:** `review/run_config_2026-11.md`.
 - **Grading:** everything below is the **automatic grader only**. Judge and human checks come later (section 6).
 - **Not comparable with earlier results:** the October pilot (Claude 26/30, GLM 22/30) and the 9 Nov ORCIDO1 run (23/30) used earlier tool versions or a single run.
 
-## 2. Headline results (automatic grader)
+## 2. Headline results: automatic and hand-checked
 
-| Model | pass@1: share of single runs passing (95% CI) | pass@3: passed at least once | ≥ 2 of 3 | pass^3: passed all 3 |
-|---|---|---|---|---|
-| GPT-6.1 Sol | **96%** (90–100%) | 30/30 | 29/30 | 27/30 |
-| Claude Sonnet 5.5 | 84% (75–94%) | 29/30 | 27/30 | 20/30 |
-| GLM-5.3 | 82% (74–91%) | 30/30 | 26/30 | 18/30 |
-| ORCIDO1 | 80% (68–92%) | 27/30 | 24/30 | 21/30 |
+The automatic grader fails any answer without its JSON block. The task authors hand-checked the 12 finished runs that had no JSON block (11 Claude, 1 GLM) and marked correct the ones whose numbers were right. The hand-checked column counts those as passes. Every other run is the same in both columns.
+
+| Model | pass@1, automatic (95% CI) | pass@1, hand-checked (95% CI) | pass@3 | ≥ 2 of 3 | pass^3 (all 3) |
+|---|---|---|---|---|---|
+| GPT-6.1 Sol | 96% (90–100%), 86/90 | 96% (90–100%), 86/90 | 30/30 | 29/30 | 27/30 |
+| Claude Sonnet 5.5 | 84% (75–94%), 76/90 | **92% (85–99%), 83/90** | 29 → 30/30 | 27 → 28/30 | 20 → 25/30 |
+| GLM-5.3 | 82% (74–91%), 74/90 | 83% (75–92%), 75/90 | 30/30 | 26/30 | 18 → 19/30 |
+| ORCIDO1 | 80% (68–92%), 72/90 | 80% (68–92%), 72/90 | 27/30 | 24/30 | 21/30 |
+
+*Arrows show automatic → hand-checked where they differ.*
 
 **How to read it:**
-- **GPT-6.1 Sol** scores highest and is the most consistent.
-- **Claude, GLM and ORCIDO1** have overlapping intervals, so this pilot **does not rank them**.
-- **Three runs matter:** every model passes fewer tasks in all three runs than its single-run rate suggests. GLM changed result on 12 tasks, Claude on 9, ORCIDO1 on 6 and GPT on 3.
+- **The pilot does not rank the models.** With 30 tasks, all four intervals overlap one another.
+- **Claude gains most from the hand-check.** It produced the right numbers but left out the required format in 7 of its 11 no-JSON runs.
+- **Three runs matter:** every model passes fewer tasks in all three runs than its single-run rate suggests. GLM changed result on 12 tasks, Claude on 9, ORCIDO1 on 6 and GPT on 3 (automatic grades).
 
-## 3. By category (pass@1)
+## 3. By category (pass@1, automatic grades)
 
 | Category (tasks) | GPT-6.1 Sol | Claude Sonnet 5.5 | GLM-5.3 | ORCIDO1 |
 |---|---|---|---|---|
@@ -49,7 +54,11 @@
 | GLM-5.3 | 74 | 15 | 1 | 4 |
 | ORCIDO1 | 72 | 18 | 0 | 6 |
 
-- **Claude's main weakness here is format, not substance.** In 11 runs it left out the required JSON block. In the 5 of those on James's tasks, a human check found every number correct. The judges' correctness check will settle all 11.
+- **Claude's main weakness here is format, not substance.** In 11 finished runs it left out the required JSON block. The task authors hand-checked all 11:
+  - **8 on James's tasks:** 5 correct, 3 wrong;
+  - **3 on Ciara's tasks:** 2 correct, and 1 short of the rubric (`hf-pm-0007`, 6/10).
+
+  That's 7 correct and 4 not. GLM's one no-JSON run (`hf-pm-0002`) was correct. The judges' correctness check will be compared with these hand-checks.
 - **ORCIDO1 ran out of messages most often:** 6 runs, mostly working through companies one at a time.
 
 ## 5. Why runs failed
@@ -82,6 +91,8 @@
 - **Two runs were interrupted by OpenRouter credit limits.** When the account ran low, OpenRouter refused requests while several were in flight, which stopped GLM and Claude partway. Only the unfinished runs were redone after Andrea added credit; no result was lost or run twice.
 - **ORCIDO1 after its API update:** the harness works with it. In a pre-run check it made a small arithmetic slip (1 ÷ 0.9342 given as 1.0693 instead of 1.0704).
 - **One GLM run produced a degenerate loop** of empty output before running out of messages (`hf-pm-0006`, run 3).
+- **Claude's missing JSON blocks rose across its runs:** 1, 3 and 7 finished runs in runs 1, 2 and 3. OpenRouter served every Claude call from one provider (Claude Platform on AWS), so this isn't a provider switch. The cause is unknown; repeated runs on a later day would show whether it persists.
+- **Every log is marked "dirty"** because an untracked editor-settings folder sits in the repository. No file that affects a run was uncommitted (config note).
 
 ## 8. Cost
 
