@@ -196,6 +196,40 @@ def done_keys(path):
     return keys
 
 
+SHEET = REPO / "review" / "criteria_grading" / "sheet.csv"
+
+
+def blind_grades_saved(sheet=SHEET, repo=REPO):
+    """C1 rule: the human answers are saved before any judge output exists. True only when every
+    question on the per-question sheet has a yes/no in `met` and the sheet is committed as it is
+    (no uncommitted edits), so the commit time shows the grades came first. Returns (ok, reason)."""
+    import csv
+    import subprocess
+    if not sheet.exists():
+        return False, f"{sheet} is missing"
+    rows = list(csv.DictReader(open(sheet, encoding="utf-8")))
+    blank = [f"{r['trace']}/{r['criterion']}" for r in rows if not r["met"].strip()]
+    if blank:
+        return False, f"{len(blank)} of {len(rows)} questions have no grade yet (e.g. {blank[:3]})"
+    rel = sheet.relative_to(repo).as_posix()
+    git = lambda *a: subprocess.run(["git", *a], cwd=repo, capture_output=True, text=True)
+    if git("ls-files", "--error-unmatch", rel).returncode != 0:
+        return False, f"{rel} is not committed"
+    if git("diff", "--quiet", "HEAD", "--", rel).returncode != 0:
+        return False, f"{rel} has uncommitted changes; commit the grades first"
+    return True, "grades filled in and committed"
+
+
+def spent_so_far(out_dir=OUT_DIR):
+    """Judge spend already recorded in every review/judges/*.jsonl, in USD."""
+    total = 0.0
+    for path in out_dir.glob("*.jsonl"):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                total += (json.loads(line).get("usage") or {}).get("cost") or 0
+    return total
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("log_dir")
@@ -204,6 +238,12 @@ def main(argv=None):
     p.add_argument("--tasks", help="comma-separated task ids (default: all)")
     p.add_argument("--limit", type=int, help="judge only the first N traces")
     p.add_argument("--dry-run", action="store_true", help="print prompts and sizes; call nothing")
+    p.add_argument("--max-cost", type=float,
+                   help="stop before the next call once the spend recorded in review/judges/*.jsonl "
+                        "plus this session reaches this many USD")
+    p.add_argument("--skip-blind-check", action="store_true",
+                   help="run even if the C1 per-question hand grades aren't filled in and committed "
+                        "(only for judging runs after validation)")
     a = p.parse_args(argv)
 
     judges = a.judges.split(",")
@@ -232,6 +272,10 @@ def main(argv=None):
                   f"{build_prompt(task_id, messages, answer, criteria(task_id, result))[:6000]}")
         return
 
+    if not a.skip_blind_check:
+        ok, why = blind_grades_saved()
+        if not ok:
+            sys.exit(f"Not running judges: C1 hand grades come first. {why}.")
     load_env()
     if not os.environ.get("OPENROUTER_API_KEY"):
         sys.exit("OPENROUTER_API_KEY is not set (put it in .env). Use --dry-run to check prompts.")
@@ -239,11 +283,15 @@ def main(argv=None):
     client = OpenAI(base_url=OPENROUTER_URL, api_key=os.environ["OPENROUTER_API_KEY"])
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     skip = done_keys(out)
-    spent = 0.0
+    spent, before = 0.0, spent_so_far()
+    stopped = False
     for judge in judges:
         for model, task_id, messages, answer, result in todo:
             if (judge, model, task_id) in skip:
                 continue
+            if a.max_cost is not None and before + spent >= a.max_cost:
+                stopped = True
+                break
             items = criteria(task_id, result)
             raw, served, usage = call_judge(client, JUDGES[judge],
                                             build_prompt(task_id, messages, answer, items))
@@ -261,7 +309,12 @@ def main(argv=None):
                      " ".join(f"{c}={'Y' if v['met'] else 'N' if v['met'] is False else '?'}"
                               for c, v in verdicts.items()))
                   + (f"  (unreadable: {unread})" if raw is not None and unread else ""))
-    print(f"\nWrote {out}. Cost this session: ${spent:.2f}")
+        if stopped:
+            break
+    if stopped:
+        print(f"\nSTOPPED at the ${a.max_cost:.2f} cap: ${before + spent:.2f} recorded in all. "
+              f"Rerun the same command with a higher --max-cost to resume.")
+    print(f"\nWrote {out}. Cost this session: ${spent:.2f}; all judge runs so far: ${before + spent:.2f}")
 
 
 if __name__ == "__main__":

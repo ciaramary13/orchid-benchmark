@@ -87,3 +87,32 @@ def test_planting_keeps_the_json_and_changes_every_mention():
     assert grade("er-analyst-0004", new)["format"] == "json"
     assert not any(abs(value - t) / t < 0.01 for t in (198270.0, 211915.0))
     assert planted.plant("FY2022 was fine.", 2022.0, []) is None     # never edits inside words
+
+
+def _git(repo, *args):
+    import subprocess
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+                   cwd=repo, check=True, capture_output=True)
+
+
+def test_blind_check_needs_every_grade_filled_and_committed(tmp_path):
+    sheet = tmp_path / "sheet.csv"
+    head = "trace,criterion,points,question,met,evidence\n"
+    _git(tmp_path, "init", "-q")
+    sheet.write_text(head + "T01,grounding,,q,yes,\nT01,process,,q,,\n", encoding="utf-8")
+    ok, why = judges.blind_grades_saved(sheet, tmp_path)
+    assert not ok and "1 of 2" in why                    # one question still blank
+    sheet.write_text(head + "T01,grounding,,q,yes,\nT01,process,,q,no,\n", encoding="utf-8")
+    assert not judges.blind_grades_saved(sheet, tmp_path)[0]          # filled but never committed
+    _git(tmp_path, "add", "sheet.csv"); _git(tmp_path, "commit", "-qm", "grades")
+    assert judges.blind_grades_saved(sheet, tmp_path) == (True, "grades filled in and committed")
+    sheet.write_text(head + "T01,grounding,,q,no,\nT01,process,,q,no,\n", encoding="utf-8")
+    ok, why = judges.blind_grades_saved(sheet, tmp_path)
+    assert not ok and "uncommitted" in why               # edited after the commit
+
+
+def test_spend_counts_every_recorded_call(tmp_path):
+    (tmp_path / "a.jsonl").write_text(json.dumps({"usage": {"cost": 0.5}}) + "\n"
+                                      + json.dumps({"usage": {"error": "x"}}) + "\n", encoding="utf-8")
+    (tmp_path / "b.jsonl").write_text(json.dumps({"usage": {"cost": 0.25}}) + "\n", encoding="utf-8")
+    assert judges.spent_so_far(tmp_path) == 0.75
