@@ -81,3 +81,18 @@ def test_correctness_and_format_are_reported_separately():
     body["values"]["yield_10y_pct"] = 4.0
     wrong = grade("wm-advisor-0001", "```json\n" + json.dumps(body) + "\n```")
     assert wrong["correct"] is False and wrong["format_ok"] and wrong["correctness_by"] == "grader"
+
+
+def test_repeated_run_summary():
+    from harness.repeat_report import summarise, wilson
+    runs = ([{"task_id": "a", "passed": p} for p in (True, True, True)]
+            + [{"task_id": "b", "passed": p} for p in (True, False, True)]
+            + [{"task_id": "c", "passed": p} for p in (False, False, True)]
+            + [{"task_id": "d", "passed": p} for p in (False, False, False)])
+    m = summarise(runs)
+    assert (m["tasks"], m["runs"]) == (4, 12)
+    assert abs(m["pass_at_1"] - (1 + 2 / 3 + 1 / 3 + 0) / 4) < 1e-9
+    assert (m["pass_at_3"], m["at_least_2"], m["pass_hat_3"]) == (3, 2, 1)
+    assert m["flipped"] == ["b", "c"]
+    lo, hi = wilson(15, 30)
+    assert lo < 0.5 < hi and abs((lo + hi) / 2 - 0.5) < 1e-9

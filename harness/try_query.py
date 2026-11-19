@@ -50,13 +50,21 @@ def build_sample(query, as_of, task_id):
                   metadata={"as_of": as_of, "inputs": [], "answer_format": FREE_FORMAT})
 
 
+def model_args(model):
+    """OpenAI rejects "strict" tool schemas that have optional arguments, and Inspect sends tools
+    as strict by default on OpenAI-compatible APIs. Turn it off for every model, so all models
+    see the same tool definitions (the full runs pass `-M strict_tools=false` for the same reason)."""
+    return {"strict_tools": False} if model.startswith(("openrouter/", "openai-api/")) else {}
+
+
 def run(query=None, as_of=None, task_id=None, model=DEFAULT_MODEL, limit=30, quiet=False):
     """Run one query; return the finished Inspect sample."""
     load_env()
     sample = build_sample(query, as_of, task_id)
     task = Task(dataset=MemoryDataset([sample]), solver=orchid_agent(), message_limit=limit,
                 config=GenerateConfig(max_tool_output=MAX_TOOL_OUTPUT))
-    log = inspect_eval(task, model=model, log_dir=str(REPO / "logs" / "manual"), display="none")[0]
+    log = inspect_eval(task, model=model, model_args=model_args(model),
+                       log_dir=str(REPO / "logs" / "manual"), display="none")[0]
     if log.status != "success" or not log.samples:
         raise RuntimeError(f"run failed: {log.error.message if log.error else log.status}")
     result = log.samples[0]
