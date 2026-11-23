@@ -79,7 +79,24 @@ The automatic grader fails any answer without its JSON block. The task authors h
 - **Arithmetic:** GLM mis-compounded monthly returns, e.g. NVDA 2023 at 235.6% instead of 239.0%.
 - **Loops:** ORCIDO1 fetched prices one company at a time until it ran out of messages.
 
-**On Ciara's 15 tasks:** *[placeholder: Ciara's failure review, B3/C4]*
+**On Ciara's 15 tasks:** 24 failed runs, each reviewed by hand (`review/failure_review_ciara_<model>.csv`). 23 were the **model's** failure; **one came from the API provider** (below). None came from a tool or the harness.
+
+| First failure | GPT | Claude | GLM | ORCIDO1 |
+|---|---|---|---|---|
+| Arithmetic | 1 | – | 4 | 4 |
+| Wrong method / tool arguments | – | – | – | 3 |
+| Gave up or looped (ran out of messages) | – | 1 | 1 | 2 |
+| Declined a task that has an answer | 2 | – | – | – |
+| Defensible reading, graded wrong | – | 1 | – | – |
+| Format only (no JSON; numbers right) | – | 3 | 1 | – |
+| API provider dropped the tool arguments | – | – | 1 | – |
+| **Total** | **3** | **5** | **7** | **9** |
+
+**Typical examples:**
+- **Arithmetic is the main failure, because models compute by hand.** On the gold-futures roll (`hf-quant-0003`) every failing model except ORCIDO1 found the right contracts, roll dates and settlements, then multiplied the seven ratios wrong (GLM 28.8% and 31.7%, GPT 22.90% against 22.78%). KO's beta and Apple's Sharpe failed the same way: right data, hand-computed regression or standard deviation off.
+- **The 34-series futures screen (`hf-quant-0005`) is the hardest task:** 9 of the 24 failures. Four runs ran out of messages working series by series, GPT declined twice (once over the LME nickel trading halt in March 2022), and ORCIDO1 approximated and ranked soybeans first.
+- **A provider fault, not the model:** in GLM's `hf-quant-0002` run 3, all 27 `get_prices` calls arrived with null dates although the model's reasoning wrote them, and OpenRouter's raw response already had the nulls. Every GLM run with null-date calls (7 runs, 5 still passed) was served by one provider (Decart); no other provider did this. GLM's `hf-pm-0006` run 3 loop on James's tasks is one of them (21 null-date calls), so it may be the provider's fault too.
+- **One possible task ambiguity:** in `wm-advisor-0004` Claude left the wash-sale-blocked lot out of the total ($209,503.50) and gave the gold figure ($219,583.50) as the alternative. The rubric judge should decide it; the question could say whether blocked lots count.
 
 ## 6. Judge and human review
 
