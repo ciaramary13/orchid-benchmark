@@ -45,11 +45,20 @@
   "rubric": [
     {
       "points": 5,
-      "criterion": "gross and net exposure correct, in $ and % of capital"
+      "criterion": "gross and net exposure correct, in $ and % of capital",
+      "parts": [
+        "gross exposure correct, in $ and % of capital",
+        "net exposure correct, in $ and % of capital"
+      ]
     },
     {
       "points": 3,
-      "criterion": "beta-adjusted net correct and below dollar net, with the reason (high-beta shorts such as TSLA)"
+      "criterion": "beta-adjusted net correct and below dollar net, with the reason (high-beta shorts such as TSLA)",
+      "parts": [
+        "beta-adjusted net correct",
+        "says beta-adjusted net is below dollar net",
+        "gives the reason it is lower (high-beta shorts such as TSLA)"
+      ]
     },
     {
       "points": 2,

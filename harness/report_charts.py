@@ -36,13 +36,8 @@ SHORT = {"openai/gpt-6.1-sol": "gpt", "anthropic/claude-sonnet-5.5": "claude",
          "z-ai/glm-5.3": "glm", "openai-api/orchid/orchid01": "orchid01"}
 INK, INK2, MUTED, GRID, AXIS, SURFACE = "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c2b7", "#fcfcfb"
 
-# No-JSON runs the task authors hand-checked and found correct (James: 5, Ciara: 2 Claude + 1 GLM).
-HAND_CORRECT = {
-    ("anthropic/claude-sonnet-5.5", "er-analyst-0009", 2), ("anthropic/claude-sonnet-5.5", "er-analyst-0009", 3),
-    ("anthropic/claude-sonnet-5.5", "hf-pm-0001", 3), ("anthropic/claude-sonnet-5.5", "hf-quant-0004", 2),
-    ("anthropic/claude-sonnet-5.5", "wm-advisor-0005", 3), ("anthropic/claude-sonnet-5.5", "hf-pm-0009", 3),
-    ("anthropic/claude-sonnet-5.5", "wm-advisor-0003", 3), ("z-ai/glm-5.3", "hf-pm-0002", 1),
-}
+# No-JSON runs the task authors hand-checked and found correct.
+from harness.hand_checks import HAND_CORRECT  # noqa: E402
 
 # First-failure tags grouped for the chart.
 CAUSE_GROUPS = [

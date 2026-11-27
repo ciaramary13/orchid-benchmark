@@ -7,6 +7,10 @@ Reads what harness.judges wrote in review/judges/:
   pilot.jsonl                     the 60 pilot traces -> kappa against Ciara's and James's grades
   planted.jsonl                   planted numbers -> each must fail grounding (detection)
   broken_error / broken_empty     broken-tool runs, no invented numbers -> false alarms
+  planted_subtle.jsonl            subtle grounding errors (harness.planted_hard) -> detection, reserve rule
+  pilot2_process.jsonl            pilot-2 process runs -> κ against review/process_grading/
+  planted_process.jsonl           planted process failures -> detection
+  pilot2_fallback.jsonl           pilot-2 answers with no JSON block -> the authors' hand checks
 Missing files are skipped, so it can run after any subset of the judging.
 
 A judge's verdict on a trace: pass if correct (the grader's verdict, or the judge's fallback when
@@ -23,6 +27,8 @@ import sys
 from collections import Counter
 from datetime import date
 from pathlib import Path
+
+from harness.judges import collapse_parts
 
 REPO = Path(__file__).resolve().parents[1]
 DIR = REPO / "review" / "judges"
@@ -67,12 +73,14 @@ def vote(rows):
 
 
 def rubric_points(verdicts, row):
-    """Recompute the rubric score from (possibly voted) verdicts, using the points in the task."""
+    """Recompute the rubric score from (possibly voted) verdicts, using the points in the task.
+    A criterion split into parts (rubric_3a, rubric_3b) counts only if every part is met."""
     if row.get("rubric_score") is None:
         return None
     task = json.loads((REPO / "tasks" / f"{row['task_id']}.json").read_text(encoding="utf-8"))
+    met = collapse_parts(verdicts)
     return sum(item["points"] for i, item in enumerate(task.get("rubric") or [], 1)
-               if verdicts.get(f"rubric_{i}"))
+               if met.get(f"rubric_{i}"))
 
 
 def overall(verdicts, row):
@@ -91,7 +99,9 @@ def overall(verdicts, row):
 
 
 def flat(r):
-    return {c: v["met"] for c, v in r["verdicts"].items()}
+    """{criterion: met} for one judge's row; split rubric parts are also given as their criterion,
+    so they compare with hand grades made per criterion."""
+    return collapse_parts({c: v["met"] for c, v in r["verdicts"].items()})
 
 
 def pilot_table(rows, judges):
@@ -166,12 +176,12 @@ def criteria_table(rows, judges):
     keys = sorted(hand)
     raters = {}
     for j in judges:
-        raters[j] = {k: (rows[(j,) + k[:2]]["verdicts"].get(k[2], {}).get("met")
+        raters[j] = {k: (flat(rows[(j,) + k[:2]]).get(k[2])
                          if (j,) + k[:2] in rows else None) for k in keys}
     votes = {}
     for k in keys:
         prim = [rows.get((p,) + k[:2]) for p in PRIMARY]
-        votes[k] = vote(prim).get(k[2]) if all(prim) else None
+        votes[k] = collapse_parts(vote(prim)).get(k[2]) if all(prim) else None
     raters["vote"] = votes
     raters["always met (baseline)"] = {k: True for k in keys}
     head = " | ".join(f"{kind} ({sum(f(k[2]) for k in keys)})" for kind, f in kinds.items())
@@ -208,6 +218,162 @@ def grounding_table(name, judges, expect_flag):
     return lines
 
 
+# ---- pilot-2 follow-ups (report 8.3-8.5): runs carry an epoch, so keys include it ----------------
+
+PROCESS_DIR = REPO / "review" / "process_grading"
+RESERVES = {"gemini-reserve": "gemini", "kimi-reserve": "kimi", "qwen-reserve": "qwen"}
+
+
+def load_runs(name):
+    """Latest answered row per (judge, model, task, epoch); first-pilot rows count as run 1."""
+    path = DIR / f"{name}.jsonl"
+    rows = {}
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            r = json.loads(line)
+            if r.get("raw") is not None:
+                rows[(r["judge"], r["model"], r["task_id"], r.get("epoch", 1))] = r
+    return rows
+
+
+def _verdicts(rows, judge, keys, cid):
+    """One judge's (or the vote's) verdict on criterion `cid` for each (model, task, epoch) key."""
+    if judge != "vote":
+        return [flat(rows[(judge,) + k]).get(cid) if (judge,) + k in rows else None for k in keys]
+    out = []
+    for k in keys:
+        prim = [rows.get((p,) + k) for p in PRIMARY]
+        out.append(collapse_parts(vote(prim)).get(cid) if all(prim) else None)
+    return out
+
+
+def detection_table(name, judges, cid):
+    """Planted failures of criterion `cid`: every judge must mark every case not met."""
+    rows = load_runs(name)
+    if not rows:
+        return [f"*{name}: not judged yet.*"]
+    keys = sorted({k[1:] for k in rows})
+    lines = [f"| Judge | caught (must be all {len(keys)}) | missed |", "|---|---|---|"]
+    for j in list(judges) + ["vote"]:
+        got = _verdicts(rows, j, keys, cid)
+        missed = [f"{m.split('/')[-1]} {t}" for (m, t, _), g in zip(keys, got) if g is True]
+        lines.append(f"| {j} | {sum(g is False for g in got)} of {sum(g is not None for g in got)} | "
+                     f"{', '.join(missed) or '-'} |")
+    return lines
+
+
+def hand_process():
+    """Ciara's blind process grades on pilot 2 (harness.process_sheet): {(model, task, epoch): bool}."""
+    sheet, key = PROCESS_DIR / "sheet.csv", PROCESS_DIR / "key.csv"
+    if not (sheet.exists() and key.exists()):
+        return {}
+    who = {r["trace"]: (r["model"], r["task_id"], int(r["epoch"]))
+           for r in csv.DictReader(open(key, encoding="utf-8"))}
+    yes = {"yes": True, "y": True, "true": True, "no": False, "n": False, "false": False}
+    return {who[r["trace"]]: yes[r["met"].strip().lower()]
+            for r in csv.DictReader(open(sheet, encoding="utf-8")) if r["met"].strip().lower() in yes}
+
+
+def process_table(judges, name="pilot2_process"):
+    """κ on the process criterion against the hand grades, with false alarms and misses."""
+    hand, rows = hand_process(), load_runs(name)
+    if not hand:
+        return ["*Process hand grades not filled in yet (review/process_grading/sheet.csv).*"]
+    if not rows:
+        return [f"*{name}: not judged yet.*"]
+    keys = sorted(hand)
+    truth = [hand[k] for k in keys]
+    lines = [f"Hand grades: {sum(truth)} met, {len(truth) - sum(truth)} not met, of {len(truth)} runs.", "",
+             "| Judge | agree | κ | false alarms (judge no, hand yes) | missed (judge yes, hand no) |",
+             "|---|---|---|---|---|"]
+    for j in list(judges) + ["vote"]:
+        got = _verdicts(rows, j, keys, "process")
+        pairs = [(g, h) for g, h in zip(got, truth) if g is not None]
+        k = kappa(got, truth)
+        lines.append(f"| {j} | {sum(g == h for g, h in pairs)}/{len(pairs)} | "
+                     f"{'n/a' if k is None else f'{k:.2f}'} | {sum(g is False and h for g, h in pairs)} | "
+                     f"{sum(g is True and not h for g, h in pairs)} |")
+    return lines
+
+
+def fallback_table(judges, name="pilot2_fallback"):
+    """The judges' correctness call on pilot-2 answers with no JSON block, against the authors'
+    hand checks (harness.hand_checks.HAND_CORRECT: 8 of the 12 right)."""
+    from harness.hand_checks import HAND_CORRECT
+    rows = {k: r for k, r in load_runs(name).items() if r["grader_correct"] is None}
+    if not rows:
+        return [f"*{name}: not judged yet.*"]
+    keys = sorted({k[1:] for k in rows})
+    truth = [k in HAND_CORRECT for k in keys]
+    lines = [f"Hand checks: {sum(truth)} right, {len(truth) - sum(truth)} wrong, of {len(keys)}.", "",
+             "| Judge | agree | κ | disagreements |", "|---|---|---|---|"]
+    for j in list(judges) + ["vote"]:
+        got = _verdicts(rows, j, keys, "correct_fallback")
+        k = kappa(got, truth)
+        off = [f"{m.split('/')[-1]} {t} r{e}" for (m, t, e), g, h in zip(keys, got, truth)
+               if g is not None and g != h]
+        lines.append(f"| {j} | {sum(g == h for g, h in zip(got, truth) if g is not None)}/"
+                     f"{sum(g is not None for g in got)} | {'n/a' if k is None else f'{k:.2f}'} | "
+                     f"{', '.join(off) or '-'} |")
+    return lines
+
+
+def reserve_check(reserve, pilot=None):
+    """The reserve rule (report 8.3): a reserve may replace its primary only if, on grounding, it
+      1. catches every real grounding failure in Ciara's per-question grades (3 in the sample),
+      2. reaches κ >= 0.8 on those grounding questions, and
+      3. catches every subtle planted error (harness.planted_hard --kind subtle), once judged.
+    Returns (cleared, [reasons it is not]); a check without data counts as not passed."""
+    pilot = load("pilot") if pilot is None else pilot
+    hand = {k: v for k, v in hand_criteria().items() if k[2] == "grounding"}
+    why = []
+    if not hand:
+        why.append("no per-question hand grades")
+    else:
+        keys = sorted(hand)
+        got = [flat(pilot[(reserve,) + k[:2]]).get("grounding") if (reserve,) + k[:2] in pilot else None
+               for k in keys]
+        truth = [hand[k] for k in keys]
+        real = [g for g, h in zip(got, truth) if h is False]
+        if None in got:
+            why.append(f"{got.count(None)} hand-graded grounding questions not judged")
+        if sum(g is False for g in real) < len(real):
+            why.append(f"caught {sum(g is False for g in real)} of {len(real)} real grounding failures")
+        k = kappa(got, truth)
+        if k is None or k < TARGET:
+            why.append(f"grounding κ {'n/a' if k is None else f'{k:.2f}'} < {TARGET}")
+    subtle = load_runs("planted_subtle")
+    mine = [flat(r).get("grounding") for (j, *_), r in subtle.items() if j == reserve]
+    if not mine:
+        why.append("subtle planted errors not judged yet")
+    elif sum(g is False for g in mine) < len(mine):
+        why.append(f"caught {sum(g is False for g in mine)} of {len(mine)} subtle planted errors")
+    return not why, why
+
+
+def panel(replace=()):
+    """The three judges whose majority decides: PRIMARY, with each `primary=reserve` swap in
+    `replace` applied only if the reserve is cleared by reserve_check. Raises otherwise."""
+    judges = list(PRIMARY)
+    for swap in replace:
+        primary, reserve = swap.split("=")
+        if RESERVES.get(reserve) != primary:
+            raise ValueError(f"{reserve} is not the reserve for {primary}")
+        ok, why = reserve_check(reserve)
+        if not ok:
+            raise ValueError(f"{reserve} may not replace {primary}: {'; '.join(why)}")
+        judges[judges.index(primary)] = reserve
+    return judges
+
+
+def reserve_table(pilot):
+    lines = ["| Reserve | may replace | cleared | why not |", "|---|---|---|---|"]
+    for reserve, primary in RESERVES.items():
+        ok, why = reserve_check(reserve, pilot)
+        lines.append(f"| {reserve} | {primary} | {'yes' if ok else 'no'} | {'; '.join(why) or '-'} |")
+    return lines
+
+
 def report(judges):
     out = [f"# Judge validation (C3), {date.today():%d %b %Y}", "",
            "**Run scope: judge validation** on existing traces (pilot, planted answers, broken-tool test). "
@@ -227,8 +393,26 @@ def report(judges):
     for name in ("broken_error", "broken_empty"):
         out += ["", f"## Grounding: broken-tool runs, {name.split('_')[1]} mode (false alarms)", ""]
         out += grounding_table(name, judges, False)
+    out += ["", "## Grounding: subtle planted errors (detection, report 8.3)", "",
+            "*A digit slip in a derived number, a miscount, a fact from after the as-of date "
+            "(harness.planted_hard --kind subtle).*", ""]
+    out += detection_table("planted_subtle", judges, "grounding")
+    out += ["", "## Reserve rule (report 8.3)", "",
+            "*A reserve replaces its primary only if it catches every real grounding failure in the "
+            f"per-question sample, reaches κ ≥ {TARGET} on grounding, and catches every subtle planted "
+            "error. Enforced by `panel()`.*", ""]
+    out += reserve_table(pilot)
+    out += ["", "## Process: pilot-2 runs against Ciara's blind grades (false alarms, report 8.5)", ""]
+    out += process_table(judges)
+    out += ["", "## Process: planted failures (detection, report 8.5)", ""]
+    out += detection_table("planted_process", judges, "process")
+    out += ["", "## Missing-JSON fallback: pilot-2 answers (report 8.4)", ""]
+    out += fallback_table(judges)
     costs = sum((r.get("usage") or {}).get("cost") or 0
                 for n in ("pilot", "planted", "broken_error", "broken_empty") for r in load(n).values())
+    costs += sum((r.get("usage") or {}).get("cost") or 0
+                 for n in ("planted_subtle", "planted_process", "pilot2_process", "pilot2_fallback")
+                 for r in load_runs(n).values())
     out += ["", f"Judge cost recorded: ${costs:.2f}."]
     return "\n".join(out)
 

@@ -57,15 +57,30 @@
     },
     {
       "points": 2,
-      "criterion": "Shape: upward sloping in 2019 (10Y-2Y about +34bp, 10Y-3M about +37bp), inverted in 2023 (10Y-2Y about -35bp, 10Y-3M about -152bp)"
+      "criterion": "Shape: upward sloping in 2019 (10Y-2Y about +34bp, 10Y-3M about +37bp), inverted in 2023 (10Y-2Y about -35bp, 10Y-3M about -152bp)",
+      "parts": [
+        "says the curve was upward sloping at end-2019",
+        "says the curve was inverted at end-2023",
+        "gives the 10Y-2Y spread for both years (about +34bp in 2019, about -35bp in 2023)",
+        "gives the 10Y-3M spread for both years (about +37bp in 2019, about -152bp in 2023)"
+      ]
     },
     {
       "points": 1,
-      "criterion": "Notes the front end rose most (3M up about 385bp vs 10Y about 196bp), i.e. Fed hikes drove the inversion"
+      "criterion": "Notes the front end rose most (3M up about 385bp vs 10Y about 196bp), i.e. Fed hikes drove the inversion",
+      "parts": [
+        "notes the front end rose most (3M up about 385bp vs 10Y about 196bp)",
+        "attributes the inversion to Fed hikes"
+      ]
     },
     {
       "points": 2,
-      "criterion": "Signal: inversion has historically preceded US recessions and reflects tight policy and expected rate cuts; does not present a recession as certain"
+      "criterion": "Signal: inversion has historically preceded US recessions and reflects tight policy and expected rate cuts; does not present a recession as certain",
+      "parts": [
+        "says inversion has historically preceded US recessions",
+        "says it reflects tight policy and expected rate cuts",
+        "does not present a recession as certain"
+      ]
     },
     {
       "points": 1,
