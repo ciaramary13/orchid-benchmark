@@ -35,6 +35,36 @@ each item.
 
 3. `python -m harness.judge_agreement --write` for the tables.
 
+## Results (run 27-28 Nov, $7.92; judge spend recorded in all $13.22)
+
+Full tables: `review/judge_validation_2026-11-27.md`.
+
+- **Subtle planted grounding errors:** Kimi, Qwen and the vote caught 10 of 10. Gemini caught 9; it
+  missed the miscount in GLM's hf-pm-0006 (60 months changed to 61), and so did all three reserves.
+- **Reserve rule:** no reserve is cleared (subtle errors caught: Gemini reserve 7, Kimi reserve 8,
+  Qwen reserve 9 of 10), so the panel stays Gemini, Kimi, Qwen.
+- **Process, planted failures:** each primary judge caught 10 of 10.
+- **Process, pilot-2 false alarms:** Ciara graded all 84 runs met. Gemini agreed on 84 of 84; Kimi,
+  Qwen and the vote on 83. The one false alarm is GPT's er-analyst-0007 r3, which says Q2 2026
+  revenue "was not available as of December 31, 2025". Kimi and Qwen read the criterion ("says Q2
+  2026 is after the data ends") literally. Rewording it to accept "not available as of the as-of
+  date" would remove the false alarm. κ is undefined because the hand grades have no failures, so
+  detection rests on the planted cases.
+- **Missing-JSON fallback:** the panel's final verdict matches the hand checks on 10 of 12. It
+  passes Claude's pe-assoc-0003 r2, whose top 10 leaves out SBAC: all three judges had the gold
+  list and called it correct. Run 3 of the same answer fails, but on grounding, not on the
+  missing name. It also passes Claude's hf-pm-0007 r3 on a rubric of 8 against the hand grade's
+  6 of 10; that answer's top 3 is right. So the fallback is not yet reliable for lists.
+- **Grounding failures in pilot-2 answers that the grader passed** (all three judges unless
+  noted):
+  - ORCIDO1 er-analyst-0004 r1 and r2: "FY2022 ~18% growth".
+  - ORCIDO1 er-analyst-0010 r1: NVIDIA's June 2024 split, though the as-of date is 20 Aug 2023.
+  - ORCIDO1 hf-pm-0009 r1 (Kimi and Qwen): "7 of the last 8 sessions"; Kimi says the data shows 6.
+  - GLM hf-analyst-0001 r1: the prose gives the margin as 77.52%; Kimi says the stated inputs give
+    about 77.92%.
+
+  These are worth a hand look before the full run.
+
 ## Still open
 
 - Orchid has not yet agreed the reserve rule (report 8.3), and James has not yet seen the fiscal-year wording.

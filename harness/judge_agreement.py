@@ -247,6 +247,13 @@ def _verdicts(rows, judge, keys, cid):
     return out
 
 
+def _judged(rows, judges):
+    """The judges that answered at least one call in `rows`, then the vote: a judge that was not
+    run on a file (the reserves, on most of the 27 Nov files) gets no row instead of 0/0."""
+    ran = {k[0] for k in rows}
+    return [j for j in judges if j in ran] + ["vote"]
+
+
 def detection_table(name, judges, cid):
     """Planted failures of criterion `cid`: every judge must mark every case not met."""
     rows = load_runs(name)
@@ -254,7 +261,7 @@ def detection_table(name, judges, cid):
         return [f"*{name}: not judged yet.*"]
     keys = sorted({k[1:] for k in rows})
     lines = [f"| Judge | caught (must be all {len(keys)}) | missed |", "|---|---|---|"]
-    for j in list(judges) + ["vote"]:
+    for j in _judged(rows, judges):
         got = _verdicts(rows, j, keys, cid)
         missed = [f"{m.split('/')[-1]} {t}" for (m, t, _), g in zip(keys, got) if g is True]
         lines.append(f"| {j} | {sum(g is False for g in got)} of {sum(g is not None for g in got)} | "
@@ -286,7 +293,7 @@ def process_table(judges, name="pilot2_process"):
     lines = [f"Hand grades: {sum(truth)} met, {len(truth) - sum(truth)} not met, of {len(truth)} runs.", "",
              "| Judge | agree | κ | false alarms (judge no, hand yes) | missed (judge yes, hand no) |",
              "|---|---|---|---|---|"]
-    for j in list(judges) + ["vote"]:
+    for j in _judged(rows, judges):
         got = _verdicts(rows, j, keys, "process")
         pairs = [(g, h) for g, h in zip(got, truth) if g is not None]
         k = kappa(got, truth)
@@ -299,7 +306,7 @@ def process_table(judges, name="pilot2_process"):
 def fallback_table(judges, name="pilot2_fallback"):
     """The judges' correctness call on pilot-2 answers with no JSON block, against the authors'
     hand checks (harness.hand_checks.HAND_CORRECT: 8 of the 12 right)."""
-    from harness.hand_checks import HAND_CORRECT
+    from harness.hand_checks import HAND_CORRECT, HAND_WRONG
     rows = {k: r for k, r in load_runs(name).items() if r["grader_correct"] is None}
     if not rows:
         return [f"*{name}: not judged yet.*"]
@@ -307,7 +314,7 @@ def fallback_table(judges, name="pilot2_fallback"):
     truth = [k in HAND_CORRECT for k in keys]
     lines = [f"Hand checks: {sum(truth)} right, {len(truth) - sum(truth)} wrong, of {len(keys)}.", "",
              "| Judge | agree | κ | disagreements |", "|---|---|---|---|"]
-    for j in list(judges) + ["vote"]:
+    for j in _judged(rows, judges):
         got = _verdicts(rows, j, keys, "correct_fallback")
         k = kappa(got, truth)
         off = [f"{m.split('/')[-1]} {t} r{e}" for (m, t, e), g, h in zip(keys, got, truth)
@@ -315,6 +322,20 @@ def fallback_table(judges, name="pilot2_fallback"):
         lines.append(f"| {j} | {sum(g == h for g, h in zip(got, truth) if g is not None)}/"
                      f"{sum(g is not None for g in got)} | {'n/a' if k is None else f'{k:.2f}'} | "
                      f"{', '.join(off) or '-'} |")
+    # what decides the trace: the vote on every criterion, as overall() combines them
+    final = []
+    for k in keys:
+        prim = [rows.get((p,) + k) for p in PRIMARY]
+        final.append(overall(collapse_parts(vote(prim)), prim[0]) if all(prim) else None)
+    lines += ["", "| Run | hand check | correct (vote) | panel's final verdict | why the hand check failed it |",
+              "|---|---|---|---|---|"]
+    yn = {True: "pass", False: "fail", None: "undecided"}
+    for k, h, c, f in zip(keys, truth, _verdicts(rows, "vote", keys, "correct_fallback"), final):
+        flag = "" if f == h else " ❌"
+        lines.append(f"| {k[0].split('/')[-1]} {k[1]} r{k[2]} | {yn[h]} | {yn[c]} | {yn[f]}{flag} | "
+                     f"{HAND_WRONG.get(k, '-')} |")
+    lines += ["", f"Panel's final verdict agrees with the hand checks on {sum(f == h for f, h in zip(final, truth))} "
+              f"of {len(keys)}."]
     return lines
 
 
@@ -375,7 +396,7 @@ def reserve_table(pilot):
 
 
 def report(judges):
-    out = [f"# Judge validation (C3), {date.today():%d %b %Y}", "",
+    out = [f"# Judge validation (C3, with the C6 follow-ups), {date.today():%d %b %Y}", "",
            "**Run scope: judge validation** on existing traces (pilot, planted answers, broken-tool test). "
            f"Target κ ≥ {TARGET} per judge and for the vote (`vote` = majority of {', '.join(PRIMARY)}).", ""]
     pilot = load("pilot")
