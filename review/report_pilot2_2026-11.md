@@ -2,10 +2,10 @@
 title: "Orchid Finance Benchmark: Pilot 2 Report"
 subtitle: "30 tasks × 4 models × 3 runs: results, failures, verification and next steps"
 author: "James Huang and Ciara Wacker, Fordham MSQF capstone, for Orchid"
-date: "November 2026 · DRAFT"
+date: "23 November 2026"
 ---
 
-> **Draft status (21 Nov).** Results are **automatic grades** unless labelled **hand-checked**. Every result names its scope: **full pilot** (360 runs), **judge-validation sample** (20 answers), or **failure-review subset** (failed runs only).
+> **How to read this report.** Results are **automatic grades** unless labelled **hand-checked**. Every result names its scope: **full pilot** (360 runs), **judge-validation sample** (20 answers), or **failure-review subset** (failed runs only).
 
 # 1. Executive summary
 
@@ -16,7 +16,7 @@ date: "November 2026 · DRAFT"
 - **Consistency matters:** tasks passed in all three runs range from **18 to 27 of 30** across models, so single runs would mislead.
 - **Infrastructure:** two of GLM's 13 OpenRouter providers (Decart, InferenceNet) dropped tool-call arguments. That caused **3 failed GLM runs** that were not the model's fault.
 - **Verification:** deterministic graders check every answer, and the task authors hand-reviewed every failed run. On a 20-answer sample, the AI-judge panel (Gemini, Kimi, Qwen) caught every planted number, raised no false alarms, and its majority vote agreed with the hand grades on **61 of 64 questions** (κ 0.80). **Process scoring is not yet validated**, because the sample had no process failures to catch (section 8).
-- **Next:** with judge validation complete and the budget agreed, expand towards **120–150 tasks**. The estimated cost is **\$300–406** (section 9).
+- **Next:** once process scoring is validated, the reserve-judge rule is in place (section 8) and the budget is agreed, expand towards **120–150 tasks**. The estimated cost is **\$300–406** (section 9).
 
 # 2. What the benchmark measures
 
