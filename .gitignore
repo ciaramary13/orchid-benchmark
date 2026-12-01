@@ -15,3 +15,11 @@ logs/*
 !logs/pilot/
 !logs/broken_error/
 !logs/broken_empty/
+# pilot 2: only the four final logs (one per model) behind review/pilot2_summary.md;
+# the interrupted attempts stay local
+!logs/pilot2/
+logs/pilot2/*
+!logs/pilot2/2026-11-14T16-13-29-00-00_orchid-pilot_cKXaw6Wx7fAMV8K7p34SDE.eval
+!logs/pilot2/2026-11-14T16-24-58-00-00_orchid-pilot_HfPqCGzmASM86GZ5QQKNkT.eval
+!logs/pilot2/2026-11-14T16-51-14-00-00_orchid-pilot_mFYkyGtzNKkLk5Eu6si8j5.eval
+!logs/pilot2/2026-11-14T16-51-14-00-00_orchid-pilot_HBJ65JUkKf3QgyqQrGZLs2.eval

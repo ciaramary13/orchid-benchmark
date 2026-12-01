@@ -5,6 +5,7 @@ mcp
 pytest
 inspect_ai
 openai                # model access through OpenRouter
+matplotlib            # report charts (harness/report_charts.py)
 # only needed to re-pull data from WRDS / FRED
 wrds
 python-dotenv
