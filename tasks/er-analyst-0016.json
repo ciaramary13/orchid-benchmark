@@ -1,0 +1,37 @@
+{
+  "id": "er-analyst-0016",
+  "firm": "equity_research",
+  "role": "analyst",
+  "category": "calculation",
+  "difficulty": 2,
+  "as_of": "2024-09-30",
+  "query": "Microsoft's FY2024 free cash flow (operating cash flow minus capex) and its FCF yield on the market cap at the fiscal year-end?",
+  "definition": "FCF = Compustat oancf - capx (capx is a positive outflow), fiscal year ending June 2024; market cap = CRSP market cap on 28 Jun 2024 (last trading day of the fiscal year); FCF yield = FCF / market cap",
+  "gold": {
+    "fcf_usd_m": 74071.0,
+    "operating_cash_flow_usd_m": 118548.0,
+    "capex_usd_m": 44477.0,
+    "market_cap_usd_bn": 3322.6,
+    "fcf_yield_pct": 2.23,
+    "price_date": "2024-06-28"
+  },
+  "tolerance": {
+    "rel": 0.01,
+    "abs_pp": 0.05
+  },
+  "pass_rule": [
+    "FCF within 1%",
+    "FCF yield within 0.05 pp"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_fundamentals",
+    "get_prices"
+  ],
+  "data_sources": [
+    "compustat.funda",
+    "crsp.msf_v2"
+  ],
+  "gold_script": "gold/er-analyst-0016.py",
+  "reviewed_by": []
+}

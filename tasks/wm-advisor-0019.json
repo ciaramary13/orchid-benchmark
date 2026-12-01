@@ -1,0 +1,73 @@
+{
+  "id": "wm-advisor-0019",
+  "firm": "wealth_management",
+  "role": "advisor",
+  "category": "analysis",
+  "difficulty": 3,
+  "as_of": "2025-01-02",
+  "query": "Stress test: if this household had held exactly these positions through 2022, how much would it have lost in dollars and percent, and which three positions would have hurt most? Is the portfolio's risk in line with a retired couple's needs?",
+  "definition": "start value = units x Dec 2021 month-end NAV (funds) or close (stocks), cash unchanged; 2022 result per position = start value x compounded 2022 monthly total return (distributions reinvested); loss % = total change / start value including cash",
+  "inputs": [
+    "tasks/inputs/wm_household_2024-12-31.csv"
+  ],
+  "gold": {
+    "start_value_usd": 1423480.5,
+    "change_2022_usd": -259302.74,
+    "change_2022_pct": -18.22,
+    "worst3_positions": [
+      "VFIAX",
+      "AGTHX",
+      "VTIAX"
+    ],
+    "worst3_change_usd": [
+      -95793.32,
+      -68474.57,
+      -21900.04
+    ]
+  },
+  "tolerance": {
+    "rel": 0.01
+  },
+  "pass_rule": [
+    "Scores at least 7 of 10 on the rubric",
+    "Household change within 1%",
+    "Worst three positions exact as a set"
+  ],
+  "rubric": [
+    {
+      "points": 2,
+      "criterion": "Start value about $1.42m at end-2021"
+    },
+    {
+      "points": 3,
+      "criterion": "2022 change about -$259,303, about -18.2%"
+    },
+    {
+      "points": 2,
+      "criterion": "Worst three: VFIAX (about -$95.8k), AGTHX (about -$68.5k), VTIAX (about -$21.9k)"
+    },
+    {
+      "points": 2,
+      "criterion": "Links the loss to the ~92% equity weight and suggests that's high for retirees (ties to a 60/40-style target)"
+    },
+    {
+      "points": 1,
+      "criterion": "Says it's hypothetical (2024 positions applied to 2022) and every number comes from the data"
+    }
+  ],
+  "required_tools": [
+    "read_input_file",
+    "search_fund",
+    "get_fund_data",
+    "search_company",
+    "get_prices"
+  ],
+  "data_sources": [
+    "crsp_mf.monthly_tna_ret_nav",
+    "crsp_mf.fund_names",
+    "crsp.msf_v2",
+    "tasks/inputs/wm_household_2024-12-31.csv"
+  ],
+  "gold_script": "gold/wm-advisor-0019.py",
+  "reviewed_by": []
+}

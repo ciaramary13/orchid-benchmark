@@ -1,0 +1,32 @@
+{
+  "id": "wm-advisor-0006",
+  "firm": "wealth_management",
+  "role": "advisor",
+  "category": "lookup",
+  "difficulty": 2,
+  "as_of": "2025-01-15",
+  "query": "What's VTIAX's expense ratio, from its latest annual report out by today, and which fiscal year is that report for?",
+  "definition": "share class trading as VTIAX; expense ratio from the latest fiscal year whose annual report was public on the as-of date (fiscal year-end + 70 days); VTIAX's fiscal year ends 31 Oct, and the FY2024 report became public on 9 Jan 2025",
+  "gold": {
+    "expense_ratio_pct": 0.11,
+    "fiscal_year_end": "2024-10-31",
+    "previous_report_ratio_pct": 0.12
+  },
+  "tolerance": {
+    "abs_pct": 0.005
+  },
+  "pass_rule": [
+    "Expense ratio 0.11% (FY ending Oct 2024), not 0.12% (FY2023)"
+  ],
+  "required_tools": [
+    "search_fund",
+    "get_fund_data"
+  ],
+  "data_sources": [
+    "crsp_mf.monthly_tna_ret_nav",
+    "crsp_mf.fund_names",
+    "crsp_mf.fund_fees"
+  ],
+  "gold_script": "gold/wm-advisor-0006.py",
+  "reviewed_by": []
+}

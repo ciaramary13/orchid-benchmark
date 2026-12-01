@@ -1,0 +1,71 @@
+{
+  "id": "wm-advisor-0016",
+  "firm": "wealth_management",
+  "role": "advisor",
+  "category": "screen",
+  "difficulty": 2,
+  "as_of": "2023-01-03",
+  "query": "Looking back at 2022: rank the 10 securities this household holds (its 7 funds and 3 stocks) by their 2022 total return. Which did best and worst, and which were the bottom three?",
+  "definition": "retrospective: uses only the household file's list of securities (the file is dated 2024); fund = compounded monthly net-of-fee total returns Jan-Dec 2022; stock = compounded CRSP monthly total returns Jan-Dec 2022",
+  "inputs": [
+    "tasks/inputs/wm_household_2024-12-31.csv"
+  ],
+  "gold": {
+    "best_ticker": "JNJ",
+    "best_return_pct": 5.97,
+    "worst_ticker": "AGTHX",
+    "worst_return_pct": -30.72,
+    "bottom3_tickers": [
+      "AGTHX",
+      "MSFT",
+      "AAPL"
+    ],
+    "ranking": [
+      "JNJ",
+      "DODGX",
+      "VBTLX",
+      "PTTRX",
+      "VTIAX",
+      "IVV",
+      "VFIAX",
+      "AAPL",
+      "MSFT",
+      "AGTHX"
+    ],
+    "returns_pct": {
+      "JNJ": 5.97,
+      "DODGX": -7.22,
+      "VBTLX": -13.16,
+      "PTTRX": -14.08,
+      "VTIAX": -16.01,
+      "IVV": -18.13,
+      "VFIAX": -18.15,
+      "AAPL": -26.4,
+      "MSFT": -28.02,
+      "AGTHX": -30.72
+    }
+  },
+  "tolerance": {
+    "abs_pp": 0.2
+  },
+  "pass_rule": [
+    "Best (JNJ) and worst (AGTHX) exact",
+    "Their returns within 0.2 pp",
+    "Bottom three exact as a set"
+  ],
+  "required_tools": [
+    "read_input_file",
+    "search_fund",
+    "get_fund_data",
+    "search_company",
+    "get_prices"
+  ],
+  "data_sources": [
+    "crsp_mf.monthly_tna_ret_nav",
+    "crsp_mf.fund_names",
+    "crsp.msf_v2",
+    "tasks/inputs/wm_household_2024-12-31.csv"
+  ],
+  "gold_script": "gold/wm-advisor-0016.py",
+  "reviewed_by": []
+}

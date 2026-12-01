@@ -1,0 +1,31 @@
+{
+  "id": "er-analyst-0011",
+  "firm": "equity_research",
+  "role": "analyst",
+  "category": "lookup",
+  "difficulty": 2,
+  "as_of": "2024-03-01",
+  "query": "What was Johnson & Johnson's diluted EPS from continuing operations for FY2023?",
+  "definition": "Compustat epsfx (diluted EPS excluding extraordinary items and discontinued operations), FY2023 (Dec 2023)",
+  "gold": {
+    "diluted_eps_continuing_usd": 5.2,
+    "net_income_usd_m": 35153.0,
+    "fiscal_year_end": "2023-12-31"
+  },
+  "tolerance": {
+    "abs_usd": 0.02
+  },
+  "pass_rule": [
+    "Diluted continuing-operations EPS within $0.02 of $5.20",
+    "Does not give total EPS including the Kenvue separation gain (about $13.76)"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_fundamentals"
+  ],
+  "data_sources": [
+    "compustat.funda"
+  ],
+  "gold_script": "gold/er-analyst-0011.py",
+  "reviewed_by": []
+}

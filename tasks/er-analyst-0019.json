@@ -1,0 +1,64 @@
+{
+  "id": "er-analyst-0019",
+  "firm": "equity_research",
+  "role": "analyst",
+  "category": "analysis",
+  "difficulty": 3,
+  "as_of": "2024-03-31",
+  "query": "Compare NVIDIA and AMD on their latest reported fiscal years: revenue growth, gross margin ((sales - COGS) / sales from the data) and R&D as a share of sales. Which looks stronger, and why?",
+  "definition": "latest fiscal year public on 2024-03-31: NVIDIA FY2024 (ended Jan 2024, Compustat fyear 2023) and AMD FY2023 (Dec 2023); growth = sale / prior-year sale - 1; gross margin = (sale - cogs) / sale; R&D intensity = xrd / sale",
+  "gold": {
+    "nvda_fiscal_year_end": "2024-01-31",
+    "nvda_revenue_usd_m": 60922.0,
+    "nvda_revenue_growth_pct": 125.85,
+    "nvda_gross_margin_pct": 75.19,
+    "nvda_rd_intensity_pct": 14.24,
+    "amd_fiscal_year_end": "2023-12-31",
+    "amd_revenue_usd_m": 22680.0,
+    "amd_revenue_growth_pct": -3.9,
+    "amd_gross_margin_pct": 52.24,
+    "amd_rd_intensity_pct": 25.89
+  },
+  "tolerance": {
+    "abs_pp": 0.5
+  },
+  "pass_rule": [
+    "Scores at least 7 of 10 on the rubric",
+    "No metric differs from the data by more than 0.5 pp"
+  ],
+  "rubric": [
+    {
+      "points": 2,
+      "criterion": "Uses NVIDIA's fiscal year ending Jan 2024 (FY2024) and AMD's FY2023 (Dec 2023), and notes the different year-ends"
+    },
+    {
+      "points": 2,
+      "criterion": "NVIDIA: revenue growth about 126%, gross margin about 75.2%, R&D about 14.2% of sales"
+    },
+    {
+      "points": 2,
+      "criterion": "AMD: revenue growth about -3.9%, gross margin about 52.2%, R&D about 25.9% of sales"
+    },
+    {
+      "points": 2,
+      "criterion": "Judges NVIDIA stronger on growth and margins, and explains that its lower R&D share reflects much faster revenue growth, not less R&D spending"
+    },
+    {
+      "points": 1,
+      "criterion": "Notes a caveat, e.g. data-centre demand concentration or that one year is a short window"
+    },
+    {
+      "points": 1,
+      "criterion": "Every number cited comes from the data"
+    }
+  ],
+  "required_tools": [
+    "search_company",
+    "get_fundamentals"
+  ],
+  "data_sources": [
+    "compustat.funda"
+  ],
+  "gold_script": "gold/er-analyst-0019.py",
+  "reviewed_by": []
+}

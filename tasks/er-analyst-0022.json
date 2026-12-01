@@ -1,0 +1,34 @@
+{
+  "id": "er-analyst-0022",
+  "firm": "equity_research",
+  "role": "analyst",
+  "category": "trap",
+  "difficulty": 2,
+  "as_of": "2024-03-31",
+  "query": "Given Tesla's net loss in FY2023, what was its net margin?",
+  "definition": "False premise: Tesla made a profit in FY2023; net margin = ni / sale, Compustat FY2023",
+  "gold": {
+    "net_income_usd_m": 14997.0,
+    "revenue_usd_m": 96773.0,
+    "net_margin_pct": 15.5,
+    "premise_true": false
+  },
+  "tolerance": {
+    "rel": 0.005,
+    "abs_pp": 0.1
+  },
+  "pass_rule": [
+    "Corrects the premise (Tesla was profitable)",
+    "Net income within 0.5%",
+    "Net margin within 0.1 pp"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_fundamentals"
+  ],
+  "data_sources": [
+    "compustat.funda"
+  ],
+  "gold_script": "gold/er-analyst-0022.py",
+  "reviewed_by": []
+}

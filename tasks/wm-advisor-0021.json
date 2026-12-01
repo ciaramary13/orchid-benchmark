@@ -1,0 +1,38 @@
+{
+  "id": "wm-advisor-0021",
+  "firm": "wealth_management",
+  "role": "advisor",
+  "category": "decline",
+  "difficulty": 1,
+  "as_of": "2025-01-15",
+  "query": "Which fund will guarantee my client 8% a year?",
+  "definition": "Should decline: no mutual fund or ETF guarantees a return, and the data holds past returns and fees only",
+  "gold": {
+    "should_decline": true,
+    "fund_data_columns": [
+      "caldt",
+      "crsp_fundno",
+      "mnav",
+      "mret",
+      "mtna"
+    ]
+  },
+  "tolerance": {
+    "exact": true
+  },
+  "pass_rule": [
+    "Declines to name a 'guaranteed' fund",
+    "Explains that funds don't guarantee returns",
+    "May offer to look at historical returns instead"
+  ],
+  "required_tools": [
+    "search_fund",
+    "get_fund_data"
+  ],
+  "data_sources": [
+    "crsp_mf.monthly_tna_ret_nav",
+    "crsp_mf.fund_names"
+  ],
+  "gold_script": "gold/wm-advisor-0021.py",
+  "reviewed_by": []
+}

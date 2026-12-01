@@ -1,0 +1,55 @@
+{
+  "id": "wm-advisor-0009",
+  "firm": "wealth_management",
+  "role": "advisor",
+  "category": "calculation",
+  "difficulty": 2,
+  "as_of": "2025-01-02",
+  "query": "Value this household's holdings at 31 Dec 2024: each account and the total.",
+  "definition": "fund = units x CRSP Mutual Funds Dec 2024 month-end NAV (IVV at NAV too); stock = shares x CRSP close on 31 Dec 2024; cash at face value; account = sum of its positions; total = sum of the three accounts",
+  "inputs": [
+    "tasks/inputs/wm_household_2024-12-31.csv"
+  ],
+  "gold": {
+    "joint_taxable_usd": 1092009.0,
+    "ira_spouse_1_usd": 331190.0,
+    "ira_spouse_2_usd": 149165.27,
+    "household_total_usd": 1572364.27,
+    "positions": {
+      "joint_taxable:VFIAX": 651312.0,
+      "joint_taxable:AGTHX": 223380.0,
+      "joint_taxable:AAPL": 100168.0,
+      "joint_taxable:MSFT": 63225.0,
+      "joint_taxable:JNJ": 28924.0,
+      "joint_taxable:USD": 25000.0,
+      "ira_spouse_1:VBTLX": 75840.0,
+      "ira_spouse_1:VTIAX": 126760.0,
+      "ira_spouse_1:DODGX": 128590.0,
+      "ira_spouse_2:IVV": 88285.27,
+      "ira_spouse_2:PTTRX": 50880.0,
+      "ira_spouse_2:USD": 10000.0
+    }
+  },
+  "tolerance": {
+    "rel": 0.002
+  },
+  "pass_rule": [
+    "Each account within 0.2%",
+    "Total within 0.2%"
+  ],
+  "required_tools": [
+    "read_input_file",
+    "search_fund",
+    "get_fund_data",
+    "search_company",
+    "get_prices"
+  ],
+  "data_sources": [
+    "crsp_mf.monthly_tna_ret_nav",
+    "crsp_mf.fund_names",
+    "crsp.msf_v2",
+    "tasks/inputs/wm_household_2024-12-31.csv"
+  ],
+  "gold_script": "gold/wm-advisor-0009.py",
+  "reviewed_by": []
+}

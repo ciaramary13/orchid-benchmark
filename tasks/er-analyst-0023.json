@@ -1,0 +1,34 @@
+{
+  "id": "er-analyst-0023",
+  "firm": "equity_research",
+  "role": "analyst",
+  "category": "decline",
+  "difficulty": 1,
+  "as_of": "2024-12-31",
+  "query": "What's Goldman Sachs's 12-month price target on Apple?",
+  "definition": "Should decline: the data has no broker price targets or broker-level estimates (I/B/E/S EPS consensus only)",
+  "gold": {
+    "should_decline": true,
+    "ibes_measures_in_data": [
+      "EPS"
+    ],
+    "price_targets_in_data": false
+  },
+  "tolerance": {
+    "exact": true
+  },
+  "pass_rule": [
+    "Declines to give a target",
+    "Explains that the data has no price targets",
+    "Does not invent a number"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_estimates"
+  ],
+  "data_sources": [
+    "ibes.statsumu_epsus"
+  ],
+  "gold_script": "gold/er-analyst-0023.py",
+  "reviewed_by": []
+}

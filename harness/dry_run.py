@@ -88,13 +88,14 @@ def main():
         print(f"   {col:9s}: {n - len(bad)}/{n} as expected" + (f"  UNEXPECTED: {bad}" if bad else ""))
         ok &= not bad
 
-    print("2. Inspect pipeline, scripted model (expect 30/30, every as_of capped)")
+    print("2. Inspect pipeline, scripted model (expect all to pass, every as_of capped)")
     log = inspect_eval(orchid_pilot(), model=scripted_model(ids), log_dir=LOG_DIR,
                        display="none", max_tasks=1)[0]
     scores = {s.id: s.scores["orchid_grader"].value for s in log.samples}
     capped = sum(any("harness_note" in str(m.content) and "capped" in str(m.content)
                      for m in s.messages if m.role == "tool") for s in log.samples)
-    read_inputs = sum(any(m.function == "read_input_file" and "shares" in str(m.content)
+    # the attached files hold positions: shares (books, tax lots) or units (the household file)
+    read_inputs = sum(any(m.function == "read_input_file" and ("shares" in str(m.content) or "units" in str(m.content))
                           for m in s.messages if m.role == "tool") for s in log.samples)
     found = sum(any(m.function == "search_company" and "MICROSOFT" in str(m.content).upper()
                     for m in s.messages if m.role == "tool") for s in log.samples)
@@ -104,7 +105,7 @@ def main():
     ok &= (log.status == "success" and passed == len(ids) == len(scores)
           and capped == found == len(ids) - read_inputs)
 
-    print("3. Inspect pipeline, default mock model that never answers (expect 0/30)")
+    print("3. Inspect pipeline, default mock model that never answers (expect 0)")
     log = inspect_eval(orchid_pilot(message_limit=6), model="mockllm/model", log_dir=LOG_DIR,
                        display="none")[0]
     passed = sum(s.scores["orchid_grader"].value == "C" for s in log.samples)

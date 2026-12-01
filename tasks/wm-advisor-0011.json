@@ -1,0 +1,32 @@
+{
+  "id": "wm-advisor-0011",
+  "firm": "wealth_management",
+  "role": "advisor",
+  "category": "calculation",
+  "difficulty": 2,
+  "as_of": "2023-01-31",
+  "query": "VBTLX in 2022: what was its calendar-year total return, and its maximum drawdown measured on month-end values?",
+  "definition": "monthly net-of-fee total returns (distributions reinvested) Jan-Dec 2022; index = 1 at end-2021 (counts as a peak); drawdown = index / running peak - 1; max drawdown = the lowest",
+  "gold": {
+    "return_2022_pct": -13.16,
+    "max_drawdown_pct": -15.75,
+    "trough_month_end": "2022-10-31"
+  },
+  "tolerance": {
+    "abs_pp": 0.1
+  },
+  "pass_rule": [
+    "2022 return within 0.1 pp",
+    "Max drawdown within 0.1 pp"
+  ],
+  "required_tools": [
+    "search_fund",
+    "get_fund_data"
+  ],
+  "data_sources": [
+    "crsp_mf.monthly_tna_ret_nav",
+    "crsp_mf.fund_names"
+  ],
+  "gold_script": "gold/wm-advisor-0011.py",
+  "reviewed_by": []
+}

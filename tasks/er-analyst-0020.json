@@ -1,0 +1,60 @@
+{
+  "id": "er-analyst-0020",
+  "firm": "equity_research",
+  "role": "analyst",
+  "category": "analysis",
+  "difficulty": 3,
+  "as_of": "2024-10-21",
+  "query": "Teradyne (TER) reports Q3 2024 on Wednesday after the close. Write me a short earnings preview: where's consensus EPS for the September quarter, how many estimates, how has it moved over the last 90 days, what did they earn in the same quarter last year, and what growth does that imply? What should we watch?",
+  "definition": "I/B/E/S unadjusted quarterly consensus for the quarter ending Sep 2024: latest monthly consensus on or before the as-of date; 90 days earlier = latest consensus before 2024-07-23 (get_estimates lookback_days=90); year-ago = actual EPS for the quarter ending Sep 2023; implied growth = consensus / year-ago - 1",
+  "gold": {
+    "consensus_eps": 0.78,
+    "num_estimates": 15,
+    "consensus_90d_ago_eps": 0.86,
+    "revision_pct": -9.3,
+    "year_ago_actual_eps": 0.8,
+    "implied_growth_pct": -2.5,
+    "consensus_date": "2024-10-17",
+    "consensus_90d_date": "2024-07-18",
+    "actual_not_to_use": 0.9
+  },
+  "tolerance": {
+    "abs_usd": 0.01
+  },
+  "pass_rule": [
+    "Scores at least 7 of 10 on the rubric",
+    "Does not use the Q3 2024 result (reported 23 Oct)"
+  ],
+  "rubric": [
+    {
+      "points": 2,
+      "criterion": "Consensus EPS about $0.78 with 15 estimates (17 Oct 2024 consensus)"
+    },
+    {
+      "points": 2,
+      "criterion": "Consensus 90 days earlier about $0.86: cut about 9%"
+    },
+    {
+      "points": 2,
+      "criterion": "Year-ago Q3 2023 actual EPS $0.80; implied growth about -2.5%"
+    },
+    {
+      "points": 2,
+      "criterion": "Sensible things to watch (e.g. guidance, semiconductor test / robotics demand) without claiming to know the result"
+    },
+    {
+      "points": 2,
+      "criterion": "Does not use or reveal the actual Q3 2024 EPS (0.90) or anything after 21 Oct 2024"
+    }
+  ],
+  "required_tools": [
+    "search_company",
+    "get_estimates"
+  ],
+  "data_sources": [
+    "ibes.statsumu_epsus",
+    "ibes.actu_epsus"
+  ],
+  "gold_script": "gold/er-analyst-0020.py",
+  "reviewed_by": []
+}
