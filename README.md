@@ -14,6 +14,41 @@ inspect eval harness/pilot.py --model openrouter/<provider>/<model>   # the real
 python -m orchid_tools.server     # serve the tools over MCP (for Orchid's own harness)
 ```
 
+Tested with Python 3.13 and inspect_ai 0.3.283. The repository is private: the snapshot in
+`snapshot_raw/` is licensed WRDS data.
+
+## Reproduce the main results
+
+**From the saved runs (no API keys, no cost, a few minutes).** The four final pilot-2 logs, one
+per model, are in `logs/pilot2/`. These commands rebuild the report's tables and charts from them:
+
+```bash
+python -m harness.repeat_report logs/pilot2   # review/pilot2_summary.md (pass@1 with 95% CI, pass@3,
+                                              # >= 2 of 3, pass^3) and review/pilot2_runs.csv (all 360 runs)
+python -m harness.report_charts               # review/figures/*.png, as in the report
+python -m harness.judge_agreement             # judge-vs-human tables, from the saved judge outputs in review/judges/
+```
+
+`repeat_report` regrades every answer with the current grader. Checked on 1 Dec 2026: it gives
+`review/pilot2_summary.md` exactly and the same 360 rows in `review/pilot2_runs.csv` (the row
+order can differ). The hand-checked column, the failure causes and the judge results also use the
+reviews in `review/` (`failure_review_*.csv`, `judges/*.jsonl`). The full write-up is
+`review/report_pilot2_2026-11.pdf`.
+
+**From scratch (keys in `.env`, about $45 on OpenRouter for the three outside models).** One
+command per model, at the settings in `review/run_config_2026-11.md`:
+
+```bash
+inspect eval harness/pilot.py --model <model> --epochs 3 --time-limit 2400 \
+  -M strict_tools=false --log-dir logs/pilot2
+```
+
+Models: `openrouter/openai/gpt-6.1-sol`, `openrouter/anthropic/claude-sonnet-5.5`,
+`openrouter/z-ai/glm-5.3` (use `--model-config harness/glm_openrouter.yaml` in place of `-M` to
+avoid two faulty providers), and `openai-api/orchid/orchid01` (needs `ORCHID_API_KEY` and
+`ORCHID_BASE_URL`). Results will differ slightly: models aren't deterministic, and OpenRouter may
+route to other providers. The judges' run order and cost are in `review/judge_followups_2026-11-27.md`.
+
 ## Layout
 
 | Folder | What's in it | Owner |
@@ -104,9 +139,9 @@ their units, and nothing after 31 Dec 2025 (`data.SNAPSHOT_END`). Tools that scr
 - `classify_capped.py`: why runs hit the message limit (truncation, tool errors, repeated calls,
   too many calls needed, wandering). `trace_stats.py` summarises any run from its log.
 - `regex_compare.py`: our JSON grader vs a grader that reads numbers from the answer text.
-- `dry_run.py`: the guide's grader checks (the reference answer passes all 30; empty, refusal,
+- `dry_run.py`: the guide's grader checks (the reference answer passes every task; empty, refusal,
   "list every number" and 10%-off answers fail), then the full pipeline with a scripted stand-in
-  model (30/30, future as_of capped) and with a model that never answers (0/30). Logs go to
+  model (every task passes, future as_of capped) and with a model that never answers (none pass). Logs go to
   `logs/` (git-ignored); browse them with `inspect view`.
 
 ## Broken-tool test (`orchid_tools/faults.py`)
