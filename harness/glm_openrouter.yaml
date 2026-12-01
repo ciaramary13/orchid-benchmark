@@ -1,0 +1,13 @@
+# Model arguments for GLM-5.3 on OpenRouter in the next full run (report section 6).
+#
+#   inspect eval harness/pilot.py --model openrouter/z-ai/glm-5.3 --model-config harness/glm_openrouter.yaml ...
+#
+# In pilot 2, two OpenRouter providers dropped GLM's tool arguments: Decart sent get_prices calls
+# with null dates (hf-quant-0002 run 3, hf-pm-0006 run 3), and InferenceNet dropped tool-call ids.
+# OpenRouter's raw responses already had the faults, so the model wasn't to blame. This file keeps
+# those two providers out. Other providers may need adding after a tool-argument check before the run.
+
+strict_tools: false        # same tool definitions for every model (run_config_2026-11.md)
+provider:
+  ignore: ["Decart", "InferenceNet"]
+  require_parameters: true # only providers that support every request parameter, tools included

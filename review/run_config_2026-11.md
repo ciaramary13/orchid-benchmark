@@ -92,3 +92,8 @@ None of these files affects a run.
 - GPT `2026-11-14T16-51-14…HBJ65JUkKf3QgyqQrGZLs2.eval`
 
 Results: `review/pilot2_summary.md` (per model and category) and `review/pilot2_runs.csv` (one row per run).
+
+## For the next run (added 30 Nov)
+
+- **GLM-5.3:** run with `--model-config harness/glm_openrouter.yaml` in place of `-M strict_tools=false`. It keeps OpenRouter away from the two providers that dropped GLM's tool arguments in pilot 2 (Decart, InferenceNet); the file has the details. Check a few GLM runs' tool arguments before the full run, since other providers weren't tested.
+- **Hand-grading sheets** (`python -m harness.report`) now show each answer in full. The 1,500-character cut hid part of the `wm-advisor-0004` answer (B5).

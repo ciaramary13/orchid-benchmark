@@ -96,3 +96,11 @@ def test_repeated_run_summary():
     assert m["flipped"] == ["b", "c"]
     lo, hi = wilson(15, 30)
     assert lo < 0.5 < hi and abs((lo + hi) / 2 - 0.5) < 1e-9
+
+
+def test_hand_grade_sheet_keeps_full_answers():
+    from harness.report import CELL_LIMIT, fit_cell
+    long_answer = "start " + "x" * 5000 + " end"   # longer than the old 1,500-character cut
+    assert fit_cell(long_answer) == long_answer
+    too_long = "y" * (CELL_LIMIT + 10)
+    assert fit_cell(too_long).startswith("y" * CELL_LIMIT) and "10 more characters" in fit_cell(too_long)

@@ -26,6 +26,16 @@ FAILURE_TAGS = ("wrong_tool_or_args | wrong_period | unit_or_scale | look_ahead 
                 "hallucinated_number | accepted_false_premise | gave_up_or_looped")
 
 
+CELL_LIMIT = 32_000   # Excel holds at most 32,767 characters in a cell
+
+
+def fit_cell(text, limit=CELL_LIMIT):
+    """The whole text, unless it is too long for one spreadsheet cell; then the start, marked."""
+    if len(text) <= limit:
+        return text
+    return text[:limit] + f" …[{len(text) - limit:,} more characters; see the log]"
+
+
 def latest_logs(log_dir):
     """The newest complete log per model."""
     logs = {}
@@ -60,8 +70,11 @@ def rows_for(log):
             "as_of_capped": capped,
             "tokens": s.model_usage and sum(u.total_tokens for u in s.model_usage.values()),
             "seconds": round(s.total_time or 0, 1),
-            "answer": answer[-1500:],
-            "tool_calls": " ; ".join(calls)[:1500],
+            # the full answer: cutting it to the last 1,500 characters hid parts of long answers
+            # from the hand graders (wm-advisor-0004, B5). Only an answer longer than a
+            # spreadsheet cell can hold is cut, and the cut is marked.
+            "answer": fit_cell(answer),
+            "tool_calls": fit_cell(" ; ".join(calls)),
             "hand_grade_james": "", "hand_grade_ciara": "",
             "first_failure_tag": "", "notes": "",
         }
