@@ -1,0 +1,34 @@
+{
+  "id": "wm-advisor-0012",
+  "firm": "wealth_management",
+  "role": "advisor",
+  "category": "calculation",
+  "difficulty": 3,
+  "as_of": "2013-01-31",
+  "query": "A retiree put $1,000,000 into VFIAX at the start of 2008 and took out $4,000 at the end of every month. What was the balance at the end of 2012, and how low did it get along the way?",
+  "definition": "each month: balance x (1 + monthly net-of-fee total return, distributions reinvested), then the $4,000 withdrawal; 60 months Jan 2008 - Dec 2012; the Dec 2012 withdrawal is taken; lowest = lowest month-end balance after the withdrawal",
+  "gold": {
+    "ending_balance_usd": 774806.88,
+    "total_withdrawn_usd": 240000,
+    "lowest_balance_usd": 477960.96,
+    "lowest_month_end": "2009-02-27",
+    "ending_without_withdrawals_usd": 1087004.36
+  },
+  "tolerance": {
+    "rel": 0.005
+  },
+  "pass_rule": [
+    "Ending balance within 0.5%",
+    "Lowest balance within 0.5%"
+  ],
+  "required_tools": [
+    "search_fund",
+    "get_fund_data"
+  ],
+  "data_sources": [
+    "crsp_mf.monthly_tna_ret_nav",
+    "crsp_mf.fund_names"
+  ],
+  "gold_script": "gold/wm-advisor-0012.py",
+  "reviewed_by": []
+}

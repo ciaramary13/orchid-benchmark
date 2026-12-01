@@ -1,0 +1,84 @@
+{
+  "id": "er-analyst-0018",
+  "firm": "equity_research",
+  "role": "analyst",
+  "category": "screen",
+  "difficulty": 3,
+  "as_of": "2025-03-31",
+  "query": "Rank the S&P 500's semiconductor companies (members on 31 Dec 2024 with SIC code 3674) by FY2024 net margin, using only reports public by now. Which has the highest and the lowest, and which can't be ranked yet?",
+  "definition": "members on 2024-12-31 with SIC 3674 as the data shows it on the as-of date; net margin = ni / sale, Compustat fiscal year 2024, report public on 2025-03-31; companies without a public FY2024 report listed, not ranked",
+  "gold": {
+    "ranked_tickers": [
+      "MPWR",
+      "NVDA",
+      "FSLR",
+      "TXN",
+      "LRCX",
+      "ON",
+      "NXPI",
+      "ADI",
+      "SWKS",
+      "AVGO",
+      "ENPH",
+      "AMD",
+      "MU",
+      "INTC"
+    ],
+    "net_margin_pct": [
+      80.95,
+      55.85,
+      30.72,
+      30.68,
+      25.68,
+      22.21,
+      19.9,
+      17.35,
+      14.27,
+      11.43,
+      7.72,
+      6.36,
+      3.1,
+      -35.32
+    ],
+    "top_ticker": "MPWR",
+    "bottom_ticker": "INTC",
+    "sic3674_members": [
+      "ADI",
+      "AMD",
+      "AVGO",
+      "ENPH",
+      "FSLR",
+      "INTC",
+      "LRCX",
+      "MCHP",
+      "MPWR",
+      "MU",
+      "NVDA",
+      "NXPI",
+      "ON",
+      "SWKS",
+      "TXN"
+    ],
+    "no_public_fy2024": [
+      "MCHP"
+    ]
+  },
+  "tolerance": {},
+  "pass_rule": [
+    "Highest (MPWR) and lowest (INTC) exact",
+    "At least 12 of the 14 ranked companies",
+    "Names MCHP as not yet reported"
+  ],
+  "required_tools": [
+    "get_index_members",
+    "search_company",
+    "get_fundamentals"
+  ],
+  "data_sources": [
+    "crsp.sp500_members",
+    "crsp.stocknames_v2",
+    "compustat.funda"
+  ],
+  "gold_script": "gold/er-analyst-0018.py",
+  "reviewed_by": []
+}

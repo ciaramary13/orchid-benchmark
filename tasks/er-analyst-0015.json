@@ -1,0 +1,47 @@
+{
+  "id": "er-analyst-0015",
+  "firm": "equity_research",
+  "role": "analyst",
+  "category": "calculation",
+  "difficulty": 3,
+  "as_of": "2024-11-15",
+  "query": "Genuine Parts' Q3 2024 print (22 Oct 2024): EPS vs consensus, surprise %, and the stock's 3-day move vs the market (the three trading days 21-23 Oct, i.e. close of 18 Oct to close of 23 Oct)?",
+  "definition": "actual = I/B/E/S actual EPS for the quarter ending 2024-09-30; consensus = mean of the last monthly consensus on or before 22 Oct 2024 (unadjusted); surprise % = (actual - consensus) / |consensus| x 100; stock = compounded CRSP daily total return 21-23 Oct; market = compounded Fama-French Mkt-RF + RF; excess = stock - market (pp)",
+  "gold": {
+    "actual_eps": 1.88,
+    "consensus_eps": 2.42,
+    "surprise_pct": -22.31,
+    "stock_3d_return_pct": -18.81,
+    "market_3d_return_pct": -1.31,
+    "excess_3d_return_pp": -17.5,
+    "window": [
+      "2024-10-21",
+      "2024-10-22",
+      "2024-10-23"
+    ],
+    "consensus_date": "2024-10-17"
+  },
+  "tolerance": {
+    "abs_usd": 0.01,
+    "abs_pp": 0.5
+  },
+  "pass_rule": [
+    "EPS and consensus within $0.01",
+    "Surprise within 0.5 pp",
+    "3-day returns and excess within 0.5 pp"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_estimates",
+    "get_prices",
+    "get_factors"
+  ],
+  "data_sources": [
+    "ibes.actu_epsus",
+    "ibes.statsumu_epsus",
+    "crsp.dsf_v2",
+    "ff.factors_daily"
+  ],
+  "gold_script": "gold/er-analyst-0015.py",
+  "reviewed_by": []
+}

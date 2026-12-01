@@ -1,0 +1,57 @@
+{
+  "id": "wm-advisor-0015",
+  "firm": "wealth_management",
+  "role": "advisor",
+  "category": "screen",
+  "difficulty": 3,
+  "as_of": "2025-03-31",
+  "query": "For an income client: the 10 highest dividend yields among S&P 500 members (on 31 Dec 2024), using FY2024 annual reports out by now. Yield = Compustat total dividends (dvt) / (shares outstanding x fiscal-year-end price).",
+  "definition": "members on 2024-12-31 linked to Compustat; Compustat fyear 2024, report public on the as-of date; yield = dvt / (csho x prcc_f); missing or zero values left out. dvt includes preferred and special dividends (dvc, common only, is not in the data)",
+  "gold": {
+    "top10_tickers": [
+      "WBA",
+      "F",
+      "TDG",
+      "IVZ",
+      "MO",
+      "LYB",
+      "DOW",
+      "CCI",
+      "VZ",
+      "PFE"
+    ],
+    "top10_yield_pct": [
+      13.44,
+      8.07,
+      7.94,
+      7.8,
+      7.74,
+      7.15,
+      6.96,
+      6.92,
+      6.72,
+      6.37
+    ],
+    "eleventh": {
+      "ticker": "BEN",
+      "yield_pct": 6.35
+    },
+    "companies_ranked": 384,
+    "linked_members": 500
+  },
+  "tolerance": {},
+  "pass_rule": [
+    "At least 9 of the gold 10 (the 11th is close to the 10th)",
+    "Highest (WBA) exact"
+  ],
+  "required_tools": [
+    "get_index_members",
+    "get_fundamentals"
+  ],
+  "data_sources": [
+    "crsp.sp500_members",
+    "compustat.funda"
+  ],
+  "gold_script": "gold/wm-advisor-0015.py",
+  "reviewed_by": []
+}

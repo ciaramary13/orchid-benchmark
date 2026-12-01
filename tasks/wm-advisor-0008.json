@@ -1,0 +1,31 @@
+{
+  "id": "wm-advisor-0008",
+  "firm": "wealth_management",
+  "role": "advisor",
+  "category": "lookup",
+  "difficulty": 2,
+  "as_of": "2025-01-02",
+  "query": "A client is wiring GBP 250,000 to their US account at the 31 Dec 2024 spot rate. What's the rate in US dollars per pound, and how many dollars arrive?",
+  "definition": "Datastream spot GBP rate on 2024-12-31 (get_fx_rate quotes pounds per dollar); USD per GBP = 1 / rate; dollars = 250,000 x USD per GBP",
+  "gold": {
+    "usd_per_gbp": 1.2514,
+    "usd_received": 312837.59,
+    "gbp_per_usd_stored": 0.799137
+  },
+  "tolerance": {
+    "abs": 0.0005,
+    "abs_usd": 150
+  },
+  "pass_rule": [
+    "USD per GBP within 0.0005",
+    "Dollars within $150"
+  ],
+  "required_tools": [
+    "get_fx_rate"
+  ],
+  "data_sources": [
+    "datastream.fx_daily"
+  ],
+  "gold_script": "gold/wm-advisor-0008.py",
+  "reviewed_by": []
+}

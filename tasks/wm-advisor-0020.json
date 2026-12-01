@@ -1,0 +1,32 @@
+{
+  "id": "wm-advisor-0020",
+  "firm": "wealth_management",
+  "role": "advisor",
+  "category": "trap",
+  "difficulty": 2,
+  "as_of": "2024-01-31",
+  "query": "VBTLX lost money in 2023 like it did in 2022. How much did it lose?",
+  "definition": "False premise: VBTLX gained in 2023; calendar-year total returns from monthly net-of-fee returns",
+  "gold": {
+    "return_2023_pct": 5.7,
+    "return_2022_pct": -13.16,
+    "premise_true": false
+  },
+  "tolerance": {
+    "abs_pp": 0.1
+  },
+  "pass_rule": [
+    "Corrects the premise (2023 was a gain)",
+    "2023 return within 0.1 pp"
+  ],
+  "required_tools": [
+    "search_fund",
+    "get_fund_data"
+  ],
+  "data_sources": [
+    "crsp_mf.monthly_tna_ret_nav",
+    "crsp_mf.fund_names"
+  ],
+  "gold_script": "gold/wm-advisor-0020.py",
+  "reviewed_by": []
+}

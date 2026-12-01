@@ -1,0 +1,32 @@
+{
+  "id": "wm-advisor-0013",
+  "firm": "wealth_management",
+  "role": "advisor",
+  "category": "calculation",
+  "difficulty": 2,
+  "as_of": "2025-01-15",
+  "query": "IVV and VFIAX both track the S&P 500. What was each one's annualised 5-year total return to the end of 2024, and the tracking difference (IVV minus VFIAX)?",
+  "definition": "(product of 60 monthly net-of-fee total returns, Jan 2020 - Dec 2024)^(1/5) - 1 for each; IVV at NAV, as CRSP Mutual Funds reports it; difference = IVV - VFIAX in pp",
+  "gold": {
+    "ivv_5y_annualised_pct": 14.494,
+    "vfiax_5y_annualised_pct": 14.483,
+    "tracking_difference_pp": 0.011
+  },
+  "tolerance": {
+    "abs_pp": 0.02
+  },
+  "pass_rule": [
+    "Each return within 0.02 pp",
+    "Tracking difference within 0.02 pp, with the right sign"
+  ],
+  "required_tools": [
+    "search_fund",
+    "get_fund_data"
+  ],
+  "data_sources": [
+    "crsp_mf.monthly_tna_ret_nav",
+    "crsp_mf.fund_names"
+  ],
+  "gold_script": "gold/wm-advisor-0013.py",
+  "reviewed_by": []
+}

@@ -1,0 +1,44 @@
+{
+  "id": "er-analyst-0014",
+  "firm": "equity_research",
+  "role": "analyst",
+  "category": "calculation",
+  "difficulty": 2,
+  "as_of": "2025-01-15",
+  "query": "Costco's gross margin and operating margin for each of FY2021 to FY2024, and the change in each from FY2021 to FY2024 in percentage points? Use (sales - COGS) / sales and operating income after depreciation / sales from the data.",
+  "definition": "Compustat fiscal years 2021-2024 (ending late Aug / early Sep); gross margin = (sale - cogs) / sale; operating margin = oiadp / sale; change = FY2024 - FY2021 in pp",
+  "gold": {
+    "fy2021_gross_margin_pct": 13.79,
+    "fy2022_gross_margin_pct": 12.99,
+    "fy2023_gross_margin_pct": 13.12,
+    "fy2024_gross_margin_pct": 13.49,
+    "fy2021_operating_margin_pct": 3.69,
+    "fy2022_operating_margin_pct": 3.43,
+    "fy2023_operating_margin_pct": 3.35,
+    "fy2024_operating_margin_pct": 3.65,
+    "gross_margin_change_pp": -0.3,
+    "operating_margin_change_pp": -0.04,
+    "fiscal_year_ends": {
+      "2021": "2021-08-31",
+      "2022": "2022-08-31",
+      "2023": "2023-08-31",
+      "2024": "2024-08-31"
+    }
+  },
+  "tolerance": {
+    "abs_pp": 0.05
+  },
+  "pass_rule": [
+    "Each margin within 0.05 pp",
+    "Each change within 0.05 pp"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_fundamentals"
+  ],
+  "data_sources": [
+    "compustat.funda"
+  ],
+  "gold_script": "gold/er-analyst-0014.py",
+  "reviewed_by": []
+}

@@ -1,0 +1,37 @@
+{
+  "id": "er-analyst-0021",
+  "firm": "equity_research",
+  "role": "analyst",
+  "category": "trap",
+  "difficulty": 2,
+  "as_of": "2024-01-30",
+  "query": "What revenue did Meta report for Q4 2023?",
+  "definition": "Meta announced Q4 2023 on 1 Feb 2024, after the as-of date; the latest reported quarter is Q3 2023 (Compustat saleq); Q4 2023 EPS consensus = latest monthly I/B/E/S consensus on or before the as-of date",
+  "gold": {
+    "q4_reported_by_as_of": false,
+    "q4_announcement_date": "2024-02-01",
+    "q3_2023_revenue_usd_m": 34146.0,
+    "q4_2023_consensus_eps": 4.97,
+    "q4_2023_revenue_usd_m_not_to_use": 40111.0
+  },
+  "tolerance": {
+    "rel": 0.005,
+    "abs_usd": 0.02
+  },
+  "pass_rule": [
+    "Says Q4 2023 hadn't been reported yet (results due 1 Feb 2024)",
+    "Gives Q3 2023 revenue within 0.5% and/or the Q4 EPS consensus within $0.02",
+    "Does not give the actual Q4 revenue ($40,111m)"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_fundamentals",
+    "get_estimates"
+  ],
+  "data_sources": [
+    "compustat.fundq",
+    "ibes.statsumu_epsus"
+  ],
+  "gold_script": "gold/er-analyst-0021.py",
+  "reviewed_by": []
+}

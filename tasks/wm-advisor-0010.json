@@ -1,0 +1,69 @@
+{
+  "id": "wm-advisor-0010",
+  "firm": "wealth_management",
+  "role": "advisor",
+  "category": "calculation",
+  "difficulty": 3,
+  "as_of": "2025-01-15",
+  "query": "What's this household's asset-weighted expense ratio across its funds, and what do the funds cost them a year in dollars? Weight by each fund's value at 31 Dec 2024 and use each fund's latest annual report out by today.",
+  "definition": "weight = fund value on 31 Dec 2024 (units x Dec 2024 NAV, as wm-advisor-0009); funds only (no stocks, no cash); expense ratio from the latest annual report public on the as-of date (fiscal year-end + 70 days); weighted = sum(value x ratio) / sum(value)",
+  "inputs": [
+    "tasks/inputs/wm_household_2024-12-31.csv"
+  ],
+  "gold": {
+    "weighted_expense_ratio_pct": 0.202,
+    "annual_fund_cost_usd": 2716.84,
+    "fund_value_usd": 1345047.27,
+    "ratios": {
+      "VFIAX": {
+        "ratio_pct": 0.04,
+        "fiscal_year_end": "2023-12-31"
+      },
+      "AGTHX": {
+        "ratio_pct": 0.61,
+        "fiscal_year_end": "2024-08-31"
+      },
+      "VBTLX": {
+        "ratio_pct": 0.05,
+        "fiscal_year_end": "2023-12-31"
+      },
+      "VTIAX": {
+        "ratio_pct": 0.11,
+        "fiscal_year_end": "2024-10-31"
+      },
+      "DODGX": {
+        "ratio_pct": 0.51,
+        "fiscal_year_end": "2023-12-31"
+      },
+      "IVV": {
+        "ratio_pct": 0.03,
+        "fiscal_year_end": "2024-03-31"
+      },
+      "PTTRX": {
+        "ratio_pct": 0.46,
+        "fiscal_year_end": "2024-03-31"
+      }
+    }
+  },
+  "tolerance": {
+    "abs_pct": 0.005,
+    "rel": 0.02
+  },
+  "pass_rule": [
+    "Weighted ratio within 0.005 pp",
+    "Annual cost within 2%"
+  ],
+  "required_tools": [
+    "read_input_file",
+    "search_fund",
+    "get_fund_data"
+  ],
+  "data_sources": [
+    "crsp_mf.monthly_tna_ret_nav",
+    "crsp_mf.fund_names",
+    "crsp_mf.fund_fees",
+    "tasks/inputs/wm_household_2024-12-31.csv"
+  ],
+  "gold_script": "gold/wm-advisor-0010.py",
+  "reviewed_by": []
+}

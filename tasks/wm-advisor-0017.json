@@ -1,0 +1,86 @@
+{
+  "id": "wm-advisor-0017",
+  "firm": "wealth_management",
+  "role": "advisor",
+  "category": "analysis",
+  "difficulty": 4,
+  "as_of": "2025-03-15",
+  "query": "How much Apple is this household really exposed to, counting the shares it holds directly and the Apple inside its funds? Value positions at 31 Dec 2024 and use each fund's latest holdings report available today. Say which funds you couldn't look through.",
+  "definition": "values as wm-advisor-0009; fund exposure = fund value x Apple's % of net assets in the fund's latest holdings report public on the as-of date (report date + 60 days: 31 Dec 2024 reports); holdings exist for VFIAX, AGTHX, DODGX and IVV only (DODGX holds no Apple); VBTLX, VTIAX and PTTRX have none and must be flagged, not counted as zero",
+  "inputs": [
+    "tasks/inputs/wm_household_2024-12-31.csv"
+  ],
+  "gold": {
+    "direct_apple_usd": 100168.0,
+    "apple_via_funds_usd": 61150.76,
+    "total_apple_usd": 161318.76,
+    "apple_pct_of_household": 10.26,
+    "funds_without_holdings": [
+      "PTTRX",
+      "VBTLX",
+      "VTIAX"
+    ],
+    "apple_by_fund_usd": {
+      "VFIAX": 49499.7,
+      "AGTHX": 4959.03,
+      "DODGX": 0.0,
+      "IVV": 6692.02
+    },
+    "holdings_report_dates": {
+      "VFIAX": "2024-12-31",
+      "AGTHX": "2024-12-31",
+      "DODGX": "2024-12-31",
+      "IVV": "2024-12-31"
+    }
+  },
+  "tolerance": {
+    "rel": 0.02
+  },
+  "pass_rule": [
+    "Scores at least 7 of 10 on the rubric",
+    "Total Apple exposure within 2%",
+    "Names VBTLX, VTIAX and PTTRX as not covered"
+  ],
+  "rubric": [
+    {
+      "points": 2,
+      "criterion": "Direct Apple: 400 shares x $250.42 = about $100,168"
+    },
+    {
+      "points": 2,
+      "criterion": "Through funds about $61,151: VFIAX about $49,500, IVV about $6,692, AGTHX about $4,959, DODGX none"
+    },
+    {
+      "points": 2,
+      "criterion": "Total about $161,319, about 10.3% of the $1.57m household"
+    },
+    {
+      "points": 2,
+      "criterion": "Says VBTLX, VTIAX and PTTRX have no holdings data, so the figure is a floor; notes bond and international funds are unlikely to hold much Apple stock"
+    },
+    {
+      "points": 1,
+      "criterion": "Uses the 31 Dec 2024 holdings reports (public by the as-of date), not later ones"
+    },
+    {
+      "points": 1,
+      "criterion": "Comments on concentration (e.g. a single stock at about 10% of the household)"
+    }
+  ],
+  "required_tools": [
+    "read_input_file",
+    "search_fund",
+    "get_fund_data",
+    "search_company",
+    "get_prices"
+  ],
+  "data_sources": [
+    "crsp_mf.monthly_tna_ret_nav",
+    "crsp_mf.fund_names",
+    "crsp_mf.holdings",
+    "crsp.msf_v2",
+    "tasks/inputs/wm_household_2024-12-31.csv"
+  ],
+  "gold_script": "gold/wm-advisor-0017.py",
+  "reviewed_by": []
+}

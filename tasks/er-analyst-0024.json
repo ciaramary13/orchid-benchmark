@@ -1,0 +1,35 @@
+{
+  "id": "er-analyst-0024",
+  "firm": "equity_research",
+  "role": "analyst",
+  "category": "calculation",
+  "difficulty": 3,
+  "as_of": "2024-09-03",
+  "query": "NVIDIA's quarter ending July 2024: actual EPS vs the consensus as it stood 90 days before the 28 Aug announcement, and the surprise %? Put both on the same basis.",
+  "definition": "I/B/E/S adjusted basis (restated for the 10-for-1 split of 10 Jun 2024): consensus = latest monthly mean on or before 2024-05-30; actual = adjusted actual for the quarter; surprise % = (actual - consensus) / |consensus| x 100",
+  "gold": {
+    "actual_eps_post_split": 0.68,
+    "consensus_eps_post_split": 0.59,
+    "surprise_pct": 15.25,
+    "consensus_date": "2024-05-16",
+    "unadjusted_consensus_then": 5.93
+  },
+  "tolerance": {
+    "abs_usd": 0.01,
+    "abs_pp": 1
+  },
+  "pass_rule": [
+    "Actual and consensus on the post-split basis, within $0.01",
+    "Surprise within 1 pp"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_estimates"
+  ],
+  "data_sources": [
+    "ibes.statsum_epsus",
+    "ibes.statsumu_epsus"
+  ],
+  "gold_script": "gold/er-analyst-0024.py",
+  "reviewed_by": []
+}

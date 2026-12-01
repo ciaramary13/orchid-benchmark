@@ -1,0 +1,57 @@
+{
+  "id": "er-analyst-0017",
+  "firm": "equity_research",
+  "role": "analyst",
+  "category": "screen",
+  "difficulty": 3,
+  "as_of": "2024-04-30",
+  "query": "Which 10 S&P 500 non-financials (members on 31 Dec 2023) grew revenue fastest in FY2023? Exclude companies whose SIC code is 6000-6999, use Compustat sales, and only reports public by now. Rank them, fastest first.",
+  "definition": "members on 2023-12-31 (historical membership); financials = SIC 6000-6999 as the data shows it on the as-of date (search_company's sic); growth = sale FY2023 / sale FY2022 - 1 (Compustat fiscal years); companies missing either year or with FY2022 sales <= 0 left out",
+  "gold": {
+    "top10_tickers": [
+      "LVS",
+      "NVDA",
+      "CCL",
+      "WYNN",
+      "RCL",
+      "LYV",
+      "NEE",
+      "ANET",
+      "XYL",
+      "EXR"
+    ],
+    "top10_growth_pct": [
+      148.13,
+      125.85,
+      77.46,
+      73.87,
+      57.23,
+      36.38,
+      34.16,
+      33.75,
+      33.36,
+      32.67
+    ],
+    "eleventh": {
+      "ticker": "AXON",
+      "growth_pct": 32.33
+    },
+    "companies_ranked": 385,
+    "financials_left_out": 93
+  },
+  "tolerance": {},
+  "pass_rule": [
+    "At least 9 of the gold top 10 (the 11th is close to the 10th)"
+  ],
+  "required_tools": [
+    "get_index_members",
+    "search_company",
+    "get_fundamentals"
+  ],
+  "data_sources": [
+    "crsp.sp500_members",
+    "compustat.funda"
+  ],
+  "gold_script": "gold/er-analyst-0017.py",
+  "reviewed_by": []
+}

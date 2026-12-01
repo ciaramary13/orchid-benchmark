@@ -1,0 +1,71 @@
+{
+  "id": "wm-advisor-0018",
+  "firm": "wealth_management",
+  "role": "advisor",
+  "category": "analysis",
+  "difficulty": 4,
+  "as_of": "2025-01-02",
+  "query": "This couple wants to move to 60% stocks / 40% bonds without selling anything in their taxable account (no capital gains). Trading only inside the two IRAs, how much needs to move from stocks to bonds, and can the IRAs do it alone? If not, what's the closest they can get, and what would you suggest? Leave cash aside.",
+  "definition": "values on 31 Dec 2024 as wm-advisor-0009; stocks = AAPL, MSFT, JNJ and the equity funds (VFIAX, AGTHX, VTIAX, DODGX, IVV); bonds = VBTLX, PTTRX; cash excluded from the 60/40 base; shift = 40% x (stocks + bonds) - bonds; IRA equity = the IRAs' equity funds; feasible if IRA equity >= shift; best IRA-only bond share = (bonds + IRA equity) / base",
+  "inputs": [
+    "tasks/inputs/wm_household_2024-12-31.csv"
+  ],
+  "gold": {
+    "current_stock_pct": 91.76,
+    "shift_to_bonds_usd": 488225.71,
+    "ira_equity_available_usd": 343635.28,
+    "feasible_in_iras": false,
+    "shortfall_usd": 144590.43,
+    "best_ira_only_bond_pct": 30.59
+  },
+  "tolerance": {
+    "rel": 0.01,
+    "abs_pp": 0.2
+  },
+  "pass_rule": [
+    "Scores at least 7 of 10 on the rubric",
+    "Shift within 1%",
+    "Says the IRAs can't do it alone"
+  ],
+  "rubric": [
+    {
+      "points": 2,
+      "criterion": "Current mix: about 91.8% stocks / 8.2% bonds of $1.54m invested (cash aside)"
+    },
+    {
+      "points": 2,
+      "criterion": "Needs about $488,226 moved from stocks to bonds"
+    },
+    {
+      "points": 2,
+      "criterion": "IRA equity is only about $343,635 (VTIAX, DODGX, IVV), so the IRAs can't reach 60/40 alone: about $144,590 short"
+    },
+    {
+      "points": 2,
+      "criterion": "Closest IRA-only mix: sell all IRA equity into bonds, about 30.6% bonds"
+    },
+    {
+      "points": 1,
+      "criterion": "Sensible next step for the rest: e.g. direct new money or the $35k cash to bonds, use any loss lots, or accept a staged move with the tax cost shown"
+    },
+    {
+      "points": 1,
+      "criterion": "Classifies each holding correctly and doesn't trade in the taxable account"
+    }
+  ],
+  "required_tools": [
+    "read_input_file",
+    "search_fund",
+    "get_fund_data",
+    "search_company",
+    "get_prices"
+  ],
+  "data_sources": [
+    "crsp_mf.monthly_tna_ret_nav",
+    "crsp_mf.fund_names",
+    "crsp.msf_v2",
+    "tasks/inputs/wm_household_2024-12-31.csv"
+  ],
+  "gold_script": "gold/wm-advisor-0018.py",
+  "reviewed_by": []
+}

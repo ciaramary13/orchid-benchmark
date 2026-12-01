@@ -1,0 +1,57 @@
+{
+  "id": "wm-advisor-0014",
+  "firm": "wealth_management",
+  "role": "advisor",
+  "category": "screen",
+  "difficulty": 3,
+  "as_of": "2025-01-31",
+  "query": "For a low-volatility sleeve: which 10 S&P 500 stocks (members on 31 Dec 2024) had the lowest volatility of monthly total returns over the last 36 months? Lowest first.",
+  "definition": "members on 2024-12-31; 36 CRSP monthly total returns Jan 2022 - Dec 2024, all present (stocks with fewer left out); volatility = sample standard deviation (n-1) x sqrt(12)",
+  "gold": {
+    "lowest10_tickers": [
+      "PEP",
+      "KO",
+      "JNJ",
+      "CME",
+      "CL",
+      "DTE",
+      "HSY",
+      "BSX",
+      "CMS",
+      "BDX"
+    ],
+    "lowest10_vol_pct": [
+      13.63,
+      14.39,
+      15.36,
+      15.87,
+      15.96,
+      16.36,
+      16.77,
+      17.04,
+      17.17,
+      17.26
+    ],
+    "eleventh": {
+      "ticker": "GIS",
+      "vol_pct": 17.42
+    },
+    "members": 503,
+    "left_out_short_history": 8
+  },
+  "tolerance": {},
+  "pass_rule": [
+    "At least 9 of the gold 10 (the 11th is close to the 10th)",
+    "Lowest (PEP) exact"
+  ],
+  "required_tools": [
+    "get_index_members",
+    "get_prices"
+  ],
+  "data_sources": [
+    "crsp.sp500_members",
+    "crsp.msf_v2"
+  ],
+  "gold_script": "gold/wm-advisor-0014.py",
+  "reviewed_by": []
+}

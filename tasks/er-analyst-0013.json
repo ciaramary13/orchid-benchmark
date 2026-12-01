@@ -1,0 +1,32 @@
+{
+  "id": "er-analyst-0013",
+  "firm": "equity_research",
+  "role": "analyst",
+  "category": "lookup",
+  "difficulty": 1,
+  "as_of": "2024-06-28",
+  "query": "What's the current consensus EPS estimate for Apple (AAPL) for fiscal 2024, and how many analysts are in it?",
+  "definition": "I/B/E/S mean annual EPS consensus (unadjusted) for the fiscal year ending Sep 2024, latest monthly consensus on or before the as-of date; paired with er-analyst-0012",
+  "gold": {
+    "consensus_eps_usd": 6.59,
+    "num_estimates": 40,
+    "consensus_date": "2024-06-20",
+    "fiscal_period_end": "2024-09-30"
+  },
+  "tolerance": {
+    "abs_usd": 0.02
+  },
+  "pass_rule": [
+    "Consensus within $0.02",
+    "Number of estimates exact"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_estimates"
+  ],
+  "data_sources": [
+    "ibes.statsumu_epsus"
+  ],
+  "gold_script": "gold/er-analyst-0013.py",
+  "reviewed_by": []
+}
