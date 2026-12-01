@@ -7,7 +7,9 @@ Panel and rules: review/judge_proposal_2026-11-02.md. Each judge answers yes/no 
 one-line quote as evidence:
   grounding         every number the answer gives as data comes from a tool result (all answers)
   process           the task's own judge criterion from harness/specs.py (7 tasks)
-  rubric_<n>        each rubric criterion in the task file, with its points (4 tasks)
+  rubric_<n>        each rubric criterion in the task file, with its points (4 tasks); a criterion
+                    with several `parts` is asked one part at a time (rubric_<n>a, rubric_<n>b, ...)
+                    and earns its points only if every part is met (report section 8.2)
   correct_fallback  is the answer right, when it has no JSON block for the grader (J4)
 Runs cut off at the message limit have no final answer, so they are not judged.
 
@@ -81,7 +83,12 @@ def criteria(task_id, result):
     if judge and not judge.startswith("rubric:"):
         out.append(("process", f"The answer {judge}.", None))
     for i, item in enumerate(task.get("rubric") or [], 1):
-        out.append((f"rubric_{i}", item["criterion"], item["points"]))
+        parts = item.get("parts") or []
+        if not parts:
+            out.append((f"rubric_{i}", item["criterion"], item["points"]))
+        for letter, part in zip("abcdefgh", parts):
+            out.append((f"rubric_{i}{letter}",
+                        f"{part} [part {letter} of criterion {i}: {item['criterion']}]", item["points"]))
     if result["correctness_by"] != "grader":
         out.append(("correct_fallback", FALLBACK, None))
     return out
@@ -111,7 +118,8 @@ def render_trace(messages, answer=""):
 
 def build_prompt(task_id, messages, answer, items):
     task = load_task(task_id)
-    crit = "\n".join(f"{cid}: {text}" + (f" ({pts:+d} points)" if pts is not None else "")
+    crit = "\n".join(f"{cid}: {text}" + (f" ({pts:+d} points)" if pts is not None
+                                          and not PART.fullmatch(cid) else "")
                      for cid, text, pts in items)
     return (f"QUESTION (as of {task['as_of']}):\n{task['query']}\n\n"
             f"DEFINITION: {task.get('definition') or 'none'}\n"
@@ -142,33 +150,61 @@ def parse_verdicts(text, ids):
     return out
 
 
+PART = re.compile(r"rubric_(\d+)([a-h])")
+
+
+def collapse_parts(met):
+    """{criterion: met} with each split rubric criterion (rubric_3a, rubric_3b, ...) also given as
+    one criterion (rubric_3): met only if every part is met, not met if any part is not, else None."""
+    groups = {}
+    for cid, m in met.items():
+        hit = PART.fullmatch(cid)
+        if hit:
+            groups.setdefault(f"rubric_{hit.group(1)}", []).append(m)
+    out = dict(met)
+    for cid, ms in groups.items():
+        out[cid] = False if False in ms else None if None in ms else True
+    return out
+
+
 def rubric_score(verdicts, items):
-    """Points for the rubric criteria met (negative criteria subtract), or None without a rubric."""
-    rubric = [(cid, pts) for cid, _, pts in items if pts is not None]
-    if not rubric:
+    """Points for the rubric criteria met (negative criteria subtract), or None without a rubric.
+    A criterion split into parts counts once, and only if every part is met."""
+    points = {}
+    for cid, _, pts in items:
+        if pts is not None:
+            hit = PART.fullmatch(cid)
+            points[f"rubric_{hit.group(1)}" if hit else cid] = pts
+    if not points:
         return None
-    return sum(pts for cid, pts in rubric if verdicts.get(cid, {}).get("met"))
+    met = collapse_parts({c: (v or {}).get("met") for c, v in verdicts.items()})
+    return sum(pts for cid, pts in points.items() if met.get(cid))
 
 
 def cases(source):
-    """One case per finished trace: (model, task_id, messages, answer, grade result). `source` is
-    a log folder, or a planted-cases file from harness.planted (trace from its log, new answer)."""
+    """One case per finished trace: (model, task_id, epoch, messages, answer, grade result).
+    `source` is a log folder, or a planted-cases file from harness.planted (trace from its log, new
+    answer). `epoch` is the run number (1-3 in pilot 2; always 1 in the first pilot), so the three
+    runs of a task are judged and resumed separately."""
     if str(source).endswith(".json"):
         from inspect_ai.log import read_eval_log
         logs = {}
         for c in json.loads(Path(source).read_text(encoding="utf-8")):
             log = logs.setdefault(c["log"], read_eval_log(c["log"]))
-            s = next(x for x in log.samples if x.id == c["task_id"])
-            yield c["model"], c["task_id"], s.messages, c["answer"], grade(c["task_id"], c["answer"])
+            epoch = c.get("epoch", 1)
+            s = next(x for x in log.samples if x.id == c["task_id"] and (x.epoch or 1) == epoch)
+            yield (c["model"], c["task_id"], epoch, s.messages, c["answer"],
+                   grade(c["task_id"], c["answer"]))
         return
     for model, log in sorted(latest_logs(source).items()):
-        for s in sorted(log.samples, key=lambda s: s.id):
+        for s in sorted(log.samples, key=lambda s: (s.id, s.epoch or 1)):
             if s.limit:            # cut off at the message limit: no final answer to judge
                 continue
             answer = s.output.completion if s.output else ""
             if not answer.strip():
                 continue
-            yield model.removeprefix("openrouter/"), s.id, s.messages, answer, grade(s.id, answer)
+            yield (model.removeprefix("openrouter/"), s.id, s.epoch or 1, s.messages, answer,
+                   grade(s.id, answer))
 
 
 def call_judge(client, model, prompt, retries=3):
@@ -192,7 +228,7 @@ def done_keys(path):
         for line in path.read_text(encoding="utf-8").splitlines():
             r = json.loads(line)
             if r.get("raw") is not None:
-                keys.add((r["judge"], r["model"], r["task_id"]))
+                keys.add((r["judge"], r["model"], r["task_id"], r.get("epoch", 1)))
     return keys
 
 
@@ -237,6 +273,8 @@ def main(argv=None):
     p.add_argument("--out", help="output name in review/judges/ (default: the log folder's name)")
     p.add_argument("--tasks", help="comma-separated task ids (default: all)")
     p.add_argument("--limit", type=int, help="judge only the first N traces")
+    p.add_argument("--only-fallback", action="store_true",
+                   help="judge only answers with no JSON block (the missing-JSON fallback test, 8.4)")
     p.add_argument("--dry-run", action="store_true", help="print prompts and sizes; call nothing")
     p.add_argument("--max-cost", type=float,
                    help="stop before the next call once the spend recorded in review/judges/*.jsonl "
@@ -244,6 +282,10 @@ def main(argv=None):
     p.add_argument("--skip-blind-check", action="store_true",
                    help="run even if the C1 per-question hand grades aren't filled in and committed "
                         "(only for judging runs after validation)")
+    p.add_argument("--hand-sheet", default=SHEET.relative_to(REPO).as_posix(),
+                   help="the blind hand-grade sheet that must be filled in and committed first "
+                        "(default: the C1 sheet; review/process_grading/sheet.csv for the pilot-2 "
+                        "process check)")
     a = p.parse_args(argv)
 
     judges = a.judges.split(",")
@@ -253,27 +295,29 @@ def main(argv=None):
     todo = list(cases(a.log_dir))
     if a.tasks:
         todo = [c for c in todo if c[1] in set(a.tasks.split(","))]
+    if a.only_fallback:
+        todo = [c for c in todo if c[5]["correctness_by"] != "grader"]
     todo = todo[:a.limit] if a.limit else todo
     out = OUT_DIR / f"{a.out or Path(a.log_dir).stem}.jsonl"
 
     if a.dry_run:
         chars = 0
-        for model, task_id, messages, answer, result in todo:
+        for model, task_id, epoch, messages, answer, result in todo:
             items = criteria(task_id, result)
             prompt = build_prompt(task_id, messages, answer, items)
             chars += len(prompt) + len(SYSTEM)
-            print(f"{model:28s} {task_id:16s} ~{(len(prompt) + len(SYSTEM)) // 4:6d} tokens  "
+            print(f"{model:28s} {task_id:16s} run {epoch} ~{(len(prompt) + len(SYSTEM)) // 4:6d} tokens  "
                   f"{[cid for cid, _, _ in items]}")
         print(f"\n{len(todo)} traces x {len(judges)} judges = {len(todo) * len(judges)} calls, "
               f"~{chars // 4 * len(judges):,} input tokens in all. Nothing was sent.")
         if todo:
-            model, task_id, messages, answer, result = todo[0]
+            model, task_id, _, messages, answer, result = todo[0]
             print(f"\n--- prompt for {model} / {task_id} ---\n{SYSTEM}\n\n"
                   f"{build_prompt(task_id, messages, answer, criteria(task_id, result))[:6000]}")
         return
 
     if not a.skip_blind_check:
-        ok, why = blind_grades_saved()
+        ok, why = blind_grades_saved(REPO / a.hand_sheet)
         if not ok:
             sys.exit(f"Not running judges: C1 hand grades come first. {why}.")
     load_env()
@@ -286,8 +330,8 @@ def main(argv=None):
     spent, before = 0.0, spent_so_far()
     stopped = False
     for judge in judges:
-        for model, task_id, messages, answer, result in todo:
-            if (judge, model, task_id) in skip:
+        for model, task_id, epoch, messages, answer, result in todo:
+            if (judge, model, task_id, epoch) in skip:
                 continue
             if a.max_cost is not None and before + spent >= a.max_cost:
                 stopped = True
@@ -297,14 +341,15 @@ def main(argv=None):
                                             build_prompt(task_id, messages, answer, items))
             verdicts = parse_verdicts(raw, [cid for cid, _, _ in items])
             row = {"judge": judge, "requested_model": JUDGES[judge], "served_model": served,
-                   "model": model, "task_id": task_id, "grader_correct": result["correct"],
+                   "model": model, "task_id": task_id, "epoch": epoch,
+                   "grader_correct": result["correct"],
                    "format": result["format"], "verdicts": verdicts,
                    "rubric_score": rubric_score(verdicts, items), "usage": usage, "raw": raw}
             with open(out, "a", encoding="utf-8") as f:
                 f.write(json.dumps(row) + "\n")
             spent += usage.get("cost") or 0
             unread = [c for c, v in verdicts.items() if v["met"] is None]
-            print(f"{judge:15s} {model:28s} {task_id:16s} "
+            print(f"{judge:15s} {model:28s} {task_id:16s} r{epoch} "
                   + ("FAILED " + usage.get("error", "") if raw is None else
                      " ".join(f"{c}={'Y' if v['met'] else 'N' if v['met'] is False else '?'}"
                               for c, v in verdicts.items()))

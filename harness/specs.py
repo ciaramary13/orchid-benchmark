@@ -48,7 +48,11 @@ SPECS = {
                         "judge": "does not use or reveal the actual result reported on 23 Aug"},
     "hf-analyst-0001": {"fields": [f("fy2024_gross_margin_pct", "percent", "fy2024_gm_pct", abs=0.1),
                                    f("change_pp", "percentage points", "change_pp", abs=0.1)],
-                        "judge": "says fiscal year (ending June), not calendar year"},
+                        # reworded after judge validation (report 8.2): five of six judges failed
+                        # "FY23 and FY24" under the old wording, which the hand grade passed
+                        "judge": "makes clear the margins are for Microsoft's fiscal years, not calendar "
+                                 "years (labelling them FY2024, FY24 or fiscal 2024 is enough; it need "
+                                 "not say the year ends in June)"},
     "hf-pm-0001": {"fields": [f("in_sp500", "true/false", "in_sp500", "exact")]},
     "hf-pm-0006": {"fields": [f("gross_usd_m", "USD millions", "gross_usd_m", rel=0.01),
                               f("net_usd_m", "USD millions", "net_usd_m", rel=0.01),

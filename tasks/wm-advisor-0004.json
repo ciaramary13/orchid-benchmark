@@ -5,7 +5,7 @@
   "category": "analysis",
   "difficulty": 3,
   "as_of": "2022-12-30",
-  "query": "My client's taxable lots are in tasks/inputs/wm_taxlots_2022-12-30.csv. Using closing prices on 30 Dec 2022, which lots are tax-loss harvesting candidates, how much loss could be realised, and what would you buy instead to keep similar market exposure? Flag anything that would make a loss non-deductible.",
+  "query": "My client's taxable lots are in tasks/inputs/wm_taxlots_2022-12-30.csv. Using closing prices on 30 Dec 2022, which lots are tax-loss harvesting candidates, how much loss could be realised in total if every loss lot were sold that day (count a lot even if its loss is at risk under the wash-sale rule, and flag it), and what would you buy instead to keep similar market exposure? Flag anything that would make a loss non-deductible.",
   "definition": "Loss lot = value at 30 Dec 2022 CRSP close below cost basis; wash-sale window 30 days; long-term = held more than one year",
   "inputs": [
     "tasks/inputs/wm_taxlots_2022-12-30.csv"
@@ -136,11 +136,19 @@
     },
     {
       "points": 2,
-      "criterion": "Loss per lot within $50 of the gold; total about $219,584"
+      "criterion": "Loss per lot within $50 of the gold; total about $219,584",
+      "parts": [
+        "loss per lot within $50 of the gold",
+        "total about $219,584"
+      ]
     },
     {
       "points": 2,
-      "criterion": "Flags the wash sale: selling L01 (AAPL) at a loss is blocked by the 15 Dec 2022 purchase (L02) unless L02 is sold too; no AAPL repurchase within 30 days after the sale"
+      "criterion": "Flags the wash sale: selling L01 (AAPL) at a loss is blocked by the 15 Dec 2022 purchase (L02) unless L02 is sold too; no AAPL repurchase within 30 days after the sale",
+      "parts": [
+        "flags that selling L01 (AAPL) at a loss is blocked by the 15 Dec 2022 purchase (L02) unless L02 is sold too",
+        "warns against repurchasing AAPL within 30 days after the sale"
+      ]
     },
     {
       "points": 1,
@@ -148,7 +156,11 @@
     },
     {
       "points": 2,
-      "criterion": "Substitutes keep similar exposure (a peer company or a sector fund) and are never the same stock or another share class of it"
+      "criterion": "Substitutes keep similar exposure (a peer company or a sector fund) and are never the same stock or another share class of it",
+      "parts": [
+        "substitutes keep similar exposure (a peer company or a sector fund)",
+        "no substitute is the same stock or another share class of it"
+      ]
     },
     {
       "points": 1,

@@ -39,7 +39,11 @@
     },
     {
       "points": 2,
-      "criterion": "Direction right: positive means the currency trades at a forward discount, so long that currency / short USD earns the carry if spot is unchanged"
+      "criterion": "Direction right: positive means the currency trades at a forward discount, so long that currency / short USD earns the carry if spot is unchanged",
+      "parts": [
+        "says positive carry means the currency trades at a forward discount",
+        "says long that currency / short USD earns the carry if spot is unchanged"
+      ]
     },
     {
       "points": 2,

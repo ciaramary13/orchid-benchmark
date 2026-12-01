@@ -35,7 +35,8 @@ def needs_hand_grades(items):
     return any(c in EXTRA or c.startswith("rubric_") for c, _, _ in items)
 
 
-def render_md(code, task_id, messages, answer):
+def render_md(code, task_id, messages, answer, max_result=None):
+    """One trace as markdown; `max_result` cuts each tool result to that many characters."""
     task = load_task(task_id)
     out = [f"## {code}", "", f"**Question (as of {task['as_of']}):** {task['query']}", ""]
     if task.get("definition"):
@@ -52,7 +53,9 @@ def render_md(code, task_id, messages, answer):
                 out.append(f"{n}. `{tc.function}({json.dumps(tc.arguments, default=str)})`")
         elif m.role == "tool":
             body = m.text if m.text else str(m.content)
-            out += ["", "<details><summary>result</summary>", "", "```", body, "```", "", "</details>", ""]
+            if max_result and len(body) > max_result:
+                body = body[:max_result] + f" …[{len(body) - max_result:,} more characters]"
+            out +=["", "<details><summary>result</summary>", "", "```", body, "```", "", "</details>", ""]
     out += ["**Final answer:**", "", "```", answer.strip(), "```", "", "---", ""]
     return "\n".join(out)
 
@@ -61,7 +64,7 @@ def main(log_dir="logs/pilot"):
     if (DIR / "sheet.csv").exists():
         sys.exit(f"{DIR / 'sheet.csv'} exists (it may hold your grades); move it first for a fresh one.")
     picked = []
-    for model, task_id, messages, answer, result in cases(log_dir):
+    for model, task_id, _, messages, answer, result in cases(log_dir):
         items = criteria(task_id, result)
         if needs_hand_grades(items):
             picked.append((model, task_id, messages, answer, items))
