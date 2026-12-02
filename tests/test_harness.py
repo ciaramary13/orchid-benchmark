@@ -104,3 +104,15 @@ def test_hand_grade_sheet_keeps_full_answers():
     assert fit_cell(long_answer) == long_answer
     too_long = "y" * (CELL_LIMIT + 10)
     assert fit_cell(too_long).startswith("y" * CELL_LIMIT) and "10 more characters" in fit_cell(too_long)
+
+
+def test_combine_results_checks():
+    """The 90-task combiner flags a task in both sets and a model x task without 3 runs."""
+    from harness.combine_results import area, problems
+    run = lambda s, t, m="m": {"set": s, "task_id": t, "model": m}
+    good = [run("pilot2", "er-analyst-0001")] * 3 + [run("expansion", "wm-advisor-0006")] * 3
+    assert problems(good) == []
+    bad = good[1:] + [run("expansion", "er-analyst-0001")]
+    found = problems(bad)
+    assert any("in both" in p and "er-analyst-0001" in p for p in found)
+    assert area("pe-assoc-0001") == "Private equity" and area("hf-quant-0002") == "Hedge funds"
