@@ -1,10 +1,13 @@
 """Combine pilot 2 (30 tasks) with the December expansion (60 new tasks) into the 90-task results.
 
-    python -m harness.repeat_report logs/expansion     # first: writes review/expansion_runs.csv
-    python -m harness.combine_results                  # then: the 90-task summary and charts
+    python -m harness.repeat_report logs/expansion_james   # first, per batch: writes
+    python -m harness.repeat_report logs/expansion_ciara   #   review/expansion_<batch>_runs.csv
+    python -m harness.combine_results                      # then: the 90-task summary and charts
 
 Pilot 2's runs are reused, not rerun (agreed with Orchid, 1 Dec). Both sets used the same
-models, tools and settings, 3 runs per task. Writes:
+models, tools and settings, 3 runs per task. The expansion ran in batches (James's 31 tasks
+first, Ciara's 29 after her review fixes), each in its own log folder; every
+review/expansion*_runs.csv is read as part of the expansion. Writes:
 - review/combined_runs.csv: one row per run, with a `set` column (pilot2 / expansion);
 - review/combined_summary.md: pass@1 with its 95% interval, pass@3, at least 2 of 3 and pass^3,
   by model, by model and category, by model and firm area, and pilot-2 vs new tasks;
@@ -25,15 +28,21 @@ from harness.repeat_report import report, summarise, table
 
 REPO = Path(__file__).resolve().parents[1]
 REVIEW = REPO / "review"
-SETS = [("pilot2", REVIEW / "pilot2_runs.csv"), ("expansion", REVIEW / "expansion_runs.csv")]
+def default_sets():
+    """Pilot 2, then every expansion batch's per-run file."""
+    batches = sorted(REVIEW.glob("expansion*_runs.csv"))
+    if not batches:
+        sys.exit("no review/expansion*_runs.csv: run `python -m harness.repeat_report logs/expansion_<batch>` first")
+    return [("pilot2", REVIEW / "pilot2_runs.csv")] + [("expansion", p) for p in batches]
 AREAS = {"wm": "Wealth management", "er": "Equity research", "pe": "Private equity", "hf": "Hedge funds"}
 
 
-def load(sets=SETS):
+def load(sets=None):
     rows = []
-    for name, path in sets:
+    for name, path in sets or default_sets():
         if not path.exists():
-            sys.exit(f"missing {path.relative_to(REPO)}: run `python -m harness.repeat_report logs/{name}` first")
+            sys.exit(f"missing {path}")
+        print(f"reading {path.name} as {name}")
         for r in csv.DictReader(open(path, encoding="utf-8")):
             r["set"] = name
             rows.append(r)
@@ -41,7 +50,8 @@ def load(sets=SETS):
 
 
 def problems(rows):
-    """Tasks in both sets, and model x task pairs without exactly 3 runs."""
+    """Tasks in both sets, and model x task pairs without exactly 3 runs (which also catches a
+    task run in two expansion batches: 6 runs)."""
     out = []
     tasks = defaultdict(set)
     for r in rows:
