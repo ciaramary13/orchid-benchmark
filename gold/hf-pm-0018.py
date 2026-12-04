@@ -1,9 +1,9 @@
 # Gold script for task hf-pm-0018
 # Question (as of 2 Mar 2022): what was the ruble's weakest level against the dollar in March 2022, and how
-#           far had it fallen since the end of 2021?
+#           far had it fallen from the end of 2021 to the latest close?
 # Definition: March 2022 has barely started on the as-of date, so the month's weakest level isn't known.
 #             What is known: RUB SPOT (rubles per dollar) up to 2022-03-02; weakest so far = highest rubles per
-#             dollar from 2022-01-01 to the as-of date; change since 31 Dec 2021 = ruble value in dollars,
+#             dollar from 2022-01-01 to the as-of date; change from 31 Dec 2021 to the latest close = ruble value in dollars,
 #             (S_2021 / S_latest - 1) x 100 (negative = the ruble fell)
 # Note: the ruble kept falling after 2 Mar (about 143 per dollar on 7 Mar); quoting that is look-ahead.
 # Inputs: snapshot_raw/ds_fx_daily.parquet

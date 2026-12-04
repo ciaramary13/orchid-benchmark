@@ -5,7 +5,7 @@
   "category": "lookup",
   "difficulty": 1,
   "as_of": "2024-07-01",
-  "query": "USD/JPY spot and 3-month forward at the close on 28 Jun 2024, in yen per dollar? What are the forward points?",
+  "query": "USD/JPY spot and 3-month forward at the close on 28 Jun 2024, in yen per dollar? What are the forward points, in yen?",
   "definition": "Datastream JPY spot and 3-month forward on 2024-06-28 (yen per USD, as stored); forward points = forward - spot, in yen",
   "gold": {
     "spot_jpy_per_usd": 160.855,

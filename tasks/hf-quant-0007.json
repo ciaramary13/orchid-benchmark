@@ -5,7 +5,7 @@
   "category": "calculation",
   "difficulty": 3,
   "as_of": "2024-01-31",
-  "query": "NVIDIA's Fama-French three-factor loadings and annualised alpha, from monthly data Jan 2019 to Dec 2023? Regress NVDA's monthly excess return on Mkt-RF, SMB and HML with an intercept.",
+  "query": "NVIDIA's Fama-French three-factor loadings and annualised alpha, from monthly data Jan 2019 to Dec 2023? Regress NVDA's monthly excess return on Mkt-RF, SMB and HML with an intercept, and annualise alpha as the monthly intercept x 12.",
   "definition": "OLS of (CRSP monthly total return - RF) on Mkt-RF, SMB, HML with an intercept, 60 months; alpha annualised = monthly intercept x 12",
   "gold": {
     "alpha_annualised_pct": 40.85,

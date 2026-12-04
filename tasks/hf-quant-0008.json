@@ -5,7 +5,7 @@
   "category": "calculation",
   "difficulty": 2,
   "as_of": "2023-01-03",
-  "query": "Tesla in 2022: what was the annualised volatility of its daily returns, and its maximum drawdown measured on daily closes?",
+  "query": "Tesla in 2022: what was the annualised volatility of its simple daily returns, and its maximum drawdown measured on daily closes?",
   "definition": "CRSP daily total returns, 2022 trading days; volatility = sample std (n-1) x sqrt(252); drawdown on a total-return index = 1 at end-2021 (a peak): index / running peak - 1; max drawdown = the lowest",
   "gold": {
     "vol_annualised_pct": 66.68,

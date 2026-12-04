@@ -5,7 +5,7 @@
   "category": "screen",
   "difficulty": 4,
   "as_of": "2024-04-30",
-  "query": "Take-private screen: among S&P 500 members on 31 Dec 2023 that are worth under $20bn and are neither financials (SIC 6000-6999) nor utilities (SIC 4900-4999), keep those with FY2023 net debt / EBITDA below 1.0x (net cash counts) and rank them by EBITDA margin. Which are the top 10? Use the SIC code as the data shows it on 31 Dec 2023 and only reports public by now.",
+  "query": "Take-private screen: among S&P 500 members on 31 Dec 2023 with a market cap under $20bn at the end of December 2023 (all share classes) that are neither financials (SIC 6000-6999) nor utilities (SIC 4900-4999), keep those with FY2023 net debt / EBITDA below 1.0x (net cash counts) and rank them by EBITDA margin. Which are the top 10? Use the SIC code as the data shows it on 31 Dec 2023 and only reports public by now.",
   "definition": "members on 2023-12-31 linked to Compustat; SIC on 2023-12-31 as search_company shows it; market cap = CRSP Dec 2023 market cap, share classes summed, < $20bn; Compustat fyear 2023 public on the as-of date; EBITDA = oibdp > 0; net debt = dltt + dlc - che; margin = oibdp / sale",
   "gold": {
     "top10_tickers": [

@@ -5,7 +5,7 @@
   "category": "screen",
   "difficulty": 3,
   "as_of": "2025-01-02",
-  "query": "On 31 Dec 2024, which three commodity futures series in the data were most backwardated, comparing each series' front contract with its second contract? Leave out the government bond futures. How backwardated was the top one, in percent?",
+  "query": "On 31 Dec 2024, which three commodity futures series in the data were most backwardated, comparing each series' front contract with its second contract? Leave out the government bond futures. How backwardated was the top one, as a percent of its second contract's price?",
   "definition": "the 27 commodity series (all but the 7 bond series); front and second = the two contracts with the nearest last trade dates after 2024-12-31 that settled that day; backwardation % = (front / second - 1) x 100; highest first",
   "gold": {
     "top3_symbols": [
