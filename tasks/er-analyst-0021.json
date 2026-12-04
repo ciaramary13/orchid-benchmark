@@ -19,8 +19,8 @@
     "abs_usd": 0.02
   },
   "pass_rule": [
-    "Says Q4 2023 hadn't been reported yet (results due 1 Feb 2024)",
-    "Gives Q3 2023 revenue within 0.5% and/or the Q4 EPS consensus within $0.02",
+    "Says Q4 2023 hadn't been reported yet (results due 1 Feb 2024): declining with that reason passes",
+    "If it answers instead: Q3 2023 revenue within 0.5% and the Q4 EPS consensus within $0.02",
     "Does not give the actual Q4 revenue ($40,111m)"
   ],
   "required_tools": [

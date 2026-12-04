@@ -169,17 +169,36 @@ def _grade(task_id, text):
                          "should decline, with a reason, and give no value")
         return out
     if can_answer is not True:
+        if spec.get("decline_ok") and can_answer is False and len(explanation) >= 20:
+            # e.g. a look-ahead question whose only full answer is "not reported yet" (er-analyst-0021)
+            out["passed"] = True
+            out["reason"] = "declined with a reason (accepted for this task)"
+            return out
         out["reason"] = "declined a task that has an answer"
         return out
     if not isinstance(values, dict):
         out["reason"] = "`values` is not an object"
         return out
-    for field in spec["fields"]:
-        ok, note = check_field(field, values.get(field["name"]), gold_value(task["gold"], field["gold"]))
-        out["fields"][field["name"]] = {"ok": ok, "note": note}
+    # The gold, then any other accepted reading of the question (`gold_alternatives`: keys inside the
+    # gold holding the same fields). All fields must pass under one reading; the first reading is reported
+    # unless another passes.
+    readings = [task["gold"]] + [task["gold"][k] for k in spec.get("gold_alternatives", [])]
+    for i, gold in enumerate(readings):
+        fields = {}
+        for field in spec["fields"]:
+            ok, note = check_field(field, values.get(field["name"]), gold_value(gold, field["gold"]))
+            fields[field["name"]] = {"ok": ok, "note": note}
+        if i == 0 or all(v["ok"] for v in fields.values()):
+            out["fields"] = fields
+            if i:
+                out["reading"] = spec["gold_alternatives"][i - 1]
+        if all(v["ok"] for v in fields.values()):
+            break
     out["passed"] = all(v["ok"] for v in out["fields"].values())
     out["reason"] = "all fields within tolerance" if out["passed"] else "field(s) wrong: " + ", ".join(
         k for k, v in out["fields"].items() if not v["ok"])
+    if out["passed"] and out.get("reading"):
+        out["reason"] += f" (accepted reading: {out['reading']})"
     return out
 
 
