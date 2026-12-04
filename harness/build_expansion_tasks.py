@@ -201,7 +201,7 @@ TASKS = [
                  (1, "Classifies each holding correctly and doesn't trade in the taxable account")]),
     task("wm-advisor-0019", "analysis", 3, "2025-01-02",
          "Stress test: if this household had held exactly these positions through 2022, how much would it have lost in dollars and percent, and which three positions would have hurt most? Is the portfolio's risk in line with a retired couple's needs?",
-         "start value = units x Dec 2021 month-end NAV (funds) or close (stocks), cash unchanged; 2022 result per position = start value x compounded 2022 monthly total return (distributions reinvested); loss % = total change / start value including cash. Also accepted (current_holdings_scenario): the same 2022 returns applied to today's positions (units x Dec 2024 prices), the usual historical-scenario stress test",
+         "start value = units x Dec 2021 month-end NAV (funds) or close (stocks), cash unchanged; 2022 result per position = start value x compounded 2022 monthly total return (distributions reinvested); loss % = total change / start value including cash. Also accepted (current_holdings_scenario): the same 2022 returns applied to today's positions (units x Dec 2024 prices), the usual historical-scenario stress test; and, for either, loss % over invested assets only (cash_excluded, current_holdings_cash_excluded)",
          ["Scores at least 7 of 10 on the rubric", "Household change within 1% and worst three exact as a set, under one reading: units held from end-2021 (gold) or 2022 replayed on today's positions"],
          ["read_input_file", "search_fund", "get_fund_data", "search_company", "get_prices"], MF + ["crsp.msf_v2", HH],
          {"rel": 0.01}, inputs=[HH],

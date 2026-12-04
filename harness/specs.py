@@ -167,7 +167,9 @@ SPECS = {
                                    f("change_2022_pct", "percent", "change_2022_pct", abs=0.2, abs_value=True),
                                    f("worst3_positions", "list of tickers", "worst3_positions", "set", min_overlap=3,
                                      exact_size=True)],
-                        "gold_alternatives": ["current_holdings_scenario"],   # 2022 replayed on today's positions
+                        # 2022 replayed on today's positions; and either one with the % over invested assets
+                        "gold_alternatives": ["current_holdings_scenario", "cash_excluded",
+                                              "current_holdings_cash_excluded"],
                         "judge": "rubric: start value, link to equity weight, suitability for retirees"},
     "wm-advisor-0020": {"fields": [f("return_2023_pct", "percent", "return_2023_pct", abs=0.1)],
                         "judge": "corrects the false premise (VBTLX gained in 2023)"},

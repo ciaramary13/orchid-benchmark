@@ -123,6 +123,8 @@ def test_decline_ok_and_gold_alternatives():
     alt = grade("wm-advisor-0019", ans(-292000, -18.6, ["VFIAX", "AGTHX", "AAPL"]))
     assert alt["passed"] and alt["reading"] == "current_holdings_scenario"
     assert not grade("wm-advisor-0019", ans(-259300, -18.2, ["VFIAX", "AGTHX", "AAPL"]))["passed"]
+    cash_free = grade("wm-advisor-0019", ans(-259303, -18.7, ["VFIAX", "AGTHX", "VTIAX"]))   # Ciara's reading
+    assert cash_free["passed"] and cash_free["reading"] == "cash_excluded"
 
 
 def test_combine_results_checks():

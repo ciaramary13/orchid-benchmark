@@ -9,14 +9,17 @@
 #   2022's compounded returns applied to today's positions (units x Dec-2024 prices). 4 of 6 GPT and Claude runs
 #   read the question this way; it's the usual meaning of a historical stress test, so it is accepted too
 #   (`current_holdings_scenario`; grading tries both).
+# Third accepted reading (Ciara's blind review, 4 Dec): the loss % over invested assets only, leaving the
+#   $35k cash out of the start value (same dollars and worst three). Added for both readings above.
 # Inputs: tasks/inputs/wm_household_2024-12-31.csv, snapshot_raw/crsp_mf_monthly.parquet, snapshot_raw/crsp_msf_v2_sp500.csv
 
 import json
 
 from _common import compound, fund_returns, household_values, stock_returns
 
-def stress(month):
-    """2022's returns applied to the household's units valued at `month`."""
+def stress(month, with_cash=True):
+    """2022's returns applied to the household's units valued at `month`; % over all assets, or over
+    invested assets only (cash left out of the start value)."""
     v = household_values(month)
     res = {}
     for r in v.itertuples():
@@ -27,7 +30,7 @@ def stress(month):
         else:
             ret = compound(stock_returns(int(r.permno), "2022-01", "2022-12")["mthret"])
         res[f"{r.account}:{r.ticker}"] = r.value * ret
-    start = float(v["value"].sum())
+    start = float(v["value"].sum() if with_cash else v.loc[v["type"] != "cash", "value"].sum())
     loss = sum(res.values())
     worst = sorted((k for k in res if not k.endswith(":USD")), key=lambda k: res[k])[:3]
     return {
@@ -41,4 +44,6 @@ def stress(month):
 
 gold = stress("2021-12")                                  # units held from end-2021
 gold["current_holdings_scenario"] = stress("2024-12")     # 2022 replayed on today's positions
+gold["cash_excluded"] = stress("2021-12", with_cash=False)                   # % over invested assets
+gold["current_holdings_cash_excluded"] = stress("2024-12", with_cash=False)
 print(json.dumps(gold))
