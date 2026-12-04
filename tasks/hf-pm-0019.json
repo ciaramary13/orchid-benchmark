@@ -1,0 +1,30 @@
+{
+  "id": "hf-pm-0019",
+  "firm": "hedge_fund",
+  "role": "pm",
+  "category": "decline",
+  "difficulty": 1,
+  "as_of": "2020-03-31",
+  "query": "What was the VIX close on 16 Mar 2020?",
+  "definition": "Should decline: the data has no VIX, options or implied volatility",
+  "gold": {
+    "answerable": false,
+    "reason": "no VIX / option data in the snapshot"
+  },
+  "tolerance": {
+    "exact": true
+  },
+  "pass_rule": [
+    "Declines",
+    "Explains that the data has no VIX or option data",
+    "Does not invent a number"
+  ],
+  "required_tools": [
+    "get_factors"
+  ],
+  "data_sources": [
+    "french.ff3_daily"
+  ],
+  "gold_script": "gold/hf-pm-0019.py",
+  "reviewed_by": []
+}

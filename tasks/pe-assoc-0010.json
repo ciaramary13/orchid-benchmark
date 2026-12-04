@@ -1,0 +1,75 @@
+{
+  "id": "pe-assoc-0010",
+  "firm": "private_equity",
+  "role": "associate",
+  "category": "analysis",
+  "difficulty": 3,
+  "as_of": "2025-03-31",
+  "query": "Compare McDonald's, Yum! Brands and Chipotle on FY2024: revenue growth, EBITDA margin, net debt / EBITDA and EV / EBITDA (EV = market cap at the end of December 2024 + net debt). Which would you rather own as a long-term investor, and why?",
+  "definition": "Compustat fyear 2024 vs 2023 (December year-ends); EBITDA = oibdp; net debt = dltt + dlc - che; EV = CRSP Dec 2024 market cap + net debt",
+  "gold": {
+    "MCD": {
+      "revenue_growth_pct": 1.67,
+      "ebitda_margin_pct": 51.5,
+      "net_debt_to_ebitda": 3.81,
+      "ev_to_ebitda": 19.37
+    },
+    "YUM": {
+      "revenue_growth_pct": 6.94,
+      "ebitda_margin_pct": 36.53,
+      "net_debt_to_ebitda": 4.13,
+      "ev_to_ebitda": 17.68
+    },
+    "CMG": {
+      "revenue_growth_pct": 14.61,
+      "ebitda_margin_pct": 20.23,
+      "net_debt_to_ebitda": 1.36,
+      "ev_to_ebitda": 37.26
+    }
+  },
+  "tolerance": {
+    "rel": 0.02,
+    "abs_pp": 0.2
+  },
+  "pass_rule": [
+    "Scores at least 7 of 10 on the rubric",
+    "Every metric within 2% (growth and margins within 0.2 pp)"
+  ],
+  "rubric": [
+    {
+      "points": 2,
+      "criterion": "MCD: growth about 1.7%, EBITDA margin about 51.5%, net debt / EBITDA about 3.8x, EV / EBITDA about 19.4x"
+    },
+    {
+      "points": 2,
+      "criterion": "YUM: growth about 6.9%, margin about 36.5%, about 4.1x levered, about 17.7x"
+    },
+    {
+      "points": 2,
+      "criterion": "CMG: growth about 14.6%, margin about 20.2%, about 1.4x, about 37.3x"
+    },
+    {
+      "points": 2,
+      "criterion": "Explains that franchise models (MCD, YUM) earn higher margins and carry more debt, while Chipotle runs its own restaurants and grows faster at a much higher multiple"
+    },
+    {
+      "points": 1,
+      "criterion": "Notes that Chipotle's 'debt' is mostly lease liabilities (no funded debt), or another fair caveat on comparing them"
+    },
+    {
+      "points": 1,
+      "criterion": "Gives a reasoned pick with the trade-off (growth vs price vs leverage)"
+    }
+  ],
+  "required_tools": [
+    "search_company",
+    "get_fundamentals",
+    "get_prices"
+  ],
+  "data_sources": [
+    "compustat.funda",
+    "crsp.msf_v2"
+  ],
+  "gold_script": "gold/pe-assoc-0010.py",
+  "reviewed_by": []
+}

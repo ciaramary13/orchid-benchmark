@@ -1,0 +1,59 @@
+{
+  "id": "hf-quant-0011",
+  "firm": "hedge_fund",
+  "role": "quant",
+  "category": "screen",
+  "difficulty": 4,
+  "as_of": "2025-01-31",
+  "query": "Which 10 S&P 500 stocks (members on 31 Dec 2024) had the highest market beta over the last 60 months? Regress monthly excess returns on Mkt-RF with an intercept, Jan 2020 to Dec 2024. Highest first.",
+  "definition": "members on 2024-12-31; 60 CRSP monthly total returns Jan 2020 - Dec 2024, all present (others left out); beta = OLS slope of (return - RF) on Mkt-RF with an intercept",
+  "gold": {
+    "top10_tickers": [
+      "APA",
+      "CZR",
+      "NCLH",
+      "CCL",
+      "RCL",
+      "TSLA",
+      "TRGP",
+      "MGM",
+      "BLDR",
+      "DVN"
+    ],
+    "top10_beta": [
+      3.172,
+      2.942,
+      2.638,
+      2.611,
+      2.564,
+      2.385,
+      2.322,
+      2.201,
+      2.094,
+      2.037
+    ],
+    "eleventh": {
+      "ticker": "HAL",
+      "beta": 1.909
+    },
+    "members": 503,
+    "ranked": 489
+  },
+  "tolerance": {},
+  "pass_rule": [
+    "At least 9 of the gold 10",
+    "Highest (APA) exact"
+  ],
+  "required_tools": [
+    "get_index_members",
+    "get_prices",
+    "get_factors"
+  ],
+  "data_sources": [
+    "crsp.sp500_members",
+    "crsp.msf_v2",
+    "french.ff3_monthly"
+  ],
+  "gold_script": "gold/hf-quant-0011.py",
+  "reviewed_by": []
+}

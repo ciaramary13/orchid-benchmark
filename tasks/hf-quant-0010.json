@@ -1,0 +1,57 @@
+{
+  "id": "hf-quant-0010",
+  "firm": "hedge_fund",
+  "role": "quant",
+  "category": "screen",
+  "difficulty": 3,
+  "as_of": "2023-01-31",
+  "query": "Which 10 S&P 500 stocks (members on 31 Dec 2022) had the worst total return in 2022? Worst first.",
+  "definition": "members on 2022-12-31 (historical membership); 2022 return = compounded CRSP monthly total returns Jan-Dec 2022, all 12 present",
+  "gold": {
+    "worst10_tickers": [
+      "GNRC",
+      "MTCH",
+      "ALGN",
+      "SIVB",
+      "TSLA",
+      "CTLT",
+      "META",
+      "SBNY",
+      "PYPL",
+      "VFC"
+    ],
+    "worst10_return_pct": [
+      -71.4,
+      -68.63,
+      -67.91,
+      -66.07,
+      -65.03,
+      -64.84,
+      -64.22,
+      -63.99,
+      -62.23,
+      -60.4
+    ],
+    "eleventh": {
+      "ticker": "CCL",
+      "return_pct": -59.94
+    },
+    "members": 503,
+    "ranked": 501
+  },
+  "tolerance": {},
+  "pass_rule": [
+    "At least 9 of the gold 10 (the 11th is close to the 10th)",
+    "Worst (GNRC) exact"
+  ],
+  "required_tools": [
+    "get_index_members",
+    "get_prices"
+  ],
+  "data_sources": [
+    "crsp.sp500_members",
+    "crsp.msf_v2"
+  ],
+  "gold_script": "gold/hf-quant-0010.py",
+  "reviewed_by": []
+}

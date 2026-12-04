@@ -1,0 +1,34 @@
+{
+  "id": "hf-pm-0013",
+  "firm": "hedge_fund",
+  "role": "pm",
+  "category": "calculation",
+  "difficulty": 2,
+  "as_of": "2022-07-01",
+  "query": "Was WTI in backwardation or contango on 30 Jun 2022 between the August 2022 and August 2023 contracts? By how much, in $/bbl and as a percentage of the August 2023 price?",
+  "definition": "NYMEX CL settlements on 2022-06-30: NCL0822 and NCL0823; spread = Aug 2022 - Aug 2023 (USD per barrel); percent = (Aug 2022 / Aug 2023 - 1) x 100",
+  "gold": {
+    "front_usd": 105.76,
+    "deferred_usd": 86.01,
+    "structure": "backwardation",
+    "spread_usd_per_bbl": 19.75,
+    "spread_pct": 22.96
+  },
+  "tolerance": {
+    "abs_usd": 0.05,
+    "abs_pp": 0.1
+  },
+  "pass_rule": [
+    "Says backwardation",
+    "Spread within $0.05",
+    "Percent within 0.1 pp"
+  ],
+  "required_tools": [
+    "get_futures_prices"
+  ],
+  "data_sources": [
+    "datastream.futures"
+  ],
+  "gold_script": "gold/hf-pm-0013.py",
+  "reviewed_by": []
+}

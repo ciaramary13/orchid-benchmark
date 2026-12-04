@@ -1,0 +1,33 @@
+{
+  "id": "pe-assoc-0007",
+  "firm": "private_equity",
+  "role": "associate",
+  "category": "calculation",
+  "difficulty": 2,
+  "as_of": "2025-03-31",
+  "query": "How much more debt could Hershey take on if lenders allow 5.0x FY2024 EBITDA, and what's its leverage today? Use total debt (long-term + current) and Compustat EBITDA.",
+  "definition": "Compustat FY2024: total debt = dltt + dlc; EBITDA = oibdp; leverage = total debt / EBITDA; incremental = 5 x EBITDA - total debt (USD millions)",
+  "gold": {
+    "total_debt_usd_m": 5447.6,
+    "ebitda_usd_m": 3432.5,
+    "leverage_x": 1.59,
+    "incremental_debt_usd_m": 11714.9
+  },
+  "tolerance": {
+    "rel": 0.005,
+    "abs": 0.02
+  },
+  "pass_rule": [
+    "Incremental debt within 0.5%",
+    "Leverage within 0.02x"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_fundamentals"
+  ],
+  "data_sources": [
+    "compustat.funda"
+  ],
+  "gold_script": "gold/pe-assoc-0007.py",
+  "reviewed_by": []
+}

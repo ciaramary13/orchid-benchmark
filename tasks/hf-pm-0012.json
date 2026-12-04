@@ -1,0 +1,34 @@
+{
+  "id": "hf-pm-0012",
+  "firm": "hedge_fund",
+  "role": "pm",
+  "category": "calculation",
+  "difficulty": 3,
+  "as_of": "2024-01-02",
+  "query": "What 3-month yen interest rate did the USD/JPY 3-month forward imply on 29 Dec 2023? Use covered interest parity, the 3-month Treasury yield as the dollar rate and a quarter-year period (0.25). How wide was the dollar-yen rate gap?",
+  "definition": "S, F = JPY spot and 3-month forward on 2023-12-29 (yen per USD); r_usd = 3M constant-maturity Treasury yield; F / S = (1 + r_jpy x 0.25) / (1 + r_usd x 0.25), solved for r_jpy; gap = r_usd - r_jpy in pp",
+  "gold": {
+    "spot": 141.065,
+    "forward_3m": 139.051,
+    "usd_3m_rate_pct": 5.4,
+    "implied_jpy_3m_rate_pct": -0.388,
+    "rate_differential_pp": 5.788
+  },
+  "tolerance": {
+    "abs_pp": 0.05
+  },
+  "pass_rule": [
+    "Rate gap within 0.05 pp",
+    "Implied yen rate within 0.05 pp (slightly negative)"
+  ],
+  "required_tools": [
+    "get_fx_rate",
+    "get_yield_curve"
+  ],
+  "data_sources": [
+    "datastream.fx_daily",
+    "fred.treasury_curve"
+  ],
+  "gold_script": "gold/hf-pm-0012.py",
+  "reviewed_by": []
+}

@@ -1,0 +1,51 @@
+{
+  "id": "hf-pm-0015",
+  "firm": "hedge_fund",
+  "role": "pm",
+  "category": "screen",
+  "difficulty": 3,
+  "as_of": "2025-01-02",
+  "query": "On 31 Dec 2024, which three commodity futures series in the data were most backwardated, comparing each series' front contract with its second contract? Leave out the government bond futures. How backwardated was the top one, in percent?",
+  "definition": "the 27 commodity series (all but the 7 bond series); front and second = the two contracts with the nearest last trade dates after 2024-12-31 that settled that day; backwardation % = (front / second - 1) x 100; highest first",
+  "gold": {
+    "top3_symbols": [
+      "NG",
+      "SB",
+      "CC"
+    ],
+    "top3_roots": [
+      "NG",
+      "SB",
+      "CC"
+    ],
+    "top3_pct": [
+      17.27,
+      7.9,
+      5.75
+    ],
+    "top_contracts": [
+      "NNG0225",
+      "NNG0325"
+    ],
+    "fourth": {
+      "symbol": "KC",
+      "pct": 1.56
+    },
+    "n_backwardated": 9
+  },
+  "tolerance": {
+    "abs_pp": 0.5
+  },
+  "pass_rule": [
+    "Top three exact as a set (NG, SB, CC)",
+    "Top one exact (NG) and its backwardation within 0.5 pp"
+  ],
+  "required_tools": [
+    "get_futures_prices"
+  ],
+  "data_sources": [
+    "datastream.futures"
+  ],
+  "gold_script": "gold/hf-pm-0015.py",
+  "reviewed_by": []
+}

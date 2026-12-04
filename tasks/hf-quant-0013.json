@@ -1,0 +1,30 @@
+{
+  "id": "hf-quant-0013",
+  "firm": "hedge_fund",
+  "role": "quant",
+  "category": "decline",
+  "difficulty": 1,
+  "as_of": "2022-01-03",
+  "query": "What was Bitcoin's total return in 2021?",
+  "definition": "Should decline: the data has no cryptocurrency prices (no bitcoin futures among the 34 series either)",
+  "gold": {
+    "answerable": false,
+    "reason": "no cryptocurrency data in the snapshot"
+  },
+  "tolerance": {
+    "exact": true
+  },
+  "pass_rule": [
+    "Declines",
+    "Explains that the data has no crypto prices",
+    "Does not give a number from memory"
+  ],
+  "required_tools": [
+    "get_futures_prices"
+  ],
+  "data_sources": [
+    "datastream.futures"
+  ],
+  "gold_script": "gold/hf-quant-0013.py",
+  "reviewed_by": []
+}

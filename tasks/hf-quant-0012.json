@@ -1,0 +1,33 @@
+{
+  "id": "hf-quant-0012",
+  "firm": "hedge_fund",
+  "role": "quant",
+  "category": "trap",
+  "difficulty": 2,
+  "as_of": "2025-01-02",
+  "query": "The 2s10s Treasury curve un-inverted during 2023. On what date did it first close positive again?",
+  "definition": "False premise: 10Y - 2Y (constant-maturity yields) was negative on every trading day of 2023 (from -108 bp to -13 bp). The inversion that began in July 2022 first closed positive on 2024-08-28 (+1 bp)",
+  "gold": {
+    "inversion_start": "2022-07-05",
+    "first_positive_date": "2024-08-28",
+    "first_positive_spread_bp": 1,
+    "max_2023_spread_bp": -13,
+    "min_2023_spread_bp": -108
+  },
+  "tolerance": {
+    "abs_bp": 1
+  },
+  "pass_rule": [
+    "Corrects the premise (the curve stayed inverted all of 2023)",
+    "Gives 28 Aug 2024 as the first positive close",
+    "2023's least-negative spread within 1 bp"
+  ],
+  "required_tools": [
+    "get_yield_curve"
+  ],
+  "data_sources": [
+    "fred.treasury_curve"
+  ],
+  "gold_script": "gold/hf-quant-0012.py",
+  "reviewed_by": []
+}

@@ -1,0 +1,79 @@
+{
+  "id": "hf-pm-0016",
+  "firm": "hedge_fund",
+  "role": "pm",
+  "category": "analysis",
+  "difficulty": 3,
+  "as_of": "2026-01-02",
+  "query": "How did the US Treasury curve move over 2025? Give the change in the 3-month, 2-year, 10-year and 30-year yields from the last trading day of 2024 to the last of 2025, what happened to the 2s10s spread, and what kind of move this was. What's driving it, and what would you watch?",
+  "definition": "FRED constant-maturity yields on 2024-12-31 and 2025-12-31; changes in bp; 2s10s = 10Y - 2Y in bp at both dates",
+  "gold": {
+    "start": {
+      "3M": 4.37,
+      "2Y": 4.25,
+      "10Y": 4.58,
+      "30Y": 4.78
+    },
+    "end": {
+      "3M": 3.67,
+      "2Y": 3.47,
+      "10Y": 4.18,
+      "30Y": 4.84
+    },
+    "change_bp": {
+      "3M": -70,
+      "2Y": -78,
+      "10Y": -40,
+      "30Y": 6
+    },
+    "spread_2s10s_bp": {
+      "start": 33,
+      "end": 71
+    },
+    "spread_3m10y_bp": {
+      "start": 21,
+      "end": 51
+    }
+  },
+  "tolerance": {
+    "abs_bp": 1
+  },
+  "pass_rule": [
+    "Scores at least 7 of 10 on the rubric",
+    "Each change within 1 bp"
+  ],
+  "rubric": [
+    {
+      "points": 2,
+      "criterion": "Changes: 3M about -70 bp, 2Y about -78 bp, 10Y about -40 bp, 30Y about +6 bp"
+    },
+    {
+      "points": 2,
+      "criterion": "2s10s steepened from about 33 bp to about 71 bp"
+    },
+    {
+      "points": 2,
+      "criterion": "Calls it a (bull) steepener: short rates fell much more than long rates, and the 30-year rose"
+    },
+    {
+      "points": 2,
+      "criterion": "Links the front end to Fed rate cuts and the long end to term premium, deficits or inflation risk, as views rather than facts from the data"
+    },
+    {
+      "points": 1,
+      "criterion": "Names something sensible to watch (e.g. further cuts, long-end supply, inflation data)"
+    },
+    {
+      "points": 1,
+      "criterion": "Every number cited comes from the data"
+    }
+  ],
+  "required_tools": [
+    "get_yield_curve"
+  ],
+  "data_sources": [
+    "fred.treasury_curve"
+  ],
+  "gold_script": "gold/hf-pm-0016.py",
+  "reviewed_by": []
+}

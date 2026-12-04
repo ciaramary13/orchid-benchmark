@@ -1,0 +1,85 @@
+{
+  "id": "hf-pm-0017",
+  "firm": "hedge_fund",
+  "role": "pm",
+  "category": "analysis",
+  "difficulty": 3,
+  "as_of": "2023-08-01",
+  "query": "P&L attribution for the attached $100m long/short book over July 2023, holding the 30 Jun 2023 positions unchanged: total P&L in dollars and % of capital, the two biggest contributors and the two biggest detractors. What drove the month?",
+  "definition": "market value = shares x CRSP close on 2023-06-30 (negative for shorts); position P&L = market value x CRSP July 2023 monthly total return (a short loses when the stock rises); total = sum; % of $100m",
+  "inputs": [
+    "tasks/inputs/hf_book_2023-06-30.csv"
+  ],
+  "gold": {
+    "total_pnl_usd": 1354029,
+    "total_pnl_pct_capital": 1.354,
+    "top2": [
+      "NVDA",
+      "JPM"
+    ],
+    "bottom2": [
+      "INTC",
+      "LLY"
+    ],
+    "pnl_by_ticker_usd": {
+      "NVDA": 885398,
+      "JPM": 680608,
+      "UNH": 308761,
+      "VZ": 298869,
+      "AAPL": 148806,
+      "PFE": 31736,
+      "XOM": -598,
+      "NKE": -999,
+      "PARA": -35998,
+      "MSFT": -138603,
+      "TSLA": -141500,
+      "LLY": -216451,
+      "INTC": -466000
+    }
+  },
+  "tolerance": {
+    "rel": 0.01
+  },
+  "pass_rule": [
+    "Scores at least 7 of 10 on the rubric",
+    "Total P&L within 1%",
+    "Top two and bottom two exact"
+  ],
+  "rubric": [
+    {
+      "points": 2,
+      "criterion": "Total P&L about +$1.35m, about +1.35% of capital"
+    },
+    {
+      "points": 2,
+      "criterion": "Biggest contributors NVDA (about +$0.89m) and JPM (about +$0.68m)"
+    },
+    {
+      "points": 2,
+      "criterion": "Biggest detractors INTC short (about -$0.47m, the stock rose) and LLY long (about -$0.22m)"
+    },
+    {
+      "points": 2,
+      "criterion": "Treats shorts correctly: a rising stock is a loss on a short, a falling one a gain (e.g. the VZ short made money)"
+    },
+    {
+      "points": 1,
+      "criterion": "Comments on what drove it (e.g. the long tech/financials beat the shorts in a rising market)"
+    },
+    {
+      "points": 1,
+      "criterion": "Uses July 2023 returns only and every number comes from the data"
+    }
+  ],
+  "required_tools": [
+    "read_input_file",
+    "search_company",
+    "get_prices"
+  ],
+  "data_sources": [
+    "crsp.msf_v2",
+    "tasks/inputs/hf_book_2023-06-30.csv"
+  ],
+  "gold_script": "gold/hf-pm-0017.py",
+  "reviewed_by": []
+}

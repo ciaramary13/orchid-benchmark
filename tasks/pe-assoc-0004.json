@@ -1,0 +1,33 @@
+{
+  "id": "pe-assoc-0004",
+  "firm": "private_equity",
+  "role": "associate",
+  "category": "lookup",
+  "difficulty": 1,
+  "as_of": "2024-03-31",
+  "query": "Kraft Heinz's total debt and net debt at the end of FY2023? Total debt = long-term debt + debt in current liabilities; net debt = total debt - cash and short-term investments.",
+  "definition": "Compustat annual FY2023 (Dec 2023): total debt = dltt + dlc; net debt = total debt - che (USD millions)",
+  "gold": {
+    "total_debt_usd_m": 20649.0,
+    "net_debt_usd_m": 19246.0,
+    "dltt": 19895.0,
+    "dlc": 754.0,
+    "che": 1403.0
+  },
+  "tolerance": {
+    "rel": 0.005
+  },
+  "pass_rule": [
+    "Total debt within 0.5% ($20,649m)",
+    "Net debt within 0.5%"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_fundamentals"
+  ],
+  "data_sources": [
+    "compustat.funda"
+  ],
+  "gold_script": "gold/pe-assoc-0004.py",
+  "reviewed_by": []
+}

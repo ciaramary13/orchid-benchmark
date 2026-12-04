@@ -1,0 +1,30 @@
+{
+  "id": "hf-quant-0009",
+  "firm": "hedge_fund",
+  "role": "quant",
+  "category": "calculation",
+  "difficulty": 2,
+  "as_of": "2021-01-31",
+  "query": "How did the value factor (HML) do over 2017-2020 compared with the market? Give HML's compounded return and the market's compounded total return (Mkt-RF + RF), Jan 2017 to Dec 2020.",
+  "definition": "Ken French monthly factors, 48 months; HML compounded; market = compounded (Mkt-RF + RF); percent",
+  "gold": {
+    "hml_cum_pct": -49.1,
+    "market_cum_pct": 88.17,
+    "hml_negative_months": 34
+  },
+  "tolerance": {
+    "abs_pp": 0.2
+  },
+  "pass_rule": [
+    "HML within 0.2 pp",
+    "Market within 0.2 pp"
+  ],
+  "required_tools": [
+    "get_factors"
+  ],
+  "data_sources": [
+    "french.ff3_monthly"
+  ],
+  "gold_script": "gold/hf-quant-0009.py",
+  "reviewed_by": []
+}
