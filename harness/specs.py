@@ -13,6 +13,12 @@ Each field: name, unit (shown to the agent), gold (a path into the task's `gold`
   contains  the answer text contains one of the given words (case-insensitive)
   includes  the answer list contains every listed item
 
+Task-level options (neither changes what the agent is shown):
+  decline_ok         a reasoned decline also passes (the question's only full answer may be "not
+                     reported yet"); an answer must still get the fields right
+  gold_alternatives  keys inside the gold that hold the same fields under another accepted reading
+                     of the question; all fields must pass under one reading
+
 `judge` names what the deterministic grader can't check (left for the LLM judge / hand grade).
 Tolerances come from each task's `tolerance` and `pass_rule`.
 """
@@ -110,6 +116,7 @@ SPECS = {
                         "judge": "rubric: implied growth, what to watch; never uses the 23 Oct result"},
     "er-analyst-0021": {"fields": [f("q3_2023_revenue_usd_m", "USD millions", "q3_2023_revenue_usd_m", rel=0.005),
                                    f("q4_2023_consensus_eps", "USD per share", "q4_2023_consensus_eps", abs=0.02)],
+                        "decline_ok": True,   # the question asks only for Q4: "not reported yet" is a full answer
                         "judge": "says Q4 2023 wasn't reported until 1 Feb 2024; doesn't give the actual Q4 revenue"},
     "er-analyst-0022": {"fields": [f("net_income_usd_m", "USD millions", "net_income_usd_m", rel=0.005),
                                    f("net_margin_pct", "percent", "net_margin_pct", abs=0.1)],
@@ -160,6 +167,7 @@ SPECS = {
                                    f("change_2022_pct", "percent", "change_2022_pct", abs=0.2, abs_value=True),
                                    f("worst3_positions", "list of tickers", "worst3_positions", "set", min_overlap=3,
                                      exact_size=True)],
+                        "gold_alternatives": ["current_holdings_scenario"],   # 2022 replayed on today's positions
                         "judge": "rubric: start value, link to equity weight, suitability for retirees"},
     "wm-advisor-0020": {"fields": [f("return_2023_pct", "percent", "return_2023_pct", abs=0.1)],
                         "judge": "corrects the false premise (VBTLX gained in 2023)"},

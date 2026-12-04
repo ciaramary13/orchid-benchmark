@@ -106,6 +106,25 @@ def test_hand_grade_sheet_keeps_full_answers():
     assert fit_cell(too_long).startswith("y" * CELL_LIMIT) and "10 more characters" in fit_cell(too_long)
 
 
+def test_decline_ok_and_gold_alternatives():
+    """er-analyst-0021: "not reported yet" passes; wm-advisor-0019: either stress-test reading passes,
+    but not a mix of the two."""
+    import json as _json
+    block = lambda d: "```json\n" + _json.dumps(d) + "\n```"
+    why = "Q4 2023 results were not published until 1 Feb 2024, after the as-of date."
+    assert grade("er-analyst-0021", block({"can_answer": False, "values": {}, "explanation": why}))["passed"]
+    assert not grade("er-analyst-0021", block({"can_answer": False, "values": {}, "explanation": ""}))["passed"]
+    assert grade("er-analyst-0021", block({"can_answer": True, "explanation": why,
+                 "values": {"q3_2023_revenue_usd_m": 34146, "q4_2023_consensus_eps": 4.97}}))["passed"]
+    ans = lambda usd, pct, worst: block({"can_answer": True, "explanation": "2022 stress test",
+                                         "values": {"change_2022_usd": usd, "change_2022_pct": pct,
+                                                    "worst3_positions": worst}})
+    assert grade("wm-advisor-0019", ans(-259300, -18.2, ["VFIAX", "AGTHX", "VTIAX"]))["passed"]
+    alt = grade("wm-advisor-0019", ans(-292000, -18.6, ["VFIAX", "AGTHX", "AAPL"]))
+    assert alt["passed"] and alt["reading"] == "current_holdings_scenario"
+    assert not grade("wm-advisor-0019", ans(-259300, -18.2, ["VFIAX", "AGTHX", "AAPL"]))["passed"]
+
+
 def test_combine_results_checks():
     """The 90-task combiner flags a task in both sets and a model x task without 3 runs."""
     from harness.combine_results import area, problems
