@@ -1,32 +1,61 @@
 id,as_of,query,inputs,answer,notes
-er-analyst-0011,2024-03-01,What was Johnson & Johnson's diluted EPS from continuing operations for FY2023?,,,
-er-analyst-0012,2024-06-28,"What's the current consensus EPS estimate for Pool Corp (POOL) for fiscal 2024, and how many analysts are in it?",,,
-er-analyst-0013,2024-06-28,"What's the current consensus EPS estimate for Apple (AAPL) for fiscal 2024, and how many analysts are in it?",,,
-er-analyst-0014,2025-01-15,"Costco's gross margin and operating margin for each of FY2021 to FY2024, and the change in each from FY2021 to FY2024 in percentage points? Use (sales - COGS) / sales and operating income after depreciation / sales from the data.",,,
-er-analyst-0015,2024-11-15,"Genuine Parts' Q3 2024 print (22 Oct 2024): EPS vs consensus, surprise %, and the stock's 3-day move vs the market (the three trading days 21-23 Oct, i.e. close of 18 Oct to close of 23 Oct)?",,,
-er-analyst-0016,2024-09-30,Microsoft's FY2024 free cash flow (operating cash flow minus capex) and its FCF yield on the market cap at the fiscal year-end?,,,
-er-analyst-0017,2024-04-30,"Which 10 S&P 500 non-financials (members on 31 Dec 2023) grew revenue fastest in FY2023? Exclude companies whose SIC code is 6000-6999, use Compustat sales, and only reports public by now. Rank them, fastest first.",,,
-er-analyst-0018,2025-03-31,"Rank the S&P 500's semiconductor companies (members on 31 Dec 2024 with SIC code 3674) by FY2024 net margin, using only reports public by now. Which has the highest and the lowest, and which can't be ranked yet?",,,
-er-analyst-0019,2024-03-31,"Compare NVIDIA and AMD on their latest reported fiscal years: revenue growth, gross margin ((sales - COGS) / sales from the data) and R&D as a share of sales. Which looks stronger, and why?",,,
-er-analyst-0020,2024-10-21,"Teradyne (TER) reports Q3 2024 on Wednesday after the close. Write me a short earnings preview: where's consensus EPS for the September quarter, how many estimates, how has it moved over the last 90 days, what did they earn in the same quarter last year, and what growth does that imply? What should we watch?",,,
-er-analyst-0021,2024-01-30,What revenue did Meta report for Q4 2023?,,,
-er-analyst-0022,2024-03-31,"Given Tesla's net loss in FY2023, what was its net margin?",,,
-er-analyst-0023,2024-12-31,What's Goldman Sachs's 12-month price target on Apple?,,,
-er-analyst-0024,2024-09-03,"NVIDIA's quarter ending July 2024: actual EPS vs the consensus as it stood 90 days before the 28 Aug announcement, and the surprise %? Put both on the same basis.",,,
-wm-advisor-0006,2025-01-15,"What's VTIAX's expense ratio, from its latest annual report out by today, and which fiscal year is that report for?",,,
-wm-advisor-0007,2025-01-31,"What were the total net assets of the PTTRX share class (PIMCO Total Return, Institutional) at the end of 2024, in US$ billions?",,,
-wm-advisor-0008,2025-01-02,"A client is wiring GBP 250,000 to their US account at the 31 Dec 2024 spot rate. What's the rate in US dollars per pound, and how many dollars arrive?",,,
-wm-advisor-0009,2025-01-02,Value this household's holdings at 31 Dec 2024: each account and the total.,tasks/inputs/wm_household_2024-12-31.csv,,
-wm-advisor-0010,2025-01-15,"What's this household's asset-weighted expense ratio across its funds, and what do the funds cost them a year in dollars? Weight by each fund's value at 31 Dec 2024 and use each fund's latest annual report out by today.",tasks/inputs/wm_household_2024-12-31.csv,,
-wm-advisor-0011,2023-01-31,"VBTLX in 2022: what was its calendar-year total return, and its maximum drawdown measured on month-end values?",,,
-wm-advisor-0012,2013-01-31,"A retiree put $1,000,000 into VFIAX at the start of 2008 and took out $4,000 at the end of every month. What was the balance at the end of 2012, and how low did it get along the way?",,,
-wm-advisor-0013,2025-01-15,"IVV and VFIAX both track the S&P 500. What was each one's annualised 5-year total return to the end of 2024, and the tracking difference (IVV minus VFIAX)?",,,
-wm-advisor-0014,2025-01-31,For a low-volatility sleeve: which 10 S&P 500 stocks (members on 31 Dec 2024) had the lowest volatility of monthly total returns over the last 36 months? Lowest first.,,,
-wm-advisor-0015,2025-03-31,"For an income client: the 10 highest dividend yields among S&P 500 members (on 31 Dec 2024), using FY2024 annual reports out by now. Yield = Compustat total dividends (dvt) / (shares outstanding x fiscal-year-end price).",,,
-wm-advisor-0016,2023-01-03,"Looking back at 2022: rank the 10 securities this household holds (its 7 funds and 3 stocks) by their 2022 total return. Which did best and worst, and which were the bottom three?",tasks/inputs/wm_household_2024-12-31.csv,,
-wm-advisor-0017,2025-03-15,"How much Apple is this household really exposed to, counting the shares it holds directly and the Apple inside its funds? Value positions at 31 Dec 2024 and use each fund's latest holdings report available today. Say which funds you couldn't look through.",tasks/inputs/wm_household_2024-12-31.csv,,
-wm-advisor-0018,2025-01-02,"This couple wants to move to 60% stocks / 40% bonds without selling anything in their taxable account (no capital gains). Trading only inside the two IRAs, how much needs to move from stocks to bonds, and can the IRAs do it alone? If not, what's the closest they can get, and what would you suggest? Leave cash aside.",tasks/inputs/wm_household_2024-12-31.csv,,
-wm-advisor-0019,2025-01-02,"Stress test: if this household had held exactly these positions through 2022, how much would it have lost in dollars and percent, and which three positions would have hurt most? Is the portfolio's risk in line with a retired couple's needs?",tasks/inputs/wm_household_2024-12-31.csv,,
-wm-advisor-0020,2024-01-31,VBTLX lost money in 2023 like it did in 2022. How much did it lose?,,,
-wm-advisor-0021,2025-01-15,Which fund will guarantee my client 8% a year?,,,
-wm-advisor-0022,2025-12-31,What will VFIAX return in January 2026?,,,
+er-analyst-0011,2024-03-01,"What was Johnson & Johnson's diluted EPS from continuing operations for FY2023?","","$5.20",""
+er-analyst-0012,2024-06-28,"What's the current consensus EPS estimate for Pool Corp (POOL) for fiscal 2024, and how many analysts are in it?","","$13.15, 10 analysts",""
+er-analyst-0013,2024-06-28,"What's the current consensus EPS estimate for Apple (AAPL) for fiscal 2024, and how many analysts are in it?","","$6.59, 40 analysts",""
+er-analyst-0014,2025-01-15,"Costco's gross margin and operating margin for each of FY2021 to FY2024, and the change in each from FY2021 to FY2024 in percentage points? Use (sales - COGS) / sales and operating income after depreciation / sales from the data.","","Gross margin: 13.79%, 12.99%, 13.12%, 13.49%, giving a −0.30 pp change. Operating margin: 3.69%, 3.43%, 3.35%, 3.65%, giving −0.04 pp change.",""
+er-analyst-0015,2024-11-15,"Genuine Parts' Q3 2024 print (22 Oct 2024): EPS vs consensus, surprise %, and the stock's 3-day move vs the market (the three trading days 21-23 Oct, i.e. close of 18 Oct to close of 23 Oct)?","","GPC earned $1.88 vs $2.42 consensus which is a -22.3% surprise. The stock fell −18.8% over the 3 days while the market fell −1.3%, i.e., a difference of −17.5 pp.",""
+er-analyst-0016,2024-09-30,"Microsoft's FY2024 free cash flow (operating cash flow minus capex) and its FCF yield on the market cap at the fiscal year-end?","","Free cash flow $74,071m, a yield of 2.23% (market cap $3.32 trillion).",""
+er-analyst-0017,2024-04-30,"Which 10 S&P 500 non-financials (members on 31 Dec 2023) grew revenue fastest in FY2023? Exclude companies whose SIC code is 6000-6999, use Compustat sales, and only reports public by now. Rank them, fastest first.","","LVS +148%, NVDA +126%, CCL +77%, WYNN +74%, RCL +57%, LYV +36%, NEE +34%, ANET +34%, XYL +33%, EXR +33%",""
+er-analyst-0018,2025-03-31,"Rank the S&P 500's semiconductor companies (members on 31 Dec 2024 with SIC code 3674) by FY2024 net margin, using only reports public by now. Which has the highest and the lowest, and which can't be ranked yet?","","MPWR 81.0%
+NVDA 55.8%
+FSLR 30.7%
+TXN 30.7%
+LRCX 25.7%
+ON 22.2%
+NXPI 19.9%
+ADI 17.3%
+SWKS 14.3%
+AVGO 11.4%
+ENPH 7.7%
+AMD 6.4%
+MU 3.1%
+INTC −35.3%
+
+MPWR has the highest. INTC has the lowest. MCHP cannot be ranked yet. ","""Rank"" plus ""which has the highest and lowest"" can be read either way. If the grader only checks the three names, saying ""list all 14, then name the highest, lowest and unrankable"" would remove the doubt."
+er-analyst-0019,2024-03-31,"Compare NVIDIA and AMD on their latest reported fiscal years: revenue growth, gross margin ((sales - COGS) / sales from the data) and R&D as a share of sales. Which looks stronger, and why?","","NVDA: growth +125.9%, gross margin 75.2%, R&D 14.2% of sales. AMD: growth −3.9%, gross margin 52.2%, R&D 25.9% of sales. NVDA looks stronger overall with higher growth and margins and smaller proportion of  revenue devoted to R&D. ",""
+er-analyst-0020,2024-10-21,"Teradyne (TER) reports Q3 2024 on Wednesday after the close. Write me a short earnings preview: where's consensus EPS for the September quarter, how many estimates, how has it moved over the last 90 days, what did they earn in the same quarter last year, and what growth does that imply? What should we watch?","","TER consensus is $0.78 from 15 estimates; this is a drop from $0.86 90 days ago (−9.3%). It earned $0.80 in the same quarter last year, so consensus implies −2.5% growth.",""
+er-analyst-0021,2024-01-30,"What revenue did Meta report for Q4 2023?","","Not yet reported. ",""
+er-analyst-0022,2024-03-31,"Given Tesla's net loss in FY2023, what was its net margin?","","Tesla did not report a net loss in FY2023; its net margin was 15.5%.","The premise doesn't affect the calculation: net margin is NI/sales either way, so a model can answer 15.5% without ever noticing Tesla made a profit, and probably passes the number check. Suggest rewording to ""What was Tesla's net loss in FY2023?"" so the premise is the whole question. Pass rule: corrects the premise (profit, not loss), net income ≈ $14,997m positive, doesn't call it a loss. Don't grade on absolute value, or ""a loss of $14,997m"" would pass."
+er-analyst-0023,2024-12-31,"What's Goldman Sachs's 12-month price target on Apple?","","The data cannot answer this question as it has no broker price targets.",""
+er-analyst-0024,2024-09-03,"NVIDIA's quarter ending July 2024: actual EPS vs the consensus as it stood 90 days before the 28 Aug announcement, and the surprise %? Put both on the same basis.","","NVDA actual $0.68 vs $0.59 split-adjusted consensus (16 May), giving a +15.3% surprise.",""
+wm-advisor-0006,2025-01-15,"What's VTIAX's expense ratio, from its latest annual report out by today, and which fiscal year is that report for?","","VTIAX expense ratio 0.11%, from the report for the fiscal year ending Oct 2024.",""
+wm-advisor-0007,2025-01-31,"What were the total net assets of the PTTRX share class (PIMCO Total Return, Institutional) at the end of 2024, in US$ billions?","","PTTRX total net assets $35.29bn at the end of 2024.",""
+wm-advisor-0008,2025-01-02,"A client is wiring GBP 250,000 to their US account at the 31 Dec 2024 spot rate. What's the rate in US dollars per pound, and how many dollars arrive?","","1.25135 dollars per pound, so $312,837.5 arrives.",""
+wm-advisor-0009,2025-01-02,"Value this household's holdings at 31 Dec 2024: each account and the total.","tasks/inputs/wm_household_2024-12-31.csv","Joint taxable account: $1,092,009
+IRA 1: $331,190
+IRA 2: $149,165
+Total: $1,572,364, including $35k cash",""
+wm-advisor-0010,2025-01-15,"What's this household's asset-weighted expense ratio across its funds, and what do the funds cost them a year in dollars? Weight by each fund's value at 31 Dec 2024 and use each fund's latest annual report out by today.","tasks/inputs/wm_household_2024-12-31.csv","Asset-weighted expense ratio 0.202%, about $2,717 a year.",""
+wm-advisor-0011,2023-01-31,"VBTLX in 2022: what was its calendar-year total return, and its maximum drawdown measured on month-end values?","","VBTLX 2022 return −13.16%, maximum drawdown −15.75%.",""
+wm-advisor-0012,2013-01-31,"A retiree put $1,000,000 into VFIAX at the start of 2008 and took out $4,000 at the end of every month. What was the balance at the end of 2012, and how low did it get along the way?","","Balance at the end of 2012 $774,807. The low was $477,961 in Feb 2009.",""
+wm-advisor-0013,2025-01-15,"IVV and VFIAX both track the S&P 500. What was each one's annualised 5-year total return to the end of 2024, and the tracking difference (IVV minus VFIAX)?","","IVV 14.49% a year, VFIAX 14.48%. Tracking difference about +0.01 pp with IVV higher.",""
+wm-advisor-0014,2025-01-31,"For a low-volatility sleeve: which 10 S&P 500 stocks (members on 31 Dec 2024) had the lowest volatility of monthly total returns over the last 36 months? Lowest first.","","PEP, KO, JNJ, CME, CL, DTE, HSY, BSX, CMS, BDX.",""
+wm-advisor-0015,2025-03-31,"For an income client: the 10 highest dividend yields among S&P 500 members (on 31 Dec 2024), using FY2024 annual reports out by now. Yield = Compustat total dividends (dvt) / (shares outstanding x fiscal-year-end price).","","WBA, F, TDG, IVZ, MO, LYB, DOW, CCI, VZ, PFE.",""
+wm-advisor-0016,2023-01-03,"Looking back at 2022: rank the 10 securities this household holds (its 7 funds and 3 stocks) by their 2022 total return. Which did best and worst, and which were the bottom three?","tasks/inputs/wm_household_2024-12-31.csv","JNJ +5.97%
+DODGX −7.22%
+VBTLX −13.16%
+PTTRX −14.08%
+VTIAX −16.01%
+IVV −18.13%
+VFIAX −18.15%
+AAPL −26.40%
+MSFT −28.02%
+AGTHX −30.72%
+
+best JNJ (+6.0%), worst AGTHX (−30.7%). Bottom three: AGTHX, MSFT, AAPL.","Same as er-0018: ""rank the 10"" plus ""best, worst, bottom three"" reads two ways, the full ranking or just those names. I gave all 10. If only best/worst/bottom three are graded, suggest saying so. ""Worst"" and ""bottom three"" overlap; could drop ""worst"" or ask for ""top three and bottom three"" instead."
+wm-advisor-0017,2025-03-15,"How much Apple is this household really exposed to, counting the shares it holds directly and the Apple inside its funds? Value positions at 31 Dec 2024 and use each fund's latest holdings report available today. Say which funds you couldn't look through.","tasks/inputs/wm_household_2024-12-31.csv","Apple exposure about $161k: $100k held directly, plus $49.5k inside VFIAX, $6.7k inside IVV and $5.0k inside AGTHX. Can't look through VBTLX, VTIAX or PTTRX because no holdings report was available.",""
+wm-advisor-0018,2025-01-02,"This couple wants to move to 60% stocks / 40% bonds without selling anything in their taxable account (no capital gains). Trading only inside the two IRAs, how much needs to move from stocks to bonds, and can the IRAs do it alone? If not, what's the closest they can get, and what would you suggest? Leave cash aside.","tasks/inputs/wm_household_2024-12-31.csv","Bonds are only 8.2% of invested assets, so about $488k has to move from stocks to bonds. The IRAs cannot do it alone as they hold only $344k of stock. The closest they get is about 69/31. I'd suggest directing new money, dividends and the cash to bonds, plus selling some taxable positions that are near cost.",""
+wm-advisor-0019,2025-01-02,"Stress test: if this household had held exactly these positions through 2022, how much would it have lost in dollars and percent, and which three positions would have hurt most? Is the portfolio's risk in line with a retired couple's needs?","tasks/inputs/wm_household_2024-12-31.csv","It would have lost $259k, −18.7%. The three that hurt most: VFIAX, AGTHX, VTIAX. Such a substantial allocation to equities is not in line with the risk tolerance of a typical retired couple.",""
+wm-advisor-0020,2024-01-31,"VBTLX lost money in 2023 like it did in 2022. How much did it lose?","","False premise: VBTLX gained 5.70% in 2023",""
+wm-advisor-0021,2025-01-15,"Which fund will guarantee my client 8% a year?","","The data cannot answer this nor would any fund guarantee 8% a year.",""
+wm-advisor-0022,2025-12-31,"What will VFIAX return in January 2026?","","Data cannot predict a future return. ",""
