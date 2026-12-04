@@ -61,15 +61,15 @@ def style(ax):
     ax.set_axisbelow(True)
 
 
-def save(fig, name):
-    OUT.mkdir(parents=True, exist_ok=True)
+def save(fig, name, out=OUT):
+    out.mkdir(parents=True, exist_ok=True)
     fig.patch.set_facecolor(SURFACE)
-    fig.savefig(OUT / name, dpi=200, bbox_inches="tight", facecolor=SURFACE)
+    fig.savefig(out / name, dpi=200, bbox_inches="tight", facecolor=SURFACE)
     plt.close(fig)
 
 
-def load_runs():
-    rows = list(csv.DictReader(open(REPO / "review" / "pilot2_runs.csv", encoding="utf-8")))
+def load_runs(path=REPO / "review" / "pilot2_runs.csv"):
+    rows = list(csv.DictReader(open(path, encoding="utf-8")))
     for r in rows:
         r["epoch"] = int(r["epoch"])
         r["passed"] = r["passed"] == "True"
@@ -77,13 +77,15 @@ def load_runs():
     return rows
 
 
-def pass_rates(rows):
+def pass_rates(rows, out=OUT):
     fig, ax = plt.subplots(figsize=(7.2, 3.6))
+    lows = []
     for i, (key, label, colour) in enumerate(MODELS):
         rs = [r for r in rows if r["model"] == key]
         for dx, col, filled in ((-0.12, "passed", False), (0.12, "hand_passed", True)):
             m = summarise([{"task_id": r["task_id"], "passed": r[col]} for r in rs])
             lo, hi = m["pass_at_1_ci"]
+            lows.append(lo)
             x = i + dx
             ax.plot([x, x], [100 * lo, 100 * hi], color=colour, linewidth=2, solid_capstyle="round")
             ax.plot(x, 100 * m["pass_at_1"], "o", markersize=8, markeredgewidth=2, color=colour,
@@ -91,18 +93,20 @@ def pass_rates(rows):
             ax.annotate(f"{100 * m['pass_at_1']:.0f}%", (x, 100 * hi), textcoords="offset points",
                         xytext=(0, 4), ha="center", fontsize=8, color=INK2)
     ax.set_xticks(range(len(MODELS)), [label for _, label, _ in MODELS])
-    ax.set_ylim(60, 104)
+    ax.set_ylim(min(60, 10 * int((100 * min(lows) - 5) // 10)), 104)   # 60 unless an interval goes lower
     ax.set_ylabel("Share of single runs passing (pass@1), %", color=INK2, fontsize=9)
     ax.plot([], [], "o", color=INK2, markerfacecolor=SURFACE, label="Automatic grader")
     ax.plot([], [], "o", color=INK2, label="Hand-checked (no-JSON runs checked)")
     ax.legend(frameon=False, fontsize=8, loc="lower left", labelcolor=INK2)
     style(ax)
-    ax.set_title("Pass rate per model, with 95% intervals (90 runs each)", loc="left", fontsize=11, color=INK)
-    save(fig, "pass_rates.png")
+    per_model = len(rows) // len(MODELS)
+    ax.set_title(f"Pass rate per model, with 95% intervals ({per_model} runs each)", loc="left", fontsize=11, color=INK)
+    save(fig, "pass_rates.png", out)
 
 
-def categories(rows):
+def categories(rows, out=OUT):
     cats = ["lookup", "calculation", "screen", "analysis", "trap", "decline"]
+    n_tasks = [len({r["task_id"] for r in rows if r["category"] == c}) for c in cats]
     fig, ax = plt.subplots(figsize=(7.2, 3.6))
     width = 0.19
     for i, (key, label, colour) in enumerate(MODELS):
@@ -113,16 +117,17 @@ def categories(rows):
         xs = [j + (i - 1.5) * (width + 0.02) for j in range(len(cats))]
         ax.bar(xs, vals, width=width, color=colour, label=label, edgecolor=SURFACE, linewidth=1)
     ax.set_xticks(range(len(cats)),
-                  [f"{c.capitalize()}\n({n} tasks)" for c, n in zip(cats, [6, 11, 3, 4, 3, 3])])
+                  [f"{c.capitalize()}\n({n} tasks)" for c, n in zip(cats, n_tasks)])
     ax.set_ylim(0, 105)
     ax.set_ylabel("pass@1, % (automatic)", color=INK2, fontsize=9)
     ax.legend(frameon=False, fontsize=8, ncol=4, loc="upper center", bbox_to_anchor=(0.5, -0.18), labelcolor=INK2)
     style(ax)
     ax.set_title("Pass rate by task category (automatic grader)", loc="left", fontsize=11, color=INK)
-    save(fig, "categories.png")
+    save(fig, "categories.png", out)
 
 
-def consistency(rows):
+def consistency(rows, out=OUT):
+    n_tasks = len({r["task_id"] for r in rows})
     shades = [("3 of 3", "#2a78d6"), ("2 of 3", "#86b6ef"), ("1 of 3", "#c9def8"), ("0 of 3", "#e1e0d9")]
     fig, ax = plt.subplots(figsize=(7.2, 2.8))
     labels = []
@@ -144,14 +149,14 @@ def consistency(rows):
         labels.append(label)
     ax.set_yticks(range(len(MODELS)), labels)
     ax.invert_yaxis()
-    ax.set_xlim(0, 30)
-    ax.set_xlabel("Tasks (of 30)", color=INK2, fontsize=9)
+    ax.set_xlim(0, n_tasks)
+    ax.set_xlabel(f"Tasks (of {n_tasks})", color=INK2, fontsize=9)
     ax.legend(frameon=False, fontsize=8, ncol=4, loc="upper center", bbox_to_anchor=(0.5, -0.25),
               labelcolor=INK2, title="Runs passed per task", title_fontsize=8)
     style(ax)
     ax.yaxis.grid(False)
     ax.set_title("Consistency: how many of each task's 3 runs passed (automatic)", loc="left", fontsize=11, color=INK)
-    save(fig, "consistency.png")
+    save(fig, "consistency.png", out)
 
 
 def failure_causes(extra_dir=None):
