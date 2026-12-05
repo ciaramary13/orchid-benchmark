@@ -27,5 +27,10 @@ quarter; amendments dropped; the first 8 digits of each CUSIP mapped to our univ
 - 13F data now counts as public **60 days** after quarter-end, not 45. Only 87.6% of managers file within the 45-day legal deadline; 96.6% have filed by day 60.
 - `coverage_flag` was added to both 13F files.
 
-Ciara's raw files (~600 MB, 47 quarterly Parquet files) are kept outside the repo, in `../crosscheck/ciara_13f/`
-relative to the repo root. Section 4 of the notebook skips itself when they are not there.
+## `ciara_13f/`: the SEC side of the comparison
+
+Ciara's rescrape of the original 13F filings from SEC EDGAR: 47 quarterly Parquet files, 2013 Q2 – 2024 Q4,
+about 580 MB in total. Public SEC data. In the repo since 31 Oct 2026 so the cross-check can be rerun from
+a clone; `ciara_13f_SHA256.txt` lists each file's SHA-256 checksum. Section 4 of
+`notebooks/holdings13f_pull.ipynb` reads this folder (or `../crosscheck/ciara_13f/` next to the repo, where
+older copies kept it) and skips itself if neither is there.
