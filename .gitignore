@@ -23,3 +23,17 @@ logs/pilot2/*
 !logs/pilot2/2026-11-14T16-24-58-00-00_orchid-pilot_HfPqCGzmASM86GZ5QQKNkT.eval
 !logs/pilot2/2026-11-14T16-51-14-00-00_orchid-pilot_mFYkyGtzNKkLk5Eu6si8j5.eval
 !logs/pilot2/2026-11-14T16-51-14-00-00_orchid-pilot_HBJ65JUkKf3QgyqQrGZLs2.eval
+# December expansion: the eight final logs (one per model and batch). The first ORCIDO1 attempt
+# in expansion_james (stopped during Orchid's API outage, no samples) stays local.
+!logs/expansion_james/
+logs/expansion_james/*
+!logs/expansion_james/2026-12-04T20-33-13-00-00_orchid-pilot_X7A2NG2AnFbnJaYcywyHbG.eval
+!logs/expansion_james/2026-12-04T20-33-13-00-00_orchid-pilot_caQ629quixFu4BZxQNR7gT.eval
+!logs/expansion_james/2026-12-04T20-33-13-00-00_orchid-pilot_oUyidxKV3KTTwvzjyrK4U9.eval
+!logs/expansion_james/2026-12-04T21-51-54-00-00_orchid-pilot_JCyAJmdUsZQY6KkvizAAbq.eval
+!logs/expansion_ciara/
+logs/expansion_ciara/*
+!logs/expansion_ciara/2026-12-04T22-20-15-00-00_orchid-pilot_5VEchGW6eJQYbbjzrExkdQ.eval
+!logs/expansion_ciara/2026-12-04T22-20-15-00-00_orchid-pilot_9p5ZTrGFe56DmxvieJvkpS.eval
+!logs/expansion_ciara/2026-12-04T22-20-15-00-00_orchid-pilot_FTRcHWEXEmXL6DZ54sq54P.eval
+!logs/expansion_ciara/2026-12-04T22-20-15-00-00_orchid-pilot_LtRPZ7JmEhuiGhTLoci4Tv.eval

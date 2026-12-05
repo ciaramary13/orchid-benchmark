@@ -19,35 +19,59 @@ Tested with Python 3.13 and inspect_ai 0.3.283. The repository is private: the s
 
 ## Reproduce the main results
 
-**From the saved runs (no API keys, no cost, a few minutes).** The four final pilot-2 logs, one
-per model, are in `logs/pilot2/`. These commands rebuild the report's tables and charts from them:
+The final results cover **90 tasks × 4 models × 3 runs = 1,080 runs**: pilot 2 (30 tasks, 14 Nov)
+plus the December expansion (60 tasks, 4 Dec). The expansion ran in two batches, James's 31
+tasks and Ciara's 29, each in its own log folder. Settings, commits and costs are in
+`review/run_config_2026-11.md` (pilot 2) and `review/run_config_2026-12_expansion.md` (expansion).
+
+**From the saved runs (no API keys, no cost, a few minutes).** The final logs, one per model and
+set, are in `logs/pilot2/`, `logs/expansion_james/` and `logs/expansion_ciara/`.
 
 ```bash
+# 90-task results (the presentation's numbers)
+python -m harness.repeat_report logs/expansion_james   # review/expansion_james_summary.md + _runs.csv
+python -m harness.repeat_report logs/expansion_ciara   # review/expansion_ciara_summary.md + _runs.csv
+python -m harness.combine_results                      # review/combined_summary.md, review/combined_runs.csv,
+                                                       # review/figures/combined/*.png
+
+# pilot 2 on its own (the November report)
 python -m harness.repeat_report logs/pilot2   # review/pilot2_summary.md (pass@1 with 95% CI, pass@3,
                                               # >= 2 of 3, pass^3) and review/pilot2_runs.csv (all 360 runs)
 python -m harness.report_charts               # review/figures/*.png, as in the report
 python -m harness.judge_agreement             # judge-vs-human tables, from the saved judge outputs in review/judges/
 ```
 
-`repeat_report` regrades every answer with the current grader. Checked on 1 Dec 2026: it gives
-`review/pilot2_summary.md` exactly and the same 360 rows in `review/pilot2_runs.csv` (the row
-order can differ). The hand-checked column, the failure causes and the judge results also use the
-reviews in `review/` (`failure_review_*.csv`, `judges/*.jsonl`). The full write-up is
-`review/report_pilot2_2026-11.pdf`.
+`combine_results` reads `review/pilot2_runs.csv` and every `review/expansion*_runs.csv`. It stops
+if a task is in more than one set or a model is missing any of a task's 3 runs. Its summary
+breaks the results down by model, by pilot-2 vs new tasks, by firm area and by category. Its
+pass-rate chart uses the automatic grader only. The hand checks of runs with no JSON block are in
+`harness/hand_checks.py`, and the failure reviews are in `review/failure_review_*.csv`.
 
-**From scratch (keys in `.env`, about $45 on OpenRouter for the three outside models).** One
-command per model, at the settings in `review/run_config_2026-11.md`:
+`repeat_report` regrades every answer with the current grader, so grading fixes made after a run
+apply to it. The models only ever see the query, so a fix to gold or grading doesn't need a rerun
+(see "Grading fixes" in the expansion run notes). Checked on 1 Dec 2026: `repeat_report` gives
+`review/pilot2_summary.md` exactly and the same 360 rows in `review/pilot2_runs.csv` (the row
+order can differ). The pilot-2 write-up is `review/report_pilot2_2026-11.pdf`.
+
+**From scratch (keys in `.env`).** One command per model. With no `-T ids=...`, a run covers
+all 90 tasks in `tasks/`, so `repeat_report` on that one folder gives the 90-task summary
+directly. Expect about $130–140 on OpenRouter for the three outside models (pilot 2's cost plus
+the expansion's $89).
 
 ```bash
 inspect eval harness/pilot.py --model <model> --epochs 3 --time-limit 2400 \
-  -M strict_tools=false --log-dir logs/pilot2
+  -M strict_tools=false --max-connections 3 --retry-on-error 3 --log-dir logs/rerun
+python -m harness.repeat_report logs/rerun
 ```
 
 Models: `openrouter/openai/gpt-6.1-sol`, `openrouter/anthropic/claude-sonnet-5.5`,
 `openrouter/z-ai/glm-5.3` (use `--model-config harness/glm_openrouter.yaml` in place of `-M` to
 avoid two faulty providers), and `openai-api/orchid/orchid01` (needs `ORCHID_API_KEY` and
-`ORCHID_BASE_URL`). Results will differ slightly: models aren't deterministic, and OpenRouter may
-route to other providers. The judges' run order and cost are in `review/judge_followups_2026-11-27.md`.
+`ORCHID_BASE_URL`). To run a subset, pass `-T ids=<comma-separated task ids>`.
+
+Results will differ slightly: models aren't deterministic, and OpenRouter may route to other
+providers. Large screens are slow (a GLM run on one S&P 500 screen took up to 27 minutes), so keep
+the 40-minute time limit. The judges' run order and cost are in `review/judge_followups_2026-11-27.md`.
 
 ## Layout
 
