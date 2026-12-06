@@ -71,5 +71,7 @@
     "crsp.msf_v2"
   ],
   "gold_script": "gold/pe-assoc-0010.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "James"
+  ]
 }

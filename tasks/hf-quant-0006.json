@@ -25,5 +25,7 @@
     "french.momentum_monthly"
   ],
   "gold_script": "gold/hf-quant-0006.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "James"
+  ]
 }

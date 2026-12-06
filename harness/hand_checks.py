@@ -10,6 +10,20 @@ HAND_CORRECT = {
     ("anthropic/claude-sonnet-5.5", "wm-advisor-0003", 3), ("z-ai/glm-5.3", "hf-pm-0002", 1),
 }
 
+
+# December expansion, James's 31 tasks: the no-JSON runs James hand-checked and found correct
+# (review/failure_review_james_expansion_*.csv, tag format_no_json). Claude er-analyst-0017 run 3
+# also had no JSON block but was wrong (wrong_tool_or_args). Ciara's 29 tasks: to be added after her check.
+EXPANSION_HAND_CORRECT = {
+    ("anthropic/claude-sonnet-5.5", "er-analyst-0011", 2), ("anthropic/claude-sonnet-5.5", "er-analyst-0012", 3),
+    ("anthropic/claude-sonnet-5.5", "er-analyst-0015", 1), ("anthropic/claude-sonnet-5.5", "er-analyst-0015", 2),
+    ("anthropic/claude-sonnet-5.5", "er-analyst-0018", 1), ("anthropic/claude-sonnet-5.5", "er-analyst-0022", 2),
+    ("anthropic/claude-sonnet-5.5", "er-analyst-0024", 1), ("anthropic/claude-sonnet-5.5", "er-analyst-0024", 2),
+    ("anthropic/claude-sonnet-5.5", "er-analyst-0024", 3), ("anthropic/claude-sonnet-5.5", "wm-advisor-0018", 1),
+    ("anthropic/claude-sonnet-5.5", "wm-advisor-0018", 2), ("openai-api/orchid/orchid01", "er-analyst-0012", 3),
+}
+HAND_CORRECT = HAND_CORRECT | EXPANSION_HAND_CORRECT
+
 # The other 4, and why they failed (Ciara's failure review; report 5.1 for pe-assoc-0003)
 HAND_WRONG = {
     ("anthropic/claude-sonnet-5.5", "hf-quant-0004", 1): "wrong top 10",

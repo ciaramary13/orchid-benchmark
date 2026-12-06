@@ -53,5 +53,7 @@
     "crsp.msf_v2"
   ],
   "gold_script": "gold/hf-quant-0010.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "James"
+  ]
 }

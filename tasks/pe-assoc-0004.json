@@ -29,5 +29,7 @@
     "compustat.funda"
   ],
   "gold_script": "gold/pe-assoc-0004.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "James"
+  ]
 }

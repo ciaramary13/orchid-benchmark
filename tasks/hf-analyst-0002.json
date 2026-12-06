@@ -33,5 +33,7 @@
     "compustat.fundq"
   ],
   "gold_script": "gold/hf-analyst-0002.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "James"
+  ]
 }

@@ -70,5 +70,7 @@
     "compustat.funda"
   ],
   "gold_script": "gold/hf-analyst-0003.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "James"
+  ]
 }

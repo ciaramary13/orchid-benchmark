@@ -28,5 +28,7 @@
     "crsp.dsf_v2"
   ],
   "gold_script": "gold/hf-quant-0008.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "James"
+  ]
 }
