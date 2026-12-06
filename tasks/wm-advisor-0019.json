@@ -6,7 +6,7 @@
   "difficulty": 3,
   "as_of": "2025-01-02",
   "query": "Stress test: if this household had held exactly these positions through 2022, how much would it have lost in dollars and percent, and which three positions would have hurt most? Is the portfolio's risk in line with a retired couple's needs?",
-  "definition": "start value = units x Dec 2021 month-end NAV (funds) or close (stocks), cash unchanged; 2022 result per position = start value x compounded 2022 monthly total return (distributions reinvested); loss % = total change / start value including cash. Also accepted (current_holdings_scenario): the same 2022 returns applied to today's positions (units x Dec 2024 prices), the usual historical-scenario stress test",
+  "definition": "start value = units x Dec 2021 month-end NAV (funds) or close (stocks), cash unchanged; 2022 result per position = start value x compounded 2022 monthly total return (distributions reinvested); loss % = total change / start value including cash. Also accepted (current_holdings_scenario): the same 2022 returns applied to today's positions (units x Dec 2024 prices), the usual historical-scenario stress test; and, for either, loss % over invested assets only (cash_excluded, current_holdings_cash_excluded)",
   "inputs": [
     "tasks/inputs/wm_household_2024-12-31.csv"
   ],
@@ -28,6 +28,36 @@
       "start_value_usd": 1572364.27,
       "change_2022_usd": -292007.74,
       "change_2022_pct": -18.57,
+      "worst3_positions": [
+        "VFIAX",
+        "AGTHX",
+        "AAPL"
+      ],
+      "worst3_change_usd": [
+        -118211.08,
+        -68622.03,
+        -26448.63
+      ]
+    },
+    "cash_excluded": {
+      "start_value_usd": 1388480.5,
+      "change_2022_usd": -259302.74,
+      "change_2022_pct": -18.68,
+      "worst3_positions": [
+        "VFIAX",
+        "AGTHX",
+        "VTIAX"
+      ],
+      "worst3_change_usd": [
+        -95793.32,
+        -68474.57,
+        -21900.04
+      ]
+    },
+    "current_holdings_cash_excluded": {
+      "start_value_usd": 1537364.27,
+      "change_2022_usd": -292007.74,
+      "change_2022_pct": -18.99,
       "worst3_positions": [
         "VFIAX",
         "AGTHX",
