@@ -77,12 +77,14 @@ def load_runs(path=REPO / "review" / "pilot2_runs.csv"):
     return rows
 
 
-def pass_rates(rows, out=OUT):
+def pass_rates(rows, out=OUT, hand=True):
+    """hand=False: automatic grader only (when the no-JSON runs haven't all been hand-checked)."""
     fig, ax = plt.subplots(figsize=(7.2, 3.6))
     lows = []
     for i, (key, label, colour) in enumerate(MODELS):
         rs = [r for r in rows if r["model"] == key]
-        for dx, col, filled in ((-0.12, "passed", False), (0.12, "hand_passed", True)):
+        series = ((-0.12, "passed", False), (0.12, "hand_passed", True)) if hand else ((0.0, "passed", True),)
+        for dx, col, filled in series:
             m = summarise([{"task_id": r["task_id"], "passed": r[col]} for r in rs])
             lo, hi = m["pass_at_1_ci"]
             lows.append(lo)
@@ -95,12 +97,14 @@ def pass_rates(rows, out=OUT):
     ax.set_xticks(range(len(MODELS)), [label for _, label, _ in MODELS])
     ax.set_ylim(min(60, 10 * int((100 * min(lows) - 5) // 10)), 104)   # 60 unless an interval goes lower
     ax.set_ylabel("Share of single runs passing (pass@1), %", color=INK2, fontsize=9)
-    ax.plot([], [], "o", color=INK2, markerfacecolor=SURFACE, label="Automatic grader")
-    ax.plot([], [], "o", color=INK2, label="Hand-checked (no-JSON runs checked)")
-    ax.legend(frameon=False, fontsize=8, loc="lower left", labelcolor=INK2)
+    if hand:
+        ax.plot([], [], "o", color=INK2, markerfacecolor=SURFACE, label="Automatic grader")
+        ax.plot([], [], "o", color=INK2, label="Hand-checked (no-JSON runs checked)")
+        ax.legend(frameon=False, fontsize=8, loc="lower left", labelcolor=INK2)
     style(ax)
     per_model = len(rows) // len(MODELS)
-    ax.set_title(f"Pass rate per model, with 95% intervals ({per_model} runs each)", loc="left", fontsize=11, color=INK)
+    how = "" if hand else ", automatic grader"
+    ax.set_title(f"Pass rate per model, with 95% intervals ({per_model} runs each{how})", loc="left", fontsize=11, color=INK)
     save(fig, "pass_rates.png", out)
 
 
