@@ -26,5 +26,7 @@
     "french.ff3_daily"
   ],
   "gold_script": "gold/hf-pm-0019.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "James"
+  ]
 }

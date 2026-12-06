@@ -81,5 +81,7 @@
     "tasks/inputs/hf_book_2023-06-30.csv"
   ],
   "gold_script": "gold/hf-pm-0017.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "James"
+  ]
 }

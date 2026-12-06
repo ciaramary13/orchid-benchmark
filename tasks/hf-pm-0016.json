@@ -75,5 +75,7 @@
     "fred.treasury_curve"
   ],
   "gold_script": "gold/hf-pm-0016.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "James"
+  ]
 }

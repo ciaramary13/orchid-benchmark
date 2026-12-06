@@ -26,5 +26,7 @@
     "datastream.fx_daily"
   ],
   "gold_script": "gold/hf-pm-0011.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "James"
+  ]
 }
