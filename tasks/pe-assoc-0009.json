@@ -11,30 +11,30 @@
     "top10_tickers": [
       "WBD",
       "MPC",
-      "FOXA",
       "VLO",
       "VTRS",
       "T",
       "DVA",
       "BG",
       "CF",
-      "MRO"
+      "MRO",
+      "F"
     ],
     "top10_fcf_yield_pct": [
       22.2,
       21.71,
-      20.19,
       18.79,
       18.79,
       17.05,
       15.59,
       14.9,
       14.87,
-      14.35
+      14.35,
+      13.94
     ],
     "eleventh": {
-      "ticker": "F",
-      "fcf_yield_pct": 13.94
+      "ticker": "LEN",
+      "fcf_yield_pct": 13.63
     },
     "ranked": 341
   },

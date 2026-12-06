@@ -13,7 +13,7 @@ import json
 
 import pandas as pd
 
-from _common import annual_report_dates, funda, gvkey_links_on, msf, sic_on, sp500_members_on
+from _common import annual_report_dates, funda, gvkey_links_on, msf, share_class_links_on, sic_on, sp500_members_on
 
 D, AS_OF = "2023-12-31", pd.Timestamp("2024-04-30")
 links = gvkey_links_on(sp500_members_on(D), D)
@@ -25,7 +25,8 @@ fa = fa[fa["published_date"] <= AS_OF].merge(links, on="gvkey").drop_duplicates(
 m = msf()
 dec = m[m["mthcaldt"].dt.strftime("%Y-%m") == "2023-12"].set_index("permno")
 tick = dec["ticker"]
-cap = links.assign(c=links["permno"].map(dec["mthcap"])).groupby("gvkey")["c"].sum() / 1e6   # USD bn
+classes = share_class_links_on(sp500_members_on(D), D)   # every share class, so the cap is the whole company
+cap = classes.assign(c=classes["permno"].map(dec["mthcap"])).groupby("gvkey")["c"].sum() / 1e6   # USD bn
 rows = []
 for _, r in fa.iterrows():
     sic = sic_on(int(r["permno"]), r["gvkey"], D)
