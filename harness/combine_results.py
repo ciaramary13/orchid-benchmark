@@ -114,8 +114,8 @@ def main(argv):
         w.writeheader()
         w.writerows(rows)
     out = REVIEW / "figures" / "combined"
-    # automatic only: the expansion's no-JSON runs aren't hand-checked yet (HAND_CORRECT covers pilot 2)
-    report_charts.pass_rates(rows, out, hand=False)
+    # all no-JSON runs are now hand-checked (pilot 2 and both expansion batches), so show both bars
+    report_charts.pass_rates(rows, out, hand=True)
     report_charts.categories(rows, out)
     report_charts.consistency(rows, out)
     for m in sorted({r["model"] for r in rows}):
