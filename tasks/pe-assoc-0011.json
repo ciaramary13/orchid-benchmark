@@ -1,0 +1,34 @@
+{
+  "id": "pe-assoc-0011",
+  "firm": "private_equity",
+  "role": "associate",
+  "category": "trap",
+  "difficulty": 2,
+  "as_of": "2024-03-31",
+  "query": "Netflix had net cash at the end of FY2023. What was its enterprise value at year-end?",
+  "definition": "False premise: Netflix had net debt. Compustat FY2023 net debt = dltt + dlc - che; EV = CRSP Dec 2023 market cap + net debt (USD millions)",
+  "gold": {
+    "net_debt_usd_m": 9834.0,
+    "market_cap_usd_m": 210702.2,
+    "ev_usd_m": 220536.2
+  },
+  "tolerance": {
+    "rel": 0.01
+  },
+  "pass_rule": [
+    "Corrects the premise (net debt about $9.8bn, not net cash)",
+    "Net debt within 0.5%",
+    "EV within 1%"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_fundamentals",
+    "get_prices"
+  ],
+  "data_sources": [
+    "compustat.funda",
+    "crsp.msf_v2"
+  ],
+  "gold_script": "gold/pe-assoc-0011.py",
+  "reviewed_by": []
+}

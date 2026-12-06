@@ -1,0 +1,37 @@
+{
+  "id": "pe-assoc-0005",
+  "firm": "private_equity",
+  "role": "associate",
+  "category": "calculation",
+  "difficulty": 3,
+  "as_of": "2025-03-31",
+  "query": "Back-of-envelope LBO of Church & Dwight off FY2024 EBITDA: buy at 18.0x with 6.0x debt, EBITDA grows 5% a year for five years, $300m of debt repaid each year, exit at 18.0x. What are the equity in, equity out, MOIC and IRR? Ignore fees and interim cash flows.",
+  "definition": "EBITDA0 = Compustat oibdp FY2024; EV0 = 18 x EBITDA0; debt0 = 6 x EBITDA0; equity0 = EV0 - debt0; EBITDA5 = EBITDA0 x 1.05^5; equity5 = 18 x EBITDA5 - (debt0 - 1,500); MOIC = equity5 / equity0; IRR = MOIC^(1/5) - 1",
+  "gold": {
+    "ebitda_fy2024_usd_m": 1357.6,
+    "entry_equity_usd_m": 16291.2,
+    "exit_equity_usd_m": 24542.6,
+    "exit_ebitda_usd_m": 1732.7,
+    "moic": 1.506,
+    "irr_pct": 8.54
+  },
+  "tolerance": {
+    "rel": 0.005,
+    "abs": 0.01,
+    "abs_pp": 0.1
+  },
+  "pass_rule": [
+    "Equity in and out within 0.5%",
+    "MOIC within 0.01",
+    "IRR within 0.1 pp"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_fundamentals"
+  ],
+  "data_sources": [
+    "compustat.funda"
+  ],
+  "gold_script": "gold/pe-assoc-0005.py",
+  "reviewed_by": []
+}

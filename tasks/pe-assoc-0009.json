@@ -1,0 +1,60 @@
+{
+  "id": "pe-assoc-0009",
+  "firm": "private_equity",
+  "role": "associate",
+  "category": "screen",
+  "difficulty": 3,
+  "as_of": "2024-04-30",
+  "query": "Which 10 S&P 500 non-financials (members on 31 Dec 2023, SIC outside 6000-6999 as the data shows it on that date) had the highest FY2023 free cash flow yield? FCF = operating cash flow - capex; yield = FCF / market cap at the end of December 2023 (all share classes). Highest first.",
+  "definition": "members on 2023-12-31; Compustat fyear 2023 public on the as-of date; FCF = oancf - capx > 0; market cap = CRSP Dec 2023 mthcap summed over the company's share classes in the index",
+  "gold": {
+    "top10_tickers": [
+      "WBD",
+      "MPC",
+      "FOXA",
+      "VLO",
+      "VTRS",
+      "T",
+      "DVA",
+      "BG",
+      "CF",
+      "MRO"
+    ],
+    "top10_fcf_yield_pct": [
+      22.2,
+      21.71,
+      20.19,
+      18.79,
+      18.79,
+      17.05,
+      15.59,
+      14.9,
+      14.87,
+      14.35
+    ],
+    "eleventh": {
+      "ticker": "F",
+      "fcf_yield_pct": 13.94
+    },
+    "ranked": 341
+  },
+  "tolerance": {},
+  "pass_rule": [
+    "At least 9 of the gold 10",
+    "Highest (WBD) exact"
+  ],
+  "required_tools": [
+    "get_index_members",
+    "search_company",
+    "get_fundamentals",
+    "get_prices"
+  ],
+  "data_sources": [
+    "crsp.sp500_members",
+    "crsp.msf_v2",
+    "crsp.stocknames_v2",
+    "compustat.funda"
+  ],
+  "gold_script": "gold/pe-assoc-0009.py",
+  "reviewed_by": []
+}

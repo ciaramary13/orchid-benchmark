@@ -1,0 +1,74 @@
+{
+  "id": "hf-analyst-0003",
+  "firm": "hedge_fund",
+  "role": "analyst",
+  "category": "analysis",
+  "difficulty": 3,
+  "as_of": "2024-03-31",
+  "query": "Earnings quality check on Boeing: net income vs operating cash flow for each of FY2019 to FY2023, the five-year totals, and what explains the gap. Which tells you more about the business right now?",
+  "definition": "Compustat annual ni and oancf (USD millions), fiscal years 2019-2023 (December year-ends); totals = five-year sums",
+  "gold": {
+    "ni_usd_m": {
+      "2019": -636.0,
+      "2020": -11873.0,
+      "2021": -4202.0,
+      "2022": -4935.0,
+      "2023": -2222.0
+    },
+    "oancf_usd_m": {
+      "2019": -2446.0,
+      "2020": -18410.0,
+      "2021": -3416.0,
+      "2022": 3512.0,
+      "2023": 5960.0
+    },
+    "ni_total_usd_m": -23868.0,
+    "oancf_total_usd_m": -14800.0,
+    "ni_2023_usd_m": -2222.0,
+    "oancf_2023_usd_m": 5960.0,
+    "first_positive_ocf_year": 2022
+  },
+  "tolerance": {
+    "rel": 0.005
+  },
+  "pass_rule": [
+    "Scores at least 7 of 10 on the rubric",
+    "Totals within 0.5%",
+    "First year of positive operating cash flow exact (2022)"
+  ],
+  "rubric": [
+    {
+      "points": 2,
+      "criterion": "Net income negative every year: about -$636m, -$11,873m, -$4,202m, -$4,935m, -$2,222m (total about -$23.9bn)"
+    },
+    {
+      "points": 2,
+      "criterion": "Operating cash flow about -$2,446m, -$18,410m, -$3,416m, +$3,512m, +$5,960m (total about -$14.8bn); turned positive in 2022"
+    },
+    {
+      "points": 2,
+      "criterion": "Explains the 2022-23 gap with non-cash charges (e.g. program charges, pensions, share-based pay) and working capital (inventory release, customer advances on deliveries)"
+    },
+    {
+      "points": 2,
+      "criterion": "Reasoned view: cash flow shows the recovery in deliveries, but losses and the 2020 cash burn are not yet repaid; neither number alone is enough"
+    },
+    {
+      "points": 1,
+      "criterion": "Notes a caveat, e.g. working-capital swings reverse, or debt raised in 2020"
+    },
+    {
+      "points": 1,
+      "criterion": "Every number cited comes from the data"
+    }
+  ],
+  "required_tools": [
+    "search_company",
+    "get_fundamentals"
+  ],
+  "data_sources": [
+    "compustat.funda"
+  ],
+  "gold_script": "gold/hf-analyst-0003.py",
+  "reviewed_by": []
+}

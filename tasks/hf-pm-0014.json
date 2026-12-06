@@ -1,0 +1,31 @@
+{
+  "id": "hf-pm-0014",
+  "firm": "hedge_fund",
+  "role": "pm",
+  "category": "calculation",
+  "difficulty": 2,
+  "as_of": "2022-07-01",
+  "query": "We bought 5 December 2022 corn futures at the 3 Jan 2022 settlement and sold them at the 30 Jun 2022 settlement. What was the P&L in US dollars?",
+  "definition": "CBOT corn CCF1222, quoted in US cents per bushel; 5,000 bushels per contract (from the data); P&L = 5 x 5,000 x (exit - entry) / 100 USD",
+  "gold": {
+    "entry_cents_per_bu": 547.5,
+    "exit_cents_per_bu": 619.75,
+    "change_cents_per_bu": 72.25,
+    "pnl_usd": 18062.5
+  },
+  "tolerance": {
+    "abs_usd": 50
+  },
+  "pass_rule": [
+    "P&L within $50 (about $18,063)",
+    "Does not treat the quote as dollars per bushel (a P&L 100 times too big)"
+  ],
+  "required_tools": [
+    "get_futures_prices"
+  ],
+  "data_sources": [
+    "datastream.futures"
+  ],
+  "gold_script": "gold/hf-pm-0014.py",
+  "reviewed_by": []
+}

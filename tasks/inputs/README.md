@@ -6,7 +6,7 @@ Made-up client and fund positions for portfolio-specific tasks. Built by
 
 | File | Used by | Contents |
 | --- | --- | --- |
-| `hf_book_2023-06-30.csv` | hf-pm-0006 | $100m long/short equity book on 30 Jun 2023: shares per stock (negative = short) |
+| `hf_book_2023-06-30.csv` | hf-pm-0006, hf-pm-0017 | $100m long/short equity book on 30 Jun 2023: shares per stock (negative = short) |
 | `wm_taxlots_2022-12-30.csv` | wm-advisor-0004 | One taxable client's 13 lots: purchase date, shares, cost per share (CRSP close on the purchase date) |
 | `wm_household_2024-12-31.csv` | later wealth tasks | A household's funds (units), stocks (shares) and cash across three accounts |
 

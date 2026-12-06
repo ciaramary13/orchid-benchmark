@@ -1,0 +1,84 @@
+{
+  "id": "pe-assoc-0008",
+  "firm": "private_equity",
+  "role": "associate",
+  "category": "screen",
+  "difficulty": 4,
+  "as_of": "2024-04-30",
+  "query": "Take-private screen: among S&P 500 members on 31 Dec 2023 with a market cap under $20bn at the end of December 2023 (all share classes) that are neither financials (SIC 6000-6999) nor utilities (SIC 4900-4999), keep those with FY2023 net debt / EBITDA below 1.0x (net cash counts) and rank them by EBITDA margin. Which are the top 10? Use the SIC code as the data shows it on 31 Dec 2023 and only reports public by now.",
+  "definition": "members on 2023-12-31 linked to Compustat; SIC on 2023-12-31 as search_company shows it; market cap = CRSP Dec 2023 market cap, share classes summed, < $20bn; Compustat fyear 2023 public on the as-of date; EBITDA = oibdp > 0; net debt = dltt + dlc - che; margin = oibdp / sale",
+  "gold": {
+    "top10_tickers": [
+      "CTRA",
+      "CF",
+      "SWKS",
+      "FSLR",
+      "TECH",
+      "PAYC",
+      "JKHY",
+      "CBOE",
+      "HOLX",
+      "SNA"
+    ],
+    "top10_margin_pct": [
+      64.17,
+      47.55,
+      38.19,
+      36.36,
+      35.27,
+      33.38,
+      32.32,
+      32.04,
+      31.49,
+      27.6
+    ],
+    "top10_net_debt_to_ebitda": [
+      0.41,
+      0.38,
+      0.43,
+      -1.23,
+      0.63,
+      -0.39,
+      0.47,
+      0.13,
+      0.14,
+      0.2
+    ],
+    "eleventh": {
+      "ticker": "TER",
+      "margin_pct": 23.89
+    },
+    "top10_market_cap_usd_bn": [
+      19.2,
+      15.2,
+      18.0,
+      18.4,
+      12.1,
+      12.5,
+      11.9,
+      18.8,
+      16.8,
+      15.2
+    ],
+    "passing_both_tests": 28
+  },
+  "tolerance": {},
+  "pass_rule": [
+    "At least 8 of the gold 10",
+    "Highest (CTRA) exact"
+  ],
+  "required_tools": [
+    "get_index_members",
+    "search_company",
+    "get_fundamentals",
+    "get_prices"
+  ],
+  "data_sources": [
+    "crsp.sp500_members",
+    "crsp.msf_v2",
+    "crsp.stocknames_v2",
+    "compustat.funda"
+  ],
+  "gold_script": "gold/pe-assoc-0008.py",
+  "reviewed_by": []
+}

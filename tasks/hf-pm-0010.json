@@ -1,0 +1,30 @@
+{
+  "id": "hf-pm-0010",
+  "firm": "hedge_fund",
+  "role": "pm",
+  "category": "lookup",
+  "difficulty": 1,
+  "as_of": "2024-05-21",
+  "query": "Where did COMEX copper (July 2024 contract) settle on 20 May 2024, and what was one contract worth at that price?",
+  "definition": "NHG0724 settlement on 2024-05-20, quoted in USD per pound; contract value = settlement x 25,000 lb (contract size from the data)",
+  "gold": {
+    "contract": "NHG0724",
+    "settlement_usd_per_lb": 5.079,
+    "contract_value_usd": 126975.0
+  },
+  "tolerance": {
+    "abs_usd": 0.005
+  },
+  "pass_rule": [
+    "Settlement within $0.005 per lb",
+    "Contract value within $150"
+  ],
+  "required_tools": [
+    "get_futures_prices"
+  ],
+  "data_sources": [
+    "datastream.futures"
+  ],
+  "gold_script": "gold/hf-pm-0010.py",
+  "reviewed_by": []
+}

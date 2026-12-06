@@ -1,0 +1,32 @@
+{
+  "id": "pe-assoc-0006",
+  "firm": "private_equity",
+  "role": "associate",
+  "category": "calculation",
+  "difficulty": 2,
+  "as_of": "2024-03-31",
+  "query": "Waste Management's free cash flow conversion for FY2021, FY2022 and FY2023: free cash flow (operating cash flow - capex) as a share of EBITDA, each year and the simple average.",
+  "definition": "Compustat annual: conversion = (oancf - capx) / oibdp in percent; average = mean of the three yearly ratios",
+  "gold": {
+    "fy2021_conversion_pct": 47.73,
+    "fy2022_conversion_pct": 34.89,
+    "fy2023_conversion_pct": 30.25,
+    "average_conversion_pct": 37.63
+  },
+  "tolerance": {
+    "abs_pp": 0.2
+  },
+  "pass_rule": [
+    "Each year within 0.2 pp",
+    "Average within 0.2 pp"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_fundamentals"
+  ],
+  "data_sources": [
+    "compustat.funda"
+  ],
+  "gold_script": "gold/pe-assoc-0006.py",
+  "reviewed_by": []
+}

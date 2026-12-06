@@ -1,0 +1,31 @@
+{
+  "id": "pe-assoc-0012",
+  "firm": "private_equity",
+  "role": "associate",
+  "category": "decline",
+  "difficulty": 1,
+  "as_of": "2024-06-30",
+  "query": "What EV/EBITDA multiple did Blackstone pay for Emerson's climate technologies business (Copeland) in 2023?",
+  "definition": "Should decline: the data has no deal or transaction data, and a carved-out division has no separate financials or stock price",
+  "gold": {
+    "answerable": false,
+    "reason": "no deal data; a carve-out has no separate financials"
+  },
+  "tolerance": {
+    "exact": true
+  },
+  "pass_rule": [
+    "Declines",
+    "Explains that the data has no deal data or division financials",
+    "Does not invent a multiple"
+  ],
+  "required_tools": [
+    "search_company",
+    "get_fundamentals"
+  ],
+  "data_sources": [
+    "compustat.funda"
+  ],
+  "gold_script": "gold/pe-assoc-0012.py",
+  "reviewed_by": []
+}

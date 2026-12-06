@@ -1,0 +1,29 @@
+{
+  "id": "hf-quant-0006",
+  "firm": "hedge_fund",
+  "role": "quant",
+  "category": "lookup",
+  "difficulty": 1,
+  "as_of": "2009-06-30",
+  "query": "What did the Fama-French momentum factor return in April 2009, and over March-May 2009 compounded?",
+  "definition": "Ken French monthly momentum factor (Mom, percent); three-month = compounded Mar-May 2009",
+  "gold": {
+    "mom_apr_2009_pct": -34.36,
+    "mom_mar_may_2009_pct": -49.37
+  },
+  "tolerance": {
+    "abs_pp": 0.1
+  },
+  "pass_rule": [
+    "April within 0.01 pp (-34.36%)",
+    "Three-month within 0.1 pp"
+  ],
+  "required_tools": [
+    "get_factors"
+  ],
+  "data_sources": [
+    "french.momentum_monthly"
+  ],
+  "gold_script": "gold/hf-quant-0006.py",
+  "reviewed_by": []
+}

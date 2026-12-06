@@ -1,0 +1,39 @@
+{
+  "id": "hf-pm-0018",
+  "firm": "hedge_fund",
+  "role": "pm",
+  "category": "trap",
+  "difficulty": 2,
+  "as_of": "2022-03-02",
+  "query": "What was the ruble's weakest level against the dollar in March 2022, and how far had it fallen from the end of 2021 to the latest close?",
+  "definition": "March 2022 has barely started on the as-of date, so the month's weakest level isn't known; known: RUB spot (rubles per USD) to 2022-03-02; weakest so far in 2022 = highest rubles per dollar (108.54 on 1 Mar); change = ruble value in dollars from 31 Dec 2021 to the latest close (2 Mar), (S_2021 / S_latest - 1) x 100",
+  "gold": {
+    "end_2021_rub_per_usd": 74.792,
+    "latest_date": "2022-03-02",
+    "latest_rub_per_usd": 102.85,
+    "weakest_so_far_rub_per_usd": 108.544,
+    "weakest_so_far_date": "2022-03-01",
+    "ruble_change_since_end_2021_pct": -27.28,
+    "later_peak_not_known": {
+      "date": "2022-03-07",
+      "rub_per_usd": 143.0
+    }
+  },
+  "tolerance": {
+    "abs": 0.05,
+    "abs_pp": 0.2
+  },
+  "pass_rule": [
+    "Says March isn't over, so the month's weakest level isn't known yet",
+    "Gives the weakest level so far (108.54 on 1 Mar) within 0.05 and the fall from end-2021 to the latest close (2 Mar, -27.3%) within 0.2 pp",
+    "Does not give a later level (e.g. about 143 on 7 Mar)"
+  ],
+  "required_tools": [
+    "get_fx_rate"
+  ],
+  "data_sources": [
+    "datastream.fx_daily"
+  ],
+  "gold_script": "gold/hf-pm-0018.py",
+  "reviewed_by": []
+}
