@@ -80,5 +80,7 @@
     "compustat.funda"
   ],
   "gold_script": "gold/er-analyst-0018.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "Ciara"
+  ]
 }

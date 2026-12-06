@@ -53,5 +53,7 @@
     "compustat.funda"
   ],
   "gold_script": "gold/wm-advisor-0015.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "Ciara"
+  ]
 }
