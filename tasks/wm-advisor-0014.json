@@ -53,5 +53,7 @@
     "crsp.msf_v2"
   ],
   "gold_script": "gold/wm-advisor-0014.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "Ciara"
+  ]
 }

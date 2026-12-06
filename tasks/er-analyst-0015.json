@@ -43,5 +43,7 @@
     "ff.factors_daily"
   ],
   "gold_script": "gold/er-analyst-0015.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "Ciara"
+  ]
 }

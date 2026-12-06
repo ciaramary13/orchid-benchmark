@@ -56,5 +56,7 @@
     "ibes.actu_epsus"
   ],
   "gold_script": "gold/er-analyst-0020.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "Ciara"
+  ]
 }

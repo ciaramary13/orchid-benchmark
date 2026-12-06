@@ -51,5 +51,7 @@
     "tasks/inputs/wm_household_2024-12-31.csv"
   ],
   "gold_script": "gold/wm-advisor-0009.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "Ciara"
+  ]
 }

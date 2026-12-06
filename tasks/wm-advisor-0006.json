@@ -28,5 +28,7 @@
     "crsp_mf.fund_fees"
   ],
   "gold_script": "gold/wm-advisor-0006.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "Ciara"
+  ]
 }

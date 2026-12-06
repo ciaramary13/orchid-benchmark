@@ -33,5 +33,7 @@
     "ibes.statsumu_epsus"
   ],
   "gold_script": "gold/er-analyst-0021.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "Ciara"
+  ]
 }

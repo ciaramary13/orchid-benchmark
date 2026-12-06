@@ -34,5 +34,7 @@
     "crsp_mf.fund_names"
   ],
   "gold_script": "gold/wm-advisor-0021.py",
-  "reviewed_by": []
+  "reviewed_by": [
+    "Ciara"
+  ]
 }
