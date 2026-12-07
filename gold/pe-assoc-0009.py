@@ -10,10 +10,11 @@ import json
 
 import pandas as pd
 
-from _common import annual_report_dates, funda, gvkey_links_on, msf, sic_on, sp500_members_on
+from _common import annual_report_dates, funda, gvkey_links_on, msf, share_class_links_on, sic_on, sp500_members_on
 
 D, AS_OF = "2023-12-31", pd.Timestamp("2024-04-30")
 links = gvkey_links_on(sp500_members_on(D), D)
+classes = share_class_links_on(sp500_members_on(D), D)   # all share classes, for the market cap
 m = msf()
 dec = m[m["mthcaldt"].dt.strftime("%Y-%m") == "2023-12"].set_index("permno")
 fa = funda()
@@ -29,11 +30,12 @@ for _, r in fa.iterrows():
     if pd.isna(r["oancf"]) or pd.isna(r["capx"]):
         continue
     fcf = r["oancf"] - r["capx"]
-    caps = [dec.loc[p, "mthcap"] for p in perms if p in dec.index]
+    class_perms = classes[classes["gvkey"] == r["gvkey"]]["permno"].tolist()
+    caps = [dec.loc[p, "mthcap"] for p in class_perms if p in dec.index]
     if fcf <= 0 or not caps:
         continue
     mcap = sum(caps) / 1000
-    main = max(perms, key=lambda p: dec.loc[p, "mthcap"] if p in dec.index else 0)
+    main = max(class_perms, key=lambda p: dec.loc[p, "mthcap"] if p in dec.index else 0)
     rows.append({"ticker": dec.loc[main, "ticker"], "fcf": fcf, "mcap": mcap, "yield": fcf / mcap * 100})
 d = pd.DataFrame(rows).sort_values("yield", ascending=False)
 print(json.dumps({"top10_tickers": d["ticker"].head(10).tolist(), "top10_fcf_yield_pct": [round(x, 2) for x in d["yield"].head(10)],

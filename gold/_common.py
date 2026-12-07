@@ -283,6 +283,19 @@ def gvkey_links_on(permnos, date):
     return lk.drop_duplicates("permno")[["permno", "gvkey"]]
 
 
+def share_class_links_on(permnos, date):
+    """Every share class of each company on `date`: like gvkey_links_on, but also keeps secondary-class links
+    (linkprim J), so a company's market cap can be summed over all its classes in the index (e.g. Fox: FOXA, P;
+    FOX, J). Primary links first, so the first permno per gvkey is the main one."""
+    links = pd.read_csv(os.path.join(RAW, "universe_sp500_links.csv"), dtype={"gvkey": str}, parse_dates=["linkdt"])
+    links["linkenddt"] = pd.to_datetime(links["linkenddt"].replace("9999-12-31", "2262-01-01"))
+    d = pd.Timestamp(date)
+    lk = links[links["permno"].isin(list(permnos)) & (links["linkdt"] <= d) & (links["linkenddt"] >= d)
+               & links["linkprim"].isin(["P", "C", "J"])]
+    lk = lk.assign(o=lk["linkprim"].map({"P": 0, "C": 1, "J": 2})).sort_values(["gvkey", "o"])
+    return lk.drop_duplicates("permno")[["permno", "gvkey"]]
+
+
 def sic_on(permno, gvkey, date):
     """SIC code as the data shows it on `date`: CRSP's dated name history for the common stock, or, if
     the company has no listed common stock then, Compustat's header code (the same rule as search_company)."""
